@@ -1,6 +1,19 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import {
+  MdBadge,
+  MdDownload,
+  MdPersonAdd,
+  MdTrendingUp,
+  MdGroups,
+  MdChurch,
+  MdSupervisorAccount,
+  MdPersonAddAlt,
+  MdSearch,
+  MdDiversity3,
+  MdClose,
+} from "react-icons/md";
 
 interface Member {
   id: string;
@@ -203,7 +216,7 @@ export default function MemberDirectoryPage() {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-1.5 text-secondary text-xs uppercase tracking-wider font-bold mb-1">
-            <span className="material-symbols-outlined text-[16px]">badge</span>
+            <MdBadge className="text-[16px]" />
             <span>Roster &amp; Discipleship Records</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
@@ -219,14 +232,14 @@ export default function MemberDirectoryPage() {
             onClick={handleExportCSV}
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 shadow-xs hover:shadow text-on-surface text-xs font-semibold transition-all"
           >
-            <span className="material-symbols-outlined text-[18px] text-secondary">download</span>
+            <MdDownload className="text-[18px] text-secondary" />
             <span>Export Roster (CSV)</span>
           </button>
           <button
             onClick={() => setShowAddModal(true)}
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-secondary text-on-secondary text-xs font-bold hover:bg-secondary-container hover:text-on-secondary-container shadow-xs transition-all"
           >
-            <span className="material-symbols-outlined text-[18px]">person_add</span>
+            <MdPersonAdd className="text-[18px]" />
             <span>Register Member</span>
           </button>
         </div>
@@ -241,11 +254,11 @@ export default function MemberDirectoryPage() {
             </span>
             <div className="text-2xl font-black text-on-surface mt-1">284</div>
             <span className="text-[11px] text-on-tertiary-container font-bold flex items-center gap-0.5">
-              <span className="material-symbols-outlined text-[14px]">trending_up</span> 96.2% retention
+              <MdTrendingUp className="text-[14px]" /> 96.2% retention
             </span>
           </div>
           <div className="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary">
-            <span className="material-symbols-outlined text-[20px]">groups</span>
+            <MdGroups className="text-[20px]" />
           </div>
         </div>
 
@@ -258,7 +271,7 @@ export default function MemberDirectoryPage() {
             <span className="text-[11px] text-secondary font-semibold">84.5% weekly attendance</span>
           </div>
           <div className="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-secondary">
-            <span className="material-symbols-outlined text-[20px]">church</span>
+            <MdChurch className="text-[20px]" />
           </div>
         </div>
 
@@ -271,7 +284,7 @@ export default function MemberDirectoryPage() {
             <span className="text-[11px] text-on-tertiary-container font-semibold">Staffed &amp; active</span>
           </div>
           <div className="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-on-tertiary-container">
-            <span className="material-symbols-outlined text-[20px]">supervisor_account</span>
+            <MdSupervisorAccount className="text-[20px]" />
           </div>
         </div>
 
@@ -284,7 +297,7 @@ export default function MemberDirectoryPage() {
             <span className="text-[11px] text-on-surface-variant">Freshman welcome intake</span>
           </div>
           <div className="w-10 h-10 rounded-xl bg-secondary-fixed flex items-center justify-center text-secondary">
-            <span className="material-symbols-outlined text-[20px]">person_add_alt</span>
+            <MdPersonAddAlt className="text-[20px]" />
           </div>
         </div>
       </div>
@@ -292,9 +305,7 @@ export default function MemberDirectoryPage() {
       {/* Search & Filters */}
       <div className="bg-surface-container-lowest p-4 rounded-2xl border border-surface-container-high/60 shadow-xs flex flex-col md:flex-row gap-3 items-center justify-between">
         <div className="relative w-full md:max-w-md">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">
-            search
-          </span>
+          <MdSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]" />
           <input
             type="text"
             value={searchQuery}
@@ -364,7 +375,7 @@ export default function MemberDirectoryPage() {
                   </td>
                   <td className="py-3.5 px-4">
                     <span className="text-on-surface flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[14px] text-secondary">home_group</span>
+                      <MdDiversity3 className="text-[14px] text-secondary" />
                       {member.cellGroup}
                     </span>
                   </td>
@@ -424,7 +435,7 @@ export default function MemberDirectoryPage() {
               onClick={() => setShowAddModal(false)}
               className="absolute top-4 right-4 p-1 rounded-lg text-on-surface-variant hover:bg-surface-container"
             >
-              <span className="material-symbols-outlined text-[18px]">close</span>
+              <MdClose className="text-[18px]" />
             </button>
 
             <h3 className="text-xl font-extrabold text-on-surface mb-1">Register New Member</h3>

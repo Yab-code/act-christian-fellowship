@@ -2,6 +2,21 @@
 
 import React, { useState } from "react";
 import PublicLayout from "@/components/PublicLayout";
+import {
+  MdMenuBook,
+  MdLibraryBooks,
+  MdVolunteerActivism,
+  MdAutoStories,
+  MdVerified,
+  MdLock,
+  MdSearch,
+  MdPictureAsPdf,
+  MdDownload,
+  MdCheckCircle,
+  MdVerifiedUser,
+  MdLocationOn,
+  MdFavorite,
+} from "react-icons/md";
 
 interface Resource {
   id: string;
@@ -196,9 +211,7 @@ export default function BiblePrayerPage() {
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
               <div className="max-w-3xl space-y-3">
                 <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface-container text-on-surface-variant text-xs font-semibold">
-                  <span className="material-symbols-outlined text-[16px] text-secondary">
-                    menu_book
-                  </span>
+                  <MdMenuBook className="text-[16px] text-secondary" />
                   <span>Spiritual Disciplines &amp; Care Hub</span>
                 </div>
                 <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-on-surface tracking-tight">
@@ -220,7 +233,7 @@ export default function BiblePrayerPage() {
                       : "text-on-surface-variant hover:text-on-surface"
                   }`}
                 >
-                  <span className="material-symbols-outlined text-[18px]">library_books</span>
+                  <MdLibraryBooks className="text-[18px]" />
                   <span>Bible Resources</span>
                 </button>
                 <button
@@ -231,7 +244,7 @@ export default function BiblePrayerPage() {
                       : "text-on-surface-variant hover:text-on-surface"
                   }`}
                 >
-                  <span className="material-symbols-outlined text-[18px]">volunteer_activism</span>
+                  <MdVolunteerActivism className="text-[18px]" />
                   <span>Prayer Requests</span>
                 </button>
               </div>
@@ -244,7 +257,7 @@ export default function BiblePrayerPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center shrink-0 text-secondary">
-                <span className="material-symbols-outlined text-[20px]">auto_stories</span>
+                <MdAutoStories className="text-[20px]" />
               </div>
               <p className="font-editorial-quote text-sm sm:text-base italic text-on-surface">
                 “Your word is a lamp for my feet, a light on my path.”{" "}
@@ -255,11 +268,11 @@ export default function BiblePrayerPage() {
             </div>
             <div className="flex items-center gap-6 text-on-surface-variant text-xs font-medium">
               <div className="flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-on-tertiary-container">verified</span>
+                <MdVerified className="text-[16px] text-on-tertiary-container" />
                 <span>Curated by ACT Theologians</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-secondary">lock</span>
+                <MdLock className="text-[16px] text-secondary" />
                 <span>100% Confidential Prayer</span>
               </div>
             </div>
@@ -274,9 +287,7 @@ export default function BiblePrayerPage() {
               {/* Search & Category Pills */}
               <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 bg-surface-container-lowest p-3 rounded-2xl border border-surface-container-high/50 shadow-xs">
                 <div className="relative flex-1">
-                  <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">
-                    search
-                  </span>
+                  <MdSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]" />
                   <input
                     type="text"
                     value={resourceSearch}
@@ -325,7 +336,7 @@ export default function BiblePrayerPage() {
                           </span>
                         </div>
                         <div className="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-md bg-black/70 backdrop-blur-md text-white text-[11px] flex items-center gap-1">
-                          <span className="material-symbols-outlined text-[14px]">picture_as_pdf</span>
+                          <MdPictureAsPdf className="text-[14px]" />
                           <span>{item.pages}</span>
                         </div>
                       </div>
@@ -348,9 +359,7 @@ export default function BiblePrayerPage() {
                         onClick={() => alert(`Starting download for "${item.title}". Check your downloads folder.`)}
                         className="w-full py-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-semibold flex items-center justify-center gap-2 transition-colors border border-surface-container-high/50"
                       >
-                        <span className="material-symbols-outlined text-[16px] text-secondary">
-                          download
-                        </span>
+                        <MdDownload className="text-[16px] text-secondary" />
                         Download Study Guide (PDF)
                       </button>
                     </div>
@@ -365,7 +374,7 @@ export default function BiblePrayerPage() {
               <div className="lg:col-span-5 bg-surface-container-lowest p-6 sm:p-8 rounded-3xl border border-surface-container-high/60 shadow-xs">
                 <div className="flex items-center gap-2 mb-2">
                   <div className="w-8 h-8 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary">
-                    <span className="material-symbols-outlined text-[18px]">volunteer_activism</span>
+                    <MdVolunteerActivism className="text-[18px]" />
                   </div>
                   <h3 className="text-lg font-bold text-on-surface">Submit Prayer Request</h3>
                 </div>
@@ -375,7 +384,7 @@ export default function BiblePrayerPage() {
 
                 {submitSuccess && (
                   <div className="mb-4 p-3 rounded-2xl bg-tertiary-fixed/30 border border-tertiary-container/30 text-on-tertiary-container text-xs flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[18px]">check_circle</span>
+                    <MdCheckCircle className="text-[18px]" />
                     Your prayer request has been submitted to the fellowship prayer chain.
                   </div>
                 )}
@@ -453,7 +462,7 @@ export default function BiblePrayerPage() {
                   </button>
 
                   <div className="flex items-center justify-center gap-1.5 text-[11px] text-on-surface-variant pt-1">
-                    <span className="material-symbols-outlined text-[14px] text-secondary">verified_user</span>
+                    <MdVerifiedUser className="text-[14px] text-secondary" />
                     <span>Confidential • Handled with Pastoral Care</span>
                   </div>
                 </form>
@@ -482,7 +491,7 @@ export default function BiblePrayerPage() {
                           <span className="text-xs font-bold text-secondary">{prayer.topic}</span>
                           <h4 className="text-sm font-bold text-on-surface mt-0.5">{prayer.name}</h4>
                           <span className="text-[11px] text-on-surface-variant flex items-center gap-1 mt-0.5">
-                            <span className="material-symbols-outlined text-[13px] text-secondary">location_on</span>
+                            <MdLocationOn className="text-[13px] text-secondary" />
                             {prayer.campus} • {prayer.date}
                           </span>
                         </div>
@@ -494,9 +503,11 @@ export default function BiblePrayerPage() {
                               : "bg-surface-container hover:bg-surface-container-high text-on-surface"
                           }`}
                         >
-                          <span className="material-symbols-outlined text-[16px]">
-                            {prayer.hasPrayed ? "favorite" : "volunteer_activism"}
-                          </span>
+                          {prayer.hasPrayed ? (
+                            <MdFavorite className="text-[16px]" />
+                          ) : (
+                            <MdVolunteerActivism className="text-[16px]" />
+                          )}
                           <span>{prayer.prayedCount} Praying</span>
                         </button>
                       </div>

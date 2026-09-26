@@ -2,6 +2,21 @@
 
 import React, { useState } from "react";
 import PublicLayout from "@/components/PublicLayout";
+import {
+  MdForum,
+  MdSend,
+  MdOpenInNew,
+  MdVerified,
+  MdChat,
+  MdArrowForward,
+  MdMail,
+  MdCall,
+  MdMeetingRoom,
+  MdCheckCircle,
+  MdDomain,
+  MdPlace,
+  MdSchedule,
+} from "react-icons/md";
 
 export default function ContactPage() {
   const [formSent, setFormSent] = useState(false);
@@ -28,9 +43,7 @@ export default function ContactPage() {
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
           <div className="max-w-3xl flex flex-col gap-3">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container w-fit border border-surface-container-high/60">
-              <span className="material-symbols-outlined text-[18px] text-secondary">
-                forum
-              </span>
+              <MdForum className="text-[18px] text-secondary" />
               <span className="text-xs text-secondary uppercase tracking-wider font-bold">
                 Always Open to Listen
               </span>
@@ -52,7 +65,7 @@ export default function ContactPage() {
               <div className="lg:col-span-8 flex flex-col gap-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container shadow-xs">
-                    <span className="material-symbols-outlined text-[20px]">send</span>
+                    <MdSend className="text-[20px]" />
                   </span>
                   <span className="text-xs uppercase tracking-wider text-secondary-fixed font-bold">
                     Instant Fellowship Hub
@@ -78,12 +91,10 @@ export default function ContactPage() {
                     rel="noopener noreferrer"
                   >
                     <span>Open @ACT_FELLOW</span>
-                    <span className="material-symbols-outlined text-[18px]">open_in_new</span>
+                    <MdOpenInNew className="text-[18px]" />
                   </a>
                   <div className="flex items-center gap-1.5 text-xs text-gray-300">
-                    <span className="material-symbols-outlined text-[18px] text-tertiary-fixed">
-                      verified
-                    </span>
+                    <MdVerified className="text-[18px] text-tertiary-fixed" />
                     <span>Official ACT Verified Community Group</span>
                   </div>
                 </div>
@@ -123,7 +134,7 @@ export default function ContactPage() {
             <div className="bg-surface-container-lowest p-6 rounded-3xl border border-surface-container-high/60 shadow-xs flex flex-col justify-between group hover:shadow-md transition-shadow">
               <div className="flex flex-col gap-2">
                 <div className="w-12 h-12 rounded-2xl bg-surface-container flex items-center justify-center text-primary mb-2">
-                  <span className="material-symbols-outlined text-[24px]">chat</span>
+                  <MdChat className="text-[24px]" />
                 </div>
                 <h3 className="text-lg font-bold text-on-surface">Telegram Chat</h3>
                 <p className="text-xs text-on-surface-variant leading-relaxed">
@@ -142,7 +153,7 @@ export default function ContactPage() {
                   className="text-xs font-bold text-on-surface hover:text-secondary flex items-center gap-1"
                 >
                   @ACT_FELLOW
-                  <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                  <MdArrowForward className="text-[14px]" />
                 </a>
               </div>
             </div>
@@ -151,7 +162,7 @@ export default function ContactPage() {
             <div className="bg-surface-container-lowest p-6 rounded-3xl border border-surface-container-high/60 shadow-xs flex flex-col justify-between group hover:shadow-md transition-shadow">
               <div className="flex flex-col gap-2">
                 <div className="w-12 h-12 rounded-2xl bg-surface-container flex items-center justify-center text-primary mb-2">
-                  <span className="material-symbols-outlined text-[24px]">mail</span>
+                  <MdMail className="text-[24px]" />
                 </div>
                 <h3 className="text-lg font-bold text-on-surface">Official Email</h3>
                 <p className="text-xs text-on-surface-variant leading-relaxed">
@@ -165,7 +176,7 @@ export default function ContactPage() {
                   className="text-xs font-bold text-on-surface hover:text-secondary flex items-center gap-1 break-all"
                 >
                   contact@actfellowship.org
-                  <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                  <MdArrowForward className="text-[14px]" />
                 </a>
               </div>
             </div>
@@ -174,7 +185,7 @@ export default function ContactPage() {
             <div className="bg-surface-container-lowest p-6 rounded-3xl border border-surface-container-high/60 shadow-xs flex flex-col justify-between group hover:shadow-md transition-shadow">
               <div className="flex flex-col gap-2">
                 <div className="w-12 h-12 rounded-2xl bg-surface-container flex items-center justify-center text-primary mb-2">
-                  <span className="material-symbols-outlined text-[24px]">call</span>
+                  <MdCall className="text-[24px]" />
                 </div>
                 <h3 className="text-lg font-bold text-on-surface">Phone Helpline</h3>
                 <p className="text-xs text-on-surface-variant leading-relaxed">
@@ -188,7 +199,7 @@ export default function ContactPage() {
                   className="text-xs font-bold text-on-surface hover:text-secondary flex items-center gap-1"
                 >
                   (555) 349-2821
-                  <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                  <MdArrowForward className="text-[14px]" />
                 </a>
               </div>
             </div>
@@ -197,7 +208,7 @@ export default function ContactPage() {
             <div className="bg-surface-container-lowest p-6 rounded-3xl border border-surface-container-high/60 shadow-xs flex flex-col justify-between group hover:shadow-md transition-shadow">
               <div className="flex flex-col gap-2">
                 <div className="w-12 h-12 rounded-2xl bg-surface-container flex items-center justify-center text-primary mb-2">
-                  <span className="material-symbols-outlined text-[24px]">meeting_room</span>
+                  <MdMeetingRoom className="text-[24px]" />
                 </div>
                 <h3 className="text-lg font-bold text-on-surface">Fellowship Chapels</h3>
                 <p className="text-xs text-on-surface-variant leading-relaxed">
@@ -226,7 +237,7 @@ export default function ContactPage() {
 
               {formSent ? (
                 <div className="p-6 rounded-2xl bg-tertiary-fixed/30 border border-tertiary-container/30 text-on-tertiary-container flex flex-col items-center text-center gap-2">
-                  <span className="material-symbols-outlined text-3xl">check_circle</span>
+                  <MdCheckCircle className="text-3xl" />
                   <h4 className="font-bold text-base">Message Sent Successfully!</h4>
                   <p className="text-xs max-w-sm">
                     Thank you, <strong>{name}</strong>. We received your note and will get back to you shortly.
@@ -332,21 +343,15 @@ export default function ContactPage() {
                     className="p-5 rounded-2xl bg-surface-container-low border border-surface-container-high/60 shadow-2xs"
                   >
                     <h4 className="text-sm font-bold text-on-surface flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-[18px] text-secondary">
-                        domain
-                      </span>
+                      <MdDomain className="text-[18px] text-secondary" />
                       {chap.name}
                     </h4>
                     <p className="text-xs text-on-surface-variant mt-1.5 flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-[16px] text-on-surface-variant">
-                        place
-                      </span>
+                      <MdPlace className="text-[16px] text-on-surface-variant" />
                       {chap.location}
                     </p>
                     <p className="text-xs text-on-surface-variant mt-1 flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-[16px] text-secondary">
-                        schedule
-                      </span>
+                      <MdSchedule className="text-[16px] text-secondary" />
                       {chap.meets}
                     </p>
                     <p className="text-[11px] text-secondary font-semibold mt-2">

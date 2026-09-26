@@ -1,6 +1,15 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import {
+  MdVerifiedUser,
+  MdFileDownload,
+  MdSend,
+  MdSearch,
+  MdRestartAlt,
+  MdCheck,
+  MdClose,
+} from "react-icons/md";
 
 interface Application {
   id: string;
@@ -182,7 +191,7 @@ export default function ApplicationsPage() {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-1.5 text-secondary text-xs uppercase tracking-wider font-bold mb-1">
-            <span className="material-symbols-outlined text-[16px]">verified_user</span>
+            <MdVerifiedUser className="text-[16px]" />
             <span>Admissions &amp; Registry Portal</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
@@ -200,14 +209,14 @@ export default function ApplicationsPage() {
             onClick={handleExportCSV}
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 shadow-xs hover:shadow text-on-surface text-xs font-semibold transition-all"
           >
-            <span className="material-symbols-outlined text-[18px] text-secondary">file_download</span>
+            <MdFileDownload className="text-[18px] text-secondary" />
             <span>Export CSV</span>
           </button>
           <button
             onClick={() => alert("Batch welcome broadcast scheduled for all approved applicants.")}
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container shadow-xs transition-all"
           >
-            <span className="material-symbols-outlined text-[18px]">send</span>
+            <MdSend className="text-[18px]" />
             <span>Batch Welcome</span>
           </button>
         </div>
@@ -249,9 +258,7 @@ export default function ApplicationsPage() {
       <div className="bg-surface-container-lowest p-4 rounded-2xl border border-surface-container-high/60 shadow-xs flex flex-col xl:flex-row gap-3 items-center justify-between">
         {/* Search Bar */}
         <div className="relative w-full xl:max-w-md">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">
-            search
-          </span>
+          <MdSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]" />
           <input
             type="text"
             value={searchQuery}
@@ -308,7 +315,7 @@ export default function ApplicationsPage() {
             title="Reset Filters"
             className="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors"
           >
-            <span className="material-symbols-outlined text-[18px]">restart_alt</span>
+            <MdRestartAlt className="text-[18px]" />
           </button>
         </div>
       </div>
@@ -378,14 +385,14 @@ export default function ApplicationsPage() {
                             title="Approve"
                             className="p-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed hover:opacity-90"
                           >
-                            <span className="material-symbols-outlined text-[16px]">check</span>
+                            <MdCheck className="text-[16px]" />
                           </button>
                           <button
                             onClick={() => updateStatus(app.id, "rejected")}
                             title="Decline"
                             className="p-1 rounded-lg bg-surface-container hover:bg-error-container text-on-surface-variant hover:text-error"
                           >
-                            <span className="material-symbols-outlined text-[16px]">close</span>
+                            <MdClose className="text-[16px]" />
                           </button>
                         </>
                       )}
@@ -407,7 +414,7 @@ export default function ApplicationsPage() {
               aria-label="Close review"
               className="absolute top-4 right-4 p-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant"
             >
-              <span className="material-symbols-outlined text-[20px]">close</span>
+              <MdClose className="text-[20px]" />
             </button>
 
             <div className="flex flex-col gap-4">

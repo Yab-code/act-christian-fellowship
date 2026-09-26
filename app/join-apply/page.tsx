@@ -3,6 +3,19 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import PublicLayout from "@/components/PublicLayout";
+import {
+  MdDiversity3,
+  MdCheckCircle,
+  MdVerified,
+  MdSchedule,
+  MdEditDocument,
+  MdSupportAgent,
+  MdHub,
+  MdCheckBox,
+  MdCheckBoxOutlineBlank,
+  MdArrowForward,
+  MdSend,
+} from "react-icons/md";
 
 export default function JoinApplyPage() {
   const [formData, setFormData] = useState({
@@ -56,9 +69,7 @@ export default function JoinApplyPage() {
         {/* Header Section */}
         <section className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6 text-center">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary-fixed text-on-secondary-fixed text-xs font-bold mb-3 shadow-xs">
-            <span className="material-symbols-outlined text-[16px] text-secondary">
-              diversity_3
-            </span>
+            <MdDiversity3 className="text-[16px] text-secondary" />
             <span>Collegiate Student Registration • Fall &amp; Spring Cohorts</span>
           </div>
 
@@ -74,17 +85,17 @@ export default function JoinApplyPage() {
           {/* Trust Ribbon */}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs font-medium text-on-surface-variant">
             <div className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-secondary text-[18px]">check_circle</span>
+              <MdCheckCircle className="text-secondary text-[18px]" />
               <span>No account or login required</span>
             </div>
             <span className="hidden sm:inline text-outline-variant">•</span>
             <div className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-secondary text-[18px]">verified</span>
+              <MdVerified className="text-secondary text-[18px]" />
               <span>Open to all ACT campuses</span>
             </div>
             <span className="hidden sm:inline text-outline-variant">•</span>
             <div className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-secondary text-[18px]">schedule</span>
+              <MdSchedule className="text-secondary text-[18px]" />
               <span>2-minute quick completion</span>
             </div>
           </div>
@@ -120,7 +131,7 @@ export default function JoinApplyPage() {
                   </p>
                 </div>
                 <div className="mt-4 pt-2 text-[11px] text-secondary font-semibold flex items-center gap-1 border-t border-surface-container-high/40">
-                  <span className="material-symbols-outlined text-[16px]">edit_document</span>
+                  <MdEditDocument className="text-[16px]" />
                   <span>Zero login barrier</span>
                 </div>
               </div>
@@ -139,7 +150,7 @@ export default function JoinApplyPage() {
                   </p>
                 </div>
                 <div className="mt-4 pt-2 text-[11px] text-on-surface-variant font-semibold flex items-center gap-1 border-t border-surface-container-high/40">
-                  <span className="material-symbols-outlined text-[16px]">support_agent</span>
+                  <MdSupportAgent className="text-[16px]" />
                   <span>Department matching</span>
                 </div>
               </div>
@@ -158,7 +169,7 @@ export default function JoinApplyPage() {
                   </p>
                 </div>
                 <div className="mt-4 pt-2 text-[11px] text-on-tertiary-container font-semibold flex items-center gap-1 border-t border-surface-container-high/40">
-                  <span className="material-symbols-outlined text-[16px]">hub</span>
+                  <MdHub className="text-[16px]" />
                   <span>Warm family welcome</span>
                 </div>
               </div>
@@ -343,9 +354,11 @@ export default function JoinApplyPage() {
                               }`}
                             >
                               <span>{opt}</span>
-                              <span className="material-symbols-outlined text-[18px]">
-                                {isChecked ? "check_box" : "check_box_outline_blank"}
-                              </span>
+                              {isChecked ? (
+                                <MdCheckBox className="text-[18px] text-secondary" />
+                              ) : (
+                                <MdCheckBoxOutlineBlank className="text-[18px]" />
+                              )}
                             </button>
                           );
                         })}
@@ -388,7 +401,7 @@ export default function JoinApplyPage() {
                     className="w-full py-3.5 rounded-full bg-secondary hover:bg-secondary-container text-on-secondary hover:text-on-secondary-container font-bold text-sm transition-all shadow-md cursor-pointer flex items-center justify-center gap-2"
                   >
                     <span>Submit Membership Application</span>
-                    <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                    <MdArrowForward className="text-[18px]" />
                   </button>
 
                   <p className="text-center text-[11px] text-on-surface-variant">
@@ -400,7 +413,7 @@ export default function JoinApplyPage() {
               /* Success Screen */
               <div className="py-8 text-center flex flex-col items-center gap-4 animate-in fade-in duration-300">
                 <div className="w-16 h-16 rounded-full bg-on-tertiary-container/20 text-on-tertiary-container flex items-center justify-center">
-                  <span className="material-symbols-outlined text-[36px]">verified</span>
+                  <MdVerified className="text-[36px]" />
                 </div>
                 <h3 className="text-2xl font-extrabold text-on-surface">Application Received!</h3>
                 <p className="text-sm text-on-surface-variant max-w-md leading-relaxed">
@@ -434,7 +447,7 @@ export default function JoinApplyPage() {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-secondary text-on-secondary text-xs font-bold shadow-xs hover:bg-secondary-container hover:text-on-secondary-container transition-all"
                   >
-                    <span className="material-symbols-outlined text-[16px]">send</span>
+                    <MdSend className="text-[16px]" />
                     Join Fellowship Telegram
                   </a>
                   <Link

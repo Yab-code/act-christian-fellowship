@@ -3,6 +3,21 @@
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import PublicLayout from "@/components/PublicLayout";
+import {
+  MdNotificationsActive,
+  MdSearch,
+  MdPinDrop,
+  MdCalendarMonth,
+  MdRecordVoiceOver,
+  MdEventBusy,
+  MdSchedule,
+  MdLocationOn,
+  MdClose,
+  MdEvent,
+  MdCalendarToday,
+  MdPlace,
+  MdCheckCircle,
+} from "react-icons/md";
 
 interface EventItem {
   id: string;
@@ -212,7 +227,7 @@ export default function EventsPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span className="material-symbols-outlined text-[16px]">notifications_active</span>
+                  <MdNotificationsActive className="text-[16px]" />
                   Subscribe
                 </a>
               </div>
@@ -264,9 +279,7 @@ export default function EventsPage() {
                 </div>
 
                 <div className="relative w-full sm:w-60">
-                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">
-                    search
-                  </span>
+                  <MdSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]" />
                   <input
                     type="text"
                     value={searchQuery}
@@ -291,7 +304,7 @@ export default function EventsPage() {
                     Featured Flagship Retreat
                   </span>
                   <span className="px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-white text-xs flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[14px]">pin_drop</span>
+                    <MdPinDrop className="text-[14px]" />
                     Mountain Pines Conference Center
                   </span>
                 </div>
@@ -304,11 +317,11 @@ export default function EventsPage() {
                 </p>
                 <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-gray-200 mt-4">
                   <div className="flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-secondary-fixed text-[18px]">calendar_month</span>
+                    <MdCalendarMonth className="text-secondary-fixed text-[18px]" />
                     <span>Friday Nov 14 – Sunday Nov 16</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-secondary-fixed text-[18px]">record_voice_over</span>
+                    <MdRecordVoiceOver className="text-secondary-fixed text-[18px]" />
                     <span>Guest Speaker: <strong>Dr. Mark Wilson</strong></span>
                   </div>
                 </div>
@@ -349,9 +362,7 @@ export default function EventsPage() {
 
           {filteredEvents.length === 0 ? (
             <div className="text-center py-16 bg-surface-container-lowest rounded-3xl border border-surface-container-high/60 p-8">
-              <span className="material-symbols-outlined text-4xl text-on-surface-variant mb-2">
-                event_busy
-              </span>
+              <MdEventBusy className="text-4xl text-on-surface-variant mb-2 mx-auto" />
               <p className="text-base font-semibold text-on-surface">No events found matching your criteria</p>
               <p className="text-xs text-on-surface-variant mt-1">Try resetting the filter tabs or search query</p>
               <button
@@ -408,15 +419,11 @@ export default function EventsPage() {
                       </p>
                       <div className="pt-2 flex flex-col gap-1 text-xs text-on-surface-variant">
                         <div className="flex items-center gap-1.5">
-                          <span className="material-symbols-outlined text-[16px] text-secondary">
-                            schedule
-                          </span>
+                          <MdSchedule className="text-[16px] text-secondary" />
                           <span>{evt.time}</span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <span className="material-symbols-outlined text-[16px] text-secondary">
-                            location_on
-                          </span>
+                          <MdLocationOn className="text-[16px] text-secondary" />
                           <span className="truncate">{evt.location}</span>
                         </div>
                       </div>
@@ -449,23 +456,23 @@ export default function EventsPage() {
                 aria-label="Close dialog"
                 className="absolute top-4 right-4 p-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant"
               >
-                <span className="material-symbols-outlined text-[20px]">close</span>
+                <MdClose className="text-[20px]" />
               </button>
 
               {!rsvpSubmitted ? (
                 <div className="flex flex-col gap-4">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed text-xs font-semibold w-fit">
-                    <span className="material-symbols-outlined text-[16px]">event</span>
+                    <MdEvent className="text-[16px]" />
                     Event RSVP
                   </div>
                   <h3 className="text-xl font-bold text-on-surface">{rsvpEvent.title}</h3>
                   <div className="text-xs text-on-surface-variant space-y-1">
                     <p className="flex items-center gap-2">
-                      <span className="material-symbols-outlined text-[16px] text-secondary">calendar_today</span>
+                      <MdCalendarToday className="text-[16px] text-secondary" />
                       {rsvpEvent.dateStr} • {rsvpEvent.time}
                     </p>
                     <p className="flex items-center gap-2">
-                      <span className="material-symbols-outlined text-[16px] text-secondary">place</span>
+                      <MdPlace className="text-[16px] text-secondary" />
                       {rsvpEvent.location}
                     </p>
                   </div>
@@ -518,7 +525,7 @@ export default function EventsPage() {
               ) : (
                 <div className="flex flex-col items-center text-center py-4 gap-3">
                   <div className="w-12 h-12 rounded-full bg-on-tertiary-container/20 text-on-tertiary-container flex items-center justify-center">
-                    <span className="material-symbols-outlined text-[28px]">check_circle</span>
+                    <MdCheckCircle className="text-[28px]" />
                   </div>
                   <h4 className="text-lg font-bold text-on-surface">You&apos;re Confirmed!</h4>
                   <p className="text-xs text-on-surface-variant max-w-sm">

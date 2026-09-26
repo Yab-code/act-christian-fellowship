@@ -2,6 +2,22 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import {
+  MdLockOpen,
+  MdLockClock,
+  MdDownload,
+  MdPersonAdd,
+  MdCheckCircle,
+  MdGppMaybe,
+  MdVerified,
+  MdGroups,
+  MdHourglassTop,
+  MdHowToReg,
+  MdSpeed,
+  MdSecurity,
+  MdRefresh,
+  MdSettingsSuggest,
+} from "react-icons/md";
 
 interface AuditLog {
   id: string;
@@ -105,9 +121,11 @@ export default function SuperAdminCommandCenterPage() {
                 : "bg-surface-container hover:bg-error-container hover:text-error text-on-surface"
             }`}
           >
-            <span className="material-symbols-outlined text-[18px]">
-              {lockdownMode ? "lock_open" : "lock_clock"}
-            </span>
+            {lockdownMode ? (
+              <MdLockOpen className="text-[18px]" />
+            ) : (
+              <MdLockClock className="text-[18px]" />
+            )}
             <span>{lockdownMode ? "Release Lockdown" : "Emergency Lockdown"}</span>
           </button>
 
@@ -115,7 +133,7 @@ export default function SuperAdminCommandCenterPage() {
             onClick={() => triggerAction("Full telemetry and security audit log exported to CSV.")}
             className="px-4 py-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-semibold transition-colors flex items-center gap-1.5"
           >
-            <span className="material-symbols-outlined text-[18px]">download</span>
+            <MdDownload className="text-[18px]" />
             <span>Export Audit Log</span>
           </button>
 
@@ -123,7 +141,7 @@ export default function SuperAdminCommandCenterPage() {
             href="/admin/administrators"
             className="px-4 py-2.5 rounded-xl bg-primary text-on-primary hover:bg-primary-container text-xs font-bold transition-all shadow-xs flex items-center gap-1.5"
           >
-            <span className="material-symbols-outlined text-[18px]">person_add</span>
+            <MdPersonAdd className="text-[18px]" />
             <span>Provision Staff</span>
           </Link>
         </div>
@@ -131,7 +149,7 @@ export default function SuperAdminCommandCenterPage() {
 
       {actionNotice && (
         <div className="p-4 rounded-2xl bg-tertiary-fixed/30 border border-tertiary-container/30 text-on-tertiary-container text-xs font-semibold flex items-center gap-2 animate-in fade-in duration-200">
-          <span className="material-symbols-outlined text-[20px]">check_circle</span>
+          <MdCheckCircle className="text-[20px]" />
           <span>{actionNotice}</span>
         </div>
       )}
@@ -139,7 +157,7 @@ export default function SuperAdminCommandCenterPage() {
       {lockdownMode && (
         <div className="p-4 rounded-2xl bg-error text-white text-xs font-bold flex items-center justify-between shadow-lg">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[24px]">gpp_maybe</span>
+            <MdGppMaybe className="text-[24px]" />
             <span>EMERGENCY LOCKDOWN ACTIVE: Public intake and admissions portals are temporarily paused.</span>
           </div>
           <button
@@ -155,7 +173,7 @@ export default function SuperAdminCommandCenterPage() {
       <div className="p-4 rounded-2xl bg-surface-container-low border border-surface-container-high/60 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center text-secondary shrink-0">
-            <span className="material-symbols-outlined text-[20px]">verified</span>
+            <MdVerified className="text-[20px]" />
           </div>
           <div>
             <p className="font-editorial-quote text-xs italic text-on-surface">
@@ -178,7 +196,7 @@ export default function SuperAdminCommandCenterPage() {
         <div className="p-4 rounded-2xl bg-surface-container-lowest border border-surface-container-high/60 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between text-on-surface-variant text-[11px] font-bold uppercase tracking-wider">
             <span>Total Members</span>
-            <span className="material-symbols-outlined text-[18px]">groups</span>
+            <MdGroups className="text-[18px]" />
           </div>
           <div className="mt-2">
             <div className="text-2xl font-black text-on-surface">842</div>
@@ -189,7 +207,7 @@ export default function SuperAdminCommandCenterPage() {
         <div className="p-4 rounded-2xl bg-surface-container-lowest border border-secondary/40 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between text-secondary text-[11px] font-bold uppercase tracking-wider">
             <span>Pending Review</span>
-            <span className="material-symbols-outlined text-[18px]">hourglass_top</span>
+            <MdHourglassTop className="text-[18px]" />
           </div>
           <div className="mt-2">
             <div className="text-2xl font-black text-secondary">38</div>
@@ -200,7 +218,7 @@ export default function SuperAdminCommandCenterPage() {
         <div className="p-4 rounded-2xl bg-surface-container-lowest border border-surface-container-high/60 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between text-on-surface-variant text-[11px] font-bold uppercase tracking-wider">
             <span>Approved Apps</span>
-            <span className="material-symbols-outlined text-[18px]">how_to_reg</span>
+            <MdHowToReg className="text-[18px]" />
           </div>
           <div className="mt-2">
             <div className="text-2xl font-black text-on-surface">792</div>
@@ -211,7 +229,7 @@ export default function SuperAdminCommandCenterPage() {
         <div className="p-4 rounded-2xl bg-surface-container-lowest border border-surface-container-high/60 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between text-on-surface-variant text-[11px] font-bold uppercase tracking-wider">
             <span>DB Latency</span>
-            <span className="material-symbols-outlined text-[18px]">speed</span>
+            <MdSpeed className="text-[18px]" />
           </div>
           <div className="mt-2">
             <div className="text-2xl font-black text-on-tertiary-container">18ms</div>
@@ -227,9 +245,7 @@ export default function SuperAdminCommandCenterPage() {
           <div>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-secondary text-[22px]">
-                  security
-                </span>
+                <MdSecurity className="text-secondary text-[22px]" />
                 <h3 className="text-base font-bold text-on-surface">
                   Real-Time Security &amp; Audit Logs
                 </h3>
@@ -290,7 +306,7 @@ export default function SuperAdminCommandCenterPage() {
               onClick={() => triggerAction("Live log stream updated.")}
               className="font-semibold text-secondary hover:underline flex items-center gap-1"
             >
-              <span className="material-symbols-outlined text-[14px]">refresh</span>
+              <MdRefresh className="text-[14px]" />
               Refresh Live Feed
             </button>
           </div>
@@ -300,9 +316,7 @@ export default function SuperAdminCommandCenterPage() {
         <div className="lg:col-span-4 flex flex-col gap-6">
           <div className="bg-surface-container-lowest p-6 rounded-3xl border border-surface-container-high/60 shadow-xs">
             <h3 className="text-base font-bold text-on-surface mb-3 flex items-center gap-2">
-              <span className="material-symbols-outlined text-[20px] text-secondary">
-                settings_suggest
-              </span>
+              <MdSettingsSuggest className="text-[20px] text-secondary" />
               System Maintenance Tools
             </h3>
 

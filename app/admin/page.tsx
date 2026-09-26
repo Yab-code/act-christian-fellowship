@@ -2,6 +2,28 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import {
+  MdVerifiedUser,
+  MdCampaign,
+  MdAssignmentInd,
+  MdAdd,
+  MdBadge,
+  MdTrendingUp,
+  MdHourglassTop,
+  MdGroup,
+  MdEvent,
+  MdVolunteerActivism,
+  MdSchool,
+  MdTune,
+  MdGroups,
+  MdChevronRight,
+  MdAdminPanelSettings,
+  MdLockPerson,
+  MdSecurity,
+  MdMenuBook,
+  MdClose,
+  MdCheckCircle,
+} from "react-icons/md";
 
 interface RecentApplicant {
   id: string;
@@ -84,7 +106,7 @@ export default function AdminDashboardPage() {
               Welcome back, Pastor Daniel
             </h1>
             <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed text-xs font-bold">
-              <span className="material-symbols-outlined text-[16px]">verified_user</span>
+              <MdVerifiedUser className="text-[16px]" />
               Super Admin
             </span>
           </div>
@@ -107,21 +129,21 @@ export default function AdminDashboardPage() {
             onClick={() => setShowBroadcastModal(true)}
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-semibold transition-all shadow-xs"
           >
-            <span className="material-symbols-outlined text-[18px]">campaign</span>
+            <MdCampaign className="text-[18px]" />
             <span>Publish Broadcast</span>
           </button>
           <Link
             href="/admin/applications"
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-secondary text-on-secondary text-xs font-bold hover:bg-secondary-container hover:text-on-secondary-container shadow-xs transition-all"
           >
-            <span className="material-symbols-outlined text-[18px]">assignment_ind</span>
+            <MdAssignmentInd className="text-[18px]" />
             <span>Review Applications (14)</span>
           </Link>
           <Link
             href="/events"
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-on-primary hover:bg-primary-container text-xs font-semibold shadow-xs transition-all"
           >
-            <span className="material-symbols-outlined text-[18px]">add</span>
+            <MdAdd className="text-[18px]" />
             <span>New Event</span>
           </Link>
         </div>
@@ -136,13 +158,13 @@ export default function AdminDashboardPage() {
               Total Apps
             </span>
             <div className="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant">
-              <span className="material-symbols-outlined text-[16px]">badge</span>
+              <MdBadge className="text-[16px]" />
             </div>
           </div>
           <div className="mt-2">
             <div className="text-2xl font-black text-on-surface">348</div>
             <div className="flex items-center gap-1 text-[11px] text-on-tertiary-container font-semibold mt-0.5">
-              <span className="material-symbols-outlined text-[14px]">trending_up</span>
+              <MdTrendingUp className="text-[14px]" />
               <span>+18% term</span>
             </div>
           </div>
@@ -155,7 +177,7 @@ export default function AdminDashboardPage() {
               Pending Apps
             </span>
             <div className="w-7 h-7 rounded-lg bg-secondary-fixed flex items-center justify-center text-secondary">
-              <span className="material-symbols-outlined text-[16px]">hourglass_top</span>
+              <MdHourglassTop className="text-[16px]" />
             </div>
           </div>
           <div className="mt-2">
@@ -173,13 +195,13 @@ export default function AdminDashboardPage() {
               Active Members
             </span>
             <div className="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant">
-              <span className="material-symbols-outlined text-[16px]">group</span>
+              <MdGroup className="text-[16px]" />
             </div>
           </div>
           <div className="mt-2">
             <div className="text-2xl font-black text-on-surface">284</div>
             <div className="flex items-center gap-1 text-[11px] text-on-tertiary-container font-semibold mt-0.5">
-              <span className="material-symbols-outlined text-[14px]">trending_up</span>
+              <MdTrendingUp className="text-[14px]" />
               <span>+12% retention</span>
             </div>
           </div>
@@ -192,7 +214,7 @@ export default function AdminDashboardPage() {
               Events Next
             </span>
             <div className="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant">
-              <span className="material-symbols-outlined text-[16px]">event</span>
+              <MdEvent className="text-[16px]" />
             </div>
           </div>
           <div className="mt-2">
@@ -210,7 +232,7 @@ export default function AdminDashboardPage() {
               Prayer Wall
             </span>
             <div className="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant">
-              <span className="material-symbols-outlined text-[16px]">volunteer_activism</span>
+              <MdVolunteerActivism className="text-[16px]" />
             </div>
           </div>
           <div className="mt-2">
@@ -228,7 +250,7 @@ export default function AdminDashboardPage() {
               Chapters
             </span>
             <div className="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant">
-              <span className="material-symbols-outlined text-[16px]">school</span>
+              <MdSchool className="text-[16px]" />
             </div>
           </div>
           <div className="mt-2">
@@ -247,9 +269,7 @@ export default function AdminDashboardPage() {
           <div>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-secondary text-[22px]">
-                  assignment_ind
-                </span>
+                <MdAssignmentInd className="text-secondary text-[22px]" />
                 <h3 className="text-lg font-bold text-on-surface">
                   Pending Applicant Review Queue
                 </h3>
@@ -336,7 +356,7 @@ export default function AdminDashboardPage() {
           {/* Quick Actions Card */}
           <div className="bg-surface-container-lowest p-6 rounded-3xl border border-surface-container-high/60 shadow-xs">
             <h3 className="text-base font-bold text-on-surface mb-3 flex items-center gap-2">
-              <span className="material-symbols-outlined text-[20px] text-secondary">tune</span>
+              <MdTune className="text-[20px] text-secondary" />
               Management Shortcuts
             </h3>
             <div className="flex flex-col gap-2 text-xs">
@@ -345,12 +365,10 @@ export default function AdminDashboardPage() {
                 className="p-3 rounded-xl bg-surface-container-low hover:bg-surface-container flex items-center justify-between transition-colors"
               >
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[18px] text-secondary">groups</span>
+                  <MdGroups className="text-[18px] text-secondary" />
                   <span className="font-semibold text-on-surface">Member Directory</span>
                 </div>
-                <span className="material-symbols-outlined text-[16px] text-on-surface-variant">
-                  chevron_right
-                </span>
+                <MdChevronRight className="text-[16px] text-on-surface-variant" />
               </Link>
 
               <Link
@@ -358,14 +376,10 @@ export default function AdminDashboardPage() {
                 className="p-3 rounded-xl bg-surface-container-low hover:bg-surface-container flex items-center justify-between transition-colors"
               >
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[18px] text-secondary">
-                    admin_panel_settings
-                  </span>
+                  <MdAdminPanelSettings className="text-[18px] text-secondary" />
                   <span className="font-semibold text-on-surface">Administrator Provisioning</span>
                 </div>
-                <span className="material-symbols-outlined text-[16px] text-on-surface-variant">
-                  chevron_right
-                </span>
+                <MdChevronRight className="text-[16px] text-on-surface-variant" />
               </Link>
 
               <Link
@@ -373,12 +387,10 @@ export default function AdminDashboardPage() {
                 className="p-3 rounded-xl bg-surface-container-low hover:bg-surface-container flex items-center justify-between transition-colors"
               >
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[18px] text-secondary">lock_person</span>
+                  <MdLockPerson className="text-[18px] text-secondary" />
                   <span className="font-semibold text-on-surface">Permission Matrix</span>
                 </div>
-                <span className="material-symbols-outlined text-[16px] text-on-surface-variant">
-                  chevron_right
-                </span>
+                <MdChevronRight className="text-[16px] text-on-surface-variant" />
               </Link>
 
               <Link
@@ -386,12 +398,10 @@ export default function AdminDashboardPage() {
                 className="p-3 rounded-xl bg-surface-container-low hover:bg-surface-container flex items-center justify-between transition-colors"
               >
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[18px] text-secondary">security</span>
+                  <MdSecurity className="text-[18px] text-secondary" />
                   <span className="font-semibold text-on-surface">Super Admin Command Center</span>
                 </div>
-                <span className="material-symbols-outlined text-[16px] text-on-surface-variant">
-                  chevron_right
-                </span>
+                <MdChevronRight className="text-[16px] text-on-surface-variant" />
               </Link>
             </div>
           </div>
@@ -399,7 +409,7 @@ export default function AdminDashboardPage() {
           {/* Scripture Affirmation Banner */}
           <div className="p-5 rounded-3xl bg-surface-container-low border border-surface-container-high/60 shadow-xs flex flex-col gap-2">
             <div className="flex items-center gap-2 text-secondary">
-              <span className="material-symbols-outlined text-[20px]">menu_book</span>
+              <MdMenuBook className="text-[20px]" />
               <span className="text-[11px] font-bold uppercase tracking-wider">Leadership Devotional</span>
             </div>
             <p className="font-editorial-quote text-xs italic text-on-surface leading-relaxed">
@@ -417,20 +427,20 @@ export default function AdminDashboardPage() {
           <div className="bg-surface-container-lowest rounded-3xl p-6 max-w-md w-full border border-surface-container-high shadow-2xl relative">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-base font-bold text-on-surface flex items-center gap-2">
-                <span className="material-symbols-outlined text-[20px] text-secondary">campaign</span>
+                <MdCampaign className="text-[20px] text-secondary" />
                 Publish Fellowship Broadcast
               </h3>
               <button
                 onClick={() => setShowBroadcastModal(false)}
                 className="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container"
               >
-                <span className="material-symbols-outlined text-[18px]">close</span>
+                <MdClose className="text-[18px]" />
               </button>
             </div>
 
             {broadcastSent ? (
               <div className="py-6 text-center text-xs text-on-tertiary-container font-semibold flex flex-col items-center gap-2">
-                <span className="material-symbols-outlined text-3xl">check_circle</span>
+                <MdCheckCircle className="text-3xl" />
                 <span>Broadcast dispatched to Telegram &amp; Mobile push channels!</span>
               </div>
             ) : (

@@ -1,5 +1,7 @@
 import React from "react";
 import Link from "next/link";
+import { MdSend, MdChat, MdMail, MdCall, MdLocationOn } from "react-icons/md";
+import { FaTelegram } from "react-icons/fa6";
 import Logo from "./Logo";
 
 export default function Footer() {
@@ -22,9 +24,7 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 target="_blank"
               >
-                <span className="material-symbols-outlined text-[16px] text-secondary">
-                  send
-                </span>
+                <MdSend className="text-[16px] text-secondary" />
                 Join us on Telegram
               </a>
               <div className="flex items-center gap-1.5">
@@ -35,18 +35,14 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   target="_blank"
                 >
-                  <span className="material-symbols-outlined text-[18px]">
-                    chat
-                  </span>
+                  <MdChat className="text-[18px]" />
                 </a>
                 <a
                   aria-label="Email"
                   className="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors"
                   href="mailto:contact@actfellowship.org"
                 >
-                  <span className="material-symbols-outlined text-[18px]">
-                    mail
-                  </span>
+                  <MdMail className="text-[18px]" />
                 </a>
               </div>
             </div>
@@ -124,9 +120,7 @@ export default function Footer() {
             </span>
             <ul className="flex flex-col gap-3 text-body-sm text-on-surface-variant">
               <li className="flex items-start gap-2.5">
-                <span className="material-symbols-outlined text-[20px] text-secondary shrink-0 mt-0.5">
-                  mail
-                </span>
+                <MdMail className="text-[20px] text-secondary shrink-0 mt-0.5" />
                 <a
                   className="hover:text-on-surface transition-colors"
                   href="mailto:contact@actfellowship.org"
@@ -135,9 +129,7 @@ export default function Footer() {
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
-                <span className="material-symbols-outlined text-[20px] text-secondary shrink-0">
-                  call
-                </span>
+                <MdCall className="text-[20px] text-secondary shrink-0" />
                 <a
                   className="hover:text-on-surface transition-colors"
                   href="tel:5553492821"
@@ -146,17 +138,13 @@ export default function Footer() {
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="material-symbols-outlined text-[20px] text-secondary shrink-0 mt-0.5">
-                  location_on
-                </span>
+                <MdLocationOn className="text-[20px] text-secondary shrink-0 mt-0.5" />
                 <span>
                   Student Union &amp; Campus Chapels across ACT Universities
                 </span>
               </li>
               <li className="flex items-center gap-2.5">
-                <span className="material-symbols-outlined text-[20px] text-secondary shrink-0">
-                  forum
-                </span>
+                <FaTelegram className="text-[18px] text-secondary shrink-0" />
                 <a
                   className="text-secondary font-semibold hover:underline"
                   href="https://t.me/ACT_FELLOW"

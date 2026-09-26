@@ -1,6 +1,18 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import {
+  MdAdminPanelSettings,
+  MdAdd,
+  MdShield,
+  MdGridView,
+  MdVerified,
+  MdMarkEmailUnread,
+  MdSearch,
+  MdPending,
+  MdPersonAdd,
+  MdClose,
+} from "react-icons/md";
 
 interface AdminUser {
   id: string;
@@ -148,7 +160,7 @@ export default function AdministratorManagementPage() {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-1.5 text-secondary text-xs uppercase tracking-wider font-bold mb-1">
-            <span className="material-symbols-outlined text-[16px]">admin_panel_settings</span>
+            <MdAdminPanelSettings className="text-[16px]" />
             <span>Governance &amp; Access</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
@@ -163,7 +175,7 @@ export default function AdministratorManagementPage() {
           onClick={() => setShowCreateDrawer(true)}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-bold hover:bg-primary-container shadow-xs transition-all self-start lg:self-auto"
         >
-          <span className="material-symbols-outlined text-[18px]">add</span>
+          <MdAdd className="text-[18px]" />
           <span>+ Create New Administrator</span>
         </button>
       </div>
@@ -179,7 +191,7 @@ export default function AdministratorManagementPage() {
             <span className="text-[11px] text-on-tertiary-container font-semibold">+2 this quarter</span>
           </div>
           <div className="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary">
-            <span className="material-symbols-outlined text-[20px]">shield_person</span>
+            <MdShield className="text-[20px]" />
           </div>
         </div>
 
@@ -192,7 +204,7 @@ export default function AdministratorManagementPage() {
             <span className="text-[11px] text-on-surface-variant">Full fellowship scope</span>
           </div>
           <div className="w-10 h-10 rounded-xl bg-secondary-fixed flex items-center justify-center text-secondary">
-            <span className="material-symbols-outlined text-[20px]">grid_view</span>
+            <MdGridView className="text-[20px]" />
           </div>
         </div>
 
@@ -205,7 +217,7 @@ export default function AdministratorManagementPage() {
             <span className="text-[11px] text-on-surface-variant">MFA Active &amp; Verified</span>
           </div>
           <div className="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-on-tertiary-container">
-            <span className="material-symbols-outlined text-[20px]">verified</span>
+            <MdVerified className="text-[20px]" />
           </div>
         </div>
 
@@ -218,7 +230,7 @@ export default function AdministratorManagementPage() {
             <span className="text-[11px] text-on-surface-variant">Awaiting first login</span>
           </div>
           <div className="w-10 h-10 rounded-xl bg-secondary-fixed flex items-center justify-center text-on-secondary-container">
-            <span className="material-symbols-outlined text-[20px]">mark_email_unread</span>
+            <MdMarkEmailUnread className="text-[20px]" />
           </div>
         </div>
       </div>
@@ -226,9 +238,7 @@ export default function AdministratorManagementPage() {
       {/* Filter and Search Bar */}
       <div className="bg-surface-container-lowest p-4 rounded-2xl border border-surface-container-high/60 shadow-xs flex flex-col md:flex-row gap-3 items-center justify-between">
         <div className="relative w-full md:max-w-md">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">
-            search
-          </span>
+          <MdSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]" />
           <input
             type="text"
             value={searchQuery}
@@ -303,12 +313,12 @@ export default function AdministratorManagementPage() {
                   <td className="py-3.5 px-4">
                     {admin.mfaActive ? (
                       <span className="inline-flex items-center gap-1 text-on-tertiary-container font-semibold text-[11px]">
-                        <span className="material-symbols-outlined text-[16px]">verified</span>
+                        <MdVerified className="text-[16px]" />
                         Enforced
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 text-secondary font-semibold text-[11px]">
-                        <span className="material-symbols-outlined text-[16px]">pending</span>
+                        <MdPending className="text-[16px]" />
                         Pending MFA
                       </span>
                     )}
@@ -344,16 +354,14 @@ export default function AdministratorManagementPage() {
             <div>
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-secondary text-[22px]">
-                    person_add
-                  </span>
+                  <MdPersonAdd className="text-secondary text-[22px]" />
                   <h3 className="text-xl font-bold text-on-surface">Provision Administrator</h3>
                 </div>
                 <button
                   onClick={() => setShowCreateDrawer(false)}
                   className="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container"
                 >
-                  <span className="material-symbols-outlined text-[20px]">close</span>
+                  <MdClose className="text-[20px]" />
                 </button>
               </div>
 

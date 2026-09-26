@@ -1,6 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
+import {
+  MdLockPerson,
+  MdVerified,
+  MdCheckCircle,
+  MdKey,
+  MdTune,
+  MdCheck,
+} from "react-icons/md";
 
 interface ModulePermission {
   moduleName: string;
@@ -108,7 +116,7 @@ export default function PermissionMatrixPage() {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-1.5 text-secondary text-xs uppercase tracking-wider font-bold mb-1">
-            <span className="material-symbols-outlined text-[16px]">lock_person</span>
+            <MdLockPerson className="text-[16px]" />
             <span>Governance &amp; Access</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
@@ -131,7 +139,7 @@ export default function PermissionMatrixPage() {
             onClick={handleSave}
             className="px-5 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-bold hover:bg-primary-container shadow-xs transition-all flex items-center gap-1.5"
           >
-            <span className="material-symbols-outlined text-[18px]">verified</span>
+            <MdVerified className="text-[18px]" />
             <span>Save Permission Profile</span>
           </button>
         </div>
@@ -139,7 +147,7 @@ export default function PermissionMatrixPage() {
 
       {saveAlert && (
         <div className="p-4 rounded-2xl bg-tertiary-fixed/30 border border-tertiary-container/30 text-on-tertiary-container text-xs font-semibold flex items-center gap-2 animate-in fade-in duration-200">
-          <span className="material-symbols-outlined text-[20px]">check_circle</span>
+          <MdCheckCircle className="text-[20px]" />
           <span>Access control policies successfully deployed to Firestore security rules.</span>
         </div>
       )}
@@ -164,7 +172,7 @@ export default function PermissionMatrixPage() {
               </p>
               <div className="flex items-center gap-2 mt-1 text-[11px] text-on-surface-variant font-medium">
                 <span className="text-on-tertiary-container font-bold flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[14px]">key</span>
+                  <MdKey className="text-[14px]" />
                   {activeCount} of {totalPossible} privileges active
                 </span>
               </div>
@@ -240,7 +248,7 @@ export default function PermissionMatrixPage() {
       <div className="bg-surface-container-lowest rounded-3xl border border-surface-container-high/60 shadow-xs overflow-hidden">
         <div className="p-4 border-b border-surface-container-high flex items-center justify-between">
           <h3 className="text-sm font-bold text-on-surface flex items-center gap-2">
-            <span className="material-symbols-outlined text-[18px] text-secondary">tune</span>
+            <MdTune className="text-[18px] text-secondary" />
             Module Capability Matrix
           </h3>
           <span className="text-xs text-on-surface-variant">Click to toggle permissions</span>
@@ -284,7 +292,7 @@ export default function PermissionMatrixPage() {
                                 : "bg-surface-container-low border-surface-container-high/60 text-transparent hover:border-primary"
                             }`}
                           >
-                            <span className="material-symbols-outlined text-[16px]">check</span>
+                            <MdCheck className="text-[16px]" />
                           </button>
                         </td>
                       );

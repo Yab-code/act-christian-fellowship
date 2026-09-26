@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { MdMenu, MdSearch, MdNotifications, MdPerson, MdLogout } from "react-icons/md";
 import Logo from "../Logo";
 
 interface AdminHeaderProps {
@@ -19,7 +20,7 @@ export default function AdminHeader({ onToggleSidebar }: AdminHeaderProps) {
           aria-label="Toggle menu"
           className="lg:hidden p-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors"
         >
-          <span className="material-symbols-outlined text-[24px]">menu</span>
+          <MdMenu className="text-[24px]" />
         </button>
 
         <div className="flex items-center gap-2">
@@ -45,9 +46,7 @@ export default function AdminHeader({ onToggleSidebar }: AdminHeaderProps) {
       {/* Global Quick Search Bar */}
       <div className="flex-1 max-w-md mx-4 hidden md:block">
         <div className="relative">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">
-            search
-          </span>
+          <MdSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]" />
           <input
             type="text"
             placeholder="Search applicants, members, events, or resources..."
@@ -63,9 +62,7 @@ export default function AdminHeader({ onToggleSidebar }: AdminHeaderProps) {
           aria-label="Notifications"
           className="relative p-2 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors"
         >
-          <span className="material-symbols-outlined text-[22px]">
-            notifications
-          </span>
+          <MdNotifications className="text-[22px]" />
           <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-secondary text-[10px] font-bold text-on-secondary">
             3
           </span>
@@ -73,9 +70,7 @@ export default function AdminHeader({ onToggleSidebar }: AdminHeaderProps) {
 
         <div className="flex items-center gap-2 pl-1 border-l border-surface-container-high/60">
           <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-xs">
-            <span className="material-symbols-outlined text-on-primary text-[18px]">
-              person
-            </span>
+            <MdPerson className="text-on-primary text-[18px]" />
           </div>
           <div className="hidden sm:flex flex-col text-left">
             <span className="text-xs font-bold text-on-surface leading-tight">
@@ -92,7 +87,7 @@ export default function AdminHeader({ onToggleSidebar }: AdminHeaderProps) {
           title="Sign out & return to site"
           className="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-error transition-colors"
         >
-          <span className="material-symbols-outlined text-[20px]">logout</span>
+          <MdLogout className="text-[20px]" />
         </Link>
       </div>
     </header>

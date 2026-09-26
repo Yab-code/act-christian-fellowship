@@ -2,6 +2,51 @@
 
 import React, { useState } from "react";
 import PublicLayout from "@/components/PublicLayout";
+import {
+  MdLocalFireDepartment,
+  MdMenuBook,
+  MdFlag,
+  MdVisibility,
+  MdDiversity1,
+  MdVolunteerActivism,
+  MdWorkspacePremium,
+  MdLocationOn,
+} from "react-icons/md";
+import type { IconType } from "react-icons";
+
+interface CornerStone {
+  num: string;
+  title: string;
+  desc: string;
+  icon: IconType;
+}
+
+const cornerstones: CornerStone[] = [
+  {
+    num: "01",
+    title: "Discipleship & Truth",
+    desc: "Rooted deeply in the Word of God, moving beyond superficial religion into substantive biblical worldview understanding.",
+    icon: MdMenuBook,
+  },
+  {
+    num: "02",
+    title: "Authentic Family",
+    desc: "A safe, vulnerable space where students share struggles, rejoice in victories, and carry one another through finals and life.",
+    icon: MdDiversity1,
+  },
+  {
+    num: "03",
+    title: "Compassionate Witness",
+    desc: "Demonstrating the radical love of Jesus practically through campus service, campus food pantries, and genuine hospitality.",
+    icon: MdVolunteerActivism,
+  },
+  {
+    num: "04",
+    title: "Marketplace Calling",
+    desc: "Empowering students in engineering, medicine, humanities, and business to glorify God in their future professions.",
+    icon: MdWorkspacePremium,
+  },
+];
 
 const galleryItems = [
   {
@@ -95,7 +140,7 @@ export default function AboutPage() {
           
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
             <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-secondary/20 backdrop-blur-md text-secondary-fixed text-xs font-bold uppercase tracking-wider mb-4 border border-secondary/30">
-              <span className="material-symbols-outlined text-[16px]">local_fire_department</span>
+              <MdLocalFireDepartment className="text-[16px]" />
               Our Story &amp; Campus Heartbeat
             </div>
             
@@ -153,7 +198,7 @@ export default function AboutPage() {
               </div>
 
               <div className="mt-6 p-4 rounded-2xl bg-surface-container-lowest border-l-4 border-secondary shadow-xs flex items-start gap-3">
-                <span className="material-symbols-outlined text-secondary text-[26px] shrink-0 mt-0.5">menu_book</span>
+                <MdMenuBook className="text-secondary text-[26px] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-editorial-quote text-sm sm:text-base italic text-on-surface">
                     “Let no one despise your youth, but set the believers an example in speech, in conduct, in love, in faith, in purity.”
@@ -168,7 +213,7 @@ export default function AboutPage() {
               {/* Mission Card */}
               <div className="p-6 sm:p-8 rounded-3xl bg-surface-container border border-surface-container-high/60 shadow-xs">
                 <div className="w-12 h-12 rounded-2xl bg-secondary flex items-center justify-center text-on-secondary mb-4 shadow-sm">
-                  <span className="material-symbols-outlined text-[24px]">flag</span>
+                  <MdFlag className="text-[24px]" />
                 </div>
                 <span className="text-xs uppercase tracking-widest text-secondary font-bold">Our Mission</span>
                 <h3 className="mt-1 text-xl sm:text-2xl font-bold text-on-surface">Proclaim, Disciple, &amp; Equip</h3>
@@ -180,7 +225,7 @@ export default function AboutPage() {
               {/* Vision Card */}
               <div className="p-6 sm:p-8 rounded-3xl bg-surface-container-lowest border border-surface-container-high/60 shadow-xs">
                 <div className="w-12 h-12 rounded-2xl bg-primary-container flex items-center justify-center text-on-primary mb-4 shadow-sm">
-                  <span className="material-symbols-outlined text-[24px]">visibility</span>
+                  <MdVisibility className="text-[24px]" />
                 </div>
                 <span className="text-xs uppercase tracking-widest text-secondary font-bold">Our Vision</span>
                 <h3 className="mt-1 text-xl sm:text-2xl font-bold text-on-surface">Awakening Across Universities</h3>
@@ -202,43 +247,21 @@ export default function AboutPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[
-                {
-                  num: "01",
-                  title: "Discipleship & Truth",
-                  desc: "Rooted deeply in the Word of God, moving beyond superficial religion into substantive biblical worldview understanding.",
-                  icon: "menu_book",
-                },
-                {
-                  num: "02",
-                  title: "Authentic Family",
-                  desc: "A safe, vulnerable space where students share struggles, rejoice in victories, and carry one another through finals and life.",
-                  icon: "diversity_1",
-                },
-                {
-                  num: "03",
-                  title: "Compassionate Witness",
-                  desc: "Demonstrating the radical love of Jesus practically through campus service, campus food pantries, and genuine hospitality.",
-                  icon: "volunteer_activism",
-                },
-                {
-                  num: "04",
-                  title: "Marketplace Calling",
-                  desc: "Empowering students in engineering, medicine, humanities, and business to glorify God in their future professions.",
-                  icon: "workspace_premium",
-                },
-              ].map((pillar) => (
-                <div key={pillar.num} className="bg-surface-container-lowest p-6 rounded-3xl shadow-xs border border-surface-container-high/50 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="text-xs font-black text-secondary tracking-widest">{pillar.num}</span>
-                      <span className="material-symbols-outlined text-[24px] text-on-surface-variant">{pillar.icon}</span>
+              {cornerstones.map((pillar) => {
+                const Icon = pillar.icon;
+                return (
+                  <div key={pillar.num} className="bg-surface-container-lowest p-6 rounded-3xl shadow-xs border border-surface-container-high/50 flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between mb-4">
+                        <span className="text-xs font-black text-secondary tracking-widest">{pillar.num}</span>
+                        <Icon className="text-[24px] text-on-surface-variant" />
+                      </div>
+                      <h3 className="text-lg font-bold text-on-surface mb-2">{pillar.title}</h3>
+                      <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">{pillar.desc}</p>
                     </div>
-                    <h3 className="text-lg font-bold text-on-surface mb-2">{pillar.title}</h3>
-                    <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">{pillar.desc}</p>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
@@ -316,7 +339,7 @@ export default function AboutPage() {
                       <h3 className="text-base font-bold text-on-surface">{item.title}</h3>
                       <div className="flex items-center gap-3 mt-2 text-xs text-on-surface-variant">
                         <span className="flex items-center gap-1">
-                          <span className="material-symbols-outlined text-[16px] text-secondary">location_on</span>
+                          <MdLocationOn className="text-[16px] text-secondary" />
                           {item.location}
                         </span>
                         <span>•</span>

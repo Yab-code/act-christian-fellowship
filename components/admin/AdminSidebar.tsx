@@ -3,6 +3,23 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  MdDashboard,
+  MdAssignmentInd,
+  MdGroups,
+  MdAdminPanelSettings,
+  MdLockPerson,
+  MdSecurity,
+  MdCalendarMonth,
+  MdMenuBook,
+  MdEditDocument,
+  MdMail,
+  MdClose,
+  MdOpenInNew,
+  MdCloudDone,
+  MdArrowBack,
+} from "react-icons/md";
+import type { IconType } from "react-icons";
 
 interface AdminSidebarProps {
   mobileOpen?: boolean;
@@ -12,7 +29,7 @@ interface AdminSidebarProps {
 interface NavItem {
   name: string;
   href: string;
-  icon: string;
+  icon: IconType;
   badge?: string;
   badgeColor?: string;
   external?: boolean;
@@ -30,20 +47,20 @@ const navSections: NavSection[] = [
       {
         name: "Dashboard",
         href: "/admin",
-        icon: "dashboard",
+        icon: MdDashboard,
         badge: "Overview",
       },
       {
         name: "Applications",
         href: "/admin/applications",
-        icon: "assignment_ind",
+        icon: MdAssignmentInd,
         badge: "14 Pending",
         badgeColor: "bg-secondary text-on-secondary",
       },
       {
         name: "Members",
         href: "/admin/members",
-        icon: "groups",
+        icon: MdGroups,
         badge: "Directory",
       },
     ],
@@ -54,19 +71,19 @@ const navSections: NavSection[] = [
       {
         name: "Administrators",
         href: "/admin/administrators",
-        icon: "admin_panel_settings",
+        icon: MdAdminPanelSettings,
       },
       {
         name: "Permissions & Roles",
         href: "/admin/permissions",
-        icon: "lock_person",
+        icon: MdLockPerson,
         badge: "Super Only",
         badgeColor: "bg-primary-container text-on-primary-container text-[10px]",
       },
       {
         name: "Super Admin Hub",
         href: "/admin/super-admin",
-        icon: "security",
+        icon: MdSecurity,
         badge: "Root",
         badgeColor: "bg-secondary-fixed text-on-secondary-fixed font-bold",
       },
@@ -78,25 +95,25 @@ const navSections: NavSection[] = [
       {
         name: "Events Calendar",
         href: "/events",
-        icon: "calendar_month",
+        icon: MdCalendarMonth,
         external: true,
       },
       {
         name: "Bible & Prayer",
         href: "/bible-prayer",
-        icon: "menu_book",
+        icon: MdMenuBook,
         external: true,
       },
       {
         name: "Student Intake Form",
         href: "/join-apply",
-        icon: "edit_document",
+        icon: MdEditDocument,
         external: true,
       },
       {
         name: "Inquiries & Contact",
         href: "/contact",
-        icon: "mail",
+        icon: MdMail,
         external: true,
       },
     ],
@@ -125,9 +142,7 @@ export default function AdminSidebar({ mobileOpen = false, onClose }: AdminSideb
           {/* Header */}
           <div className="h-16 px-5 flex items-center justify-between border-b border-surface-container-high/50 bg-surface-container-lowest">
             <div className="flex items-center gap-2.5">
-              <span className="material-symbols-outlined text-secondary text-[22px]">
-                shield_person
-              </span>
+              <MdAdminPanelSettings className="text-secondary text-[24px]" />
               <div className="flex flex-col">
                 <span className="text-[10px] uppercase tracking-wider font-bold text-on-surface-variant">
                   Admin Workspace
@@ -145,7 +160,7 @@ export default function AdminSidebar({ mobileOpen = false, onClose }: AdminSideb
                 aria-label="Close sidebar"
                 className="lg:hidden text-on-surface-variant hover:text-on-surface p-1 rounded-lg"
               >
-                <span className="material-symbols-outlined text-[20px]">close</span>
+                <MdClose className="text-[20px]" />
               </button>
             )}
           </div>
@@ -162,6 +177,7 @@ export default function AdminSidebar({ mobileOpen = false, onClose }: AdminSideb
                     item.href === "/admin"
                       ? pathname === "/admin"
                       : !item.external && pathname.startsWith(item.href);
+                  const Icon = item.icon;
 
                   return (
                     <Link
@@ -175,15 +191,13 @@ export default function AdminSidebar({ mobileOpen = false, onClose }: AdminSideb
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
-                        <span
-                          className={`material-symbols-outlined text-[20px] ${
+                        <Icon
+                          className={`text-[20px] ${
                             isActive
                               ? "text-secondary-fixed"
                               : "text-on-surface-variant group-hover:text-on-surface"
                           }`}
-                        >
-                          {item.icon}
-                        </span>
+                        />
                         <span>{item.name}</span>
                       </div>
                       {item.badge && (
@@ -199,9 +213,7 @@ export default function AdminSidebar({ mobileOpen = false, onClose }: AdminSideb
                         </span>
                       )}
                       {item.external && (
-                        <span className="material-symbols-outlined text-[14px] text-on-surface-variant/60">
-                          open_in_new
-                        </span>
+                        <MdOpenInNew className="text-[14px] text-on-surface-variant/60" />
                       )}
                     </Link>
                   );
@@ -224,18 +236,14 @@ export default function AdminSidebar({ mobileOpen = false, onClose }: AdminSideb
                   </span>
                 </div>
               </div>
-              <span className="material-symbols-outlined text-on-surface-variant text-[18px]">
-                cloud_done
-              </span>
+              <MdCloudDone className="text-on-surface-variant text-[18px]" />
             </div>
 
             <Link
               href="/"
               className="flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors"
             >
-              <span className="material-symbols-outlined text-[16px]">
-                arrow_back
-              </span>
+              <MdArrowBack className="text-[16px]" />
               Back to Public Website
             </Link>
           </div>

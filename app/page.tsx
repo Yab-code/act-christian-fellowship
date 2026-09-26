@@ -1,6 +1,65 @@
 import React from "react";
 import Link from "next/link";
 import PublicLayout from "@/components/PublicLayout";
+import {
+  MdArrowForward,
+  MdSchool,
+  MdGroups,
+  MdEventRepeat,
+  MdVolunteerActivism,
+  MdChevronRight,
+  MdMenuBook,
+  MdFormatQuote,
+  MdFavorite,
+  MdSchedule,
+  MdLocationOn,
+  MdFrontHand,
+  MdMusicNote,
+  MdCelebration,
+  MdHandshake,
+  MdMilitaryTech,
+  MdSend,
+} from "react-icons/md";
+import type { IconType } from "react-icons";
+
+interface Pillar {
+  title: string;
+  icon: IconType;
+  desc: string;
+}
+
+const pillars: Pillar[] = [
+  {
+    title: "Bible Study",
+    icon: MdMenuBook,
+    desc: "Practical Scripture examination relevant to tough college questions, ethics, vocational calling, and personal growth.",
+  },
+  {
+    title: "Prayer",
+    icon: MdFrontHand,
+    desc: "Weekly campus prayer walks, intercession circles, and quiet contemplative mornings lifting our schools and world.",
+  },
+  {
+    title: "Worship",
+    icon: MdMusicNote,
+    desc: "Student-led praise with acoustic guitars, vocal harmonies, and contemplative music that centers our attention on the Lord.",
+  },
+  {
+    title: "Student Fellowship",
+    icon: MdCelebration,
+    desc: "Shared potlucks, game nights, campus lawn spikeball, and late-night diner runs where true lifelong friends are formed.",
+  },
+  {
+    title: "Outreach",
+    icon: MdHandshake,
+    desc: "Putting love into action by blessing campus service workers, assisting local shelters, and blessing city communities.",
+  },
+  {
+    title: "Christian Leadership",
+    icon: MdMilitaryTech,
+    desc: "Hands-on discipleship, ministry internships, and vocational seminars training moral courage for the marketplace.",
+  },
+];
 
 export default function HomePage() {
   return (
@@ -30,9 +89,7 @@ export default function HomePage() {
                     className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-primary text-on-primary text-sm font-bold tracking-wide hover:bg-primary-container transition-all shadow-md hover:shadow-lg"
                   >
                     Join the Fellowship
-                    <span className="material-symbols-outlined text-[18px]">
-                      arrow_forward
-                    </span>
+                    <MdArrowForward className="text-[18px]" />
                   </Link>
                   <Link
                     href="/events"
@@ -45,25 +102,19 @@ export default function HomePage() {
                 {/* Quick Stats Pills */}
                 <div className="flex flex-wrap items-center gap-2.5 pt-4">
                   <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-lowest shadow-xs border border-surface-container-high/50">
-                    <span className="material-symbols-outlined text-secondary text-[20px]">
-                      school
-                    </span>
+                    <MdSchool className="text-secondary text-[20px]" />
                     <span className="text-xs sm:text-sm font-bold text-on-surface">
                       8 Campus Chapters
                     </span>
                   </div>
                   <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-lowest shadow-xs border border-surface-container-high/50">
-                    <span className="material-symbols-outlined text-on-tertiary-container text-[20px]">
-                      groups
-                    </span>
+                    <MdGroups className="text-on-tertiary-container text-[20px]" />
                     <span className="text-xs sm:text-sm font-bold text-on-surface">
                       500+ Active Students
                     </span>
                   </div>
                   <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-lowest shadow-xs border border-surface-container-high/50">
-                    <span className="material-symbols-outlined text-secondary text-[20px]">
-                      event_repeat
-                    </span>
+                    <MdEventRepeat className="text-secondary text-[20px]" />
                     <span className="text-xs sm:text-sm font-bold text-on-surface">
                       Weekly Gatherings
                     </span>
@@ -92,9 +143,7 @@ export default function HomePage() {
                 {/* Overlapping Badge */}
                 <div className="absolute -bottom-4 -left-4 bg-surface-container-lowest p-3.5 rounded-2xl shadow-lg border border-surface-container-high hidden sm:flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-secondary-container/20 flex items-center justify-center text-secondary">
-                    <span className="material-symbols-outlined">
-                      volunteer_activism
-                    </span>
+                    <MdVolunteerActivism className="text-[22px]" />
                   </div>
                   <div>
                     <p className="text-xs text-on-surface-variant font-medium">
@@ -160,9 +209,7 @@ export default function HomePage() {
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-surface-container text-on-surface text-sm font-semibold hover:bg-surface-container-high transition-colors"
                   >
                     Learn More About Us
-                    <span className="material-symbols-outlined text-[18px]">
-                      chevron_right
-                    </span>
+                    <MdChevronRight className="text-[18px]" />
                   </Link>
                 </div>
               </div>
@@ -175,15 +222,11 @@ export default function HomePage() {
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <div className="relative bg-surface-container-lowest rounded-3xl p-6 sm:p-10 shadow-sm border border-surface-container-high/60 flex flex-col items-center gap-4">
               <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-secondary-container/20 text-on-secondary-container text-xs font-bold">
-                <span className="material-symbols-outlined text-[16px]">
-                  menu_book
-                </span>
+                <MdMenuBook className="text-[16px]" />
                 Verse of the Week • Walking in Purpose
               </div>
               <div className="relative max-w-2xl mx-auto">
-                <span className="material-symbols-outlined text-secondary/30 text-[42px] select-none block mb-1">
-                  format_quote
-                </span>
+                <MdFormatQuote className="text-secondary/30 text-[42px] select-none block mb-1 mx-auto" />
                 <p className="font-editorial-quote text-lg sm:text-2xl text-on-surface italic leading-relaxed">
                   &ldquo;Don&apos;t let anyone look down on you because you are young,
                   but set an example for the believers in speech, in conduct, in love, in
@@ -198,9 +241,7 @@ export default function HomePage() {
                   href="/bible-prayer"
                   className="inline-flex items-center gap-1.5 text-on-surface hover:text-secondary transition-colors"
                 >
-                  <span className="material-symbols-outlined text-[16px]">
-                    menu_book
-                  </span>
+                  <MdMenuBook className="text-[16px]" />
                   Explore Study Notes
                 </Link>
                 <span className="text-outline-variant">•</span>
@@ -208,9 +249,7 @@ export default function HomePage() {
                   href="/bible-prayer"
                   className="inline-flex items-center gap-1.5 text-on-surface hover:text-secondary transition-colors"
                 >
-                  <span className="material-symbols-outlined text-[16px]">
-                    favorite
-                  </span>
+                  <MdFavorite className="text-[16px]" />
                   Submit Prayer Request
                 </Link>
               </div>
@@ -235,9 +274,7 @@ export default function HomePage() {
                 className="inline-flex items-center gap-1.5 text-sm font-bold text-secondary hover:underline"
               >
                 Full Calendar
-                <span className="material-symbols-outlined text-[18px]">
-                  arrow_forward
-                </span>
+                <MdArrowForward className="text-[18px]" />
               </Link>
             </div>
 
@@ -273,15 +310,11 @@ export default function HomePage() {
                     </p>
                     <div className="flex flex-col gap-1 pt-2 text-xs text-on-surface-variant">
                       <span className="flex items-center gap-1.5">
-                        <span className="material-symbols-outlined text-[16px] text-secondary">
-                          schedule
-                        </span>
+                        <MdSchedule className="text-[16px] text-secondary" />
                         Friday, Oct 17 • 7:00 PM
                       </span>
                       <span className="flex items-center gap-1.5">
-                        <span className="material-symbols-outlined text-[16px] text-secondary">
-                          location_on
-                        </span>
+                        <MdLocationOn className="text-[16px] text-secondary" />
                         ACT Central Chapel
                       </span>
                     </div>
@@ -326,15 +359,11 @@ export default function HomePage() {
                     </p>
                     <div className="flex flex-col gap-1 pt-2 text-xs text-on-surface-variant">
                       <span className="flex items-center gap-1.5">
-                        <span className="material-symbols-outlined text-[16px] text-secondary">
-                          schedule
-                        </span>
+                        <MdSchedule className="text-[16px] text-secondary" />
                         Tuesday, Oct 21 • 2:00 PM
                       </span>
                       <span className="flex items-center gap-1.5">
-                        <span className="material-symbols-outlined text-[16px] text-secondary">
-                          location_on
-                        </span>
+                        <MdLocationOn className="text-[16px] text-secondary" />
                         Student Commons Hall B
                       </span>
                     </div>
@@ -379,15 +408,11 @@ export default function HomePage() {
                     </p>
                     <div className="flex flex-col gap-1 pt-2 text-xs text-on-surface-variant">
                       <span className="flex items-center gap-1.5">
-                        <span className="material-symbols-outlined text-[16px] text-secondary">
-                          schedule
-                        </span>
+                        <MdSchedule className="text-[16px] text-secondary" />
                         Saturday, Oct 25 • 6:00 PM
                       </span>
                       <span className="flex items-center gap-1.5">
-                        <span className="material-symbols-outlined text-[16px] text-secondary">
-                          location_on
-                        </span>
+                        <MdLocationOn className="text-[16px] text-secondary" />
                         Fellowship Dining Lounge
                       </span>
                     </div>
@@ -440,9 +465,7 @@ export default function HomePage() {
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-secondary hover:underline pt-4"
                 >
                   Read More
-                  <span className="material-symbols-outlined text-[16px]">
-                    arrow_forward
-                  </span>
+                  <MdArrowForward className="text-[16px]" />
                 </Link>
               </div>
 
@@ -467,9 +490,7 @@ export default function HomePage() {
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-secondary hover:underline pt-4"
                 >
                   Read More
-                  <span className="material-symbols-outlined text-[16px]">
-                    arrow_forward
-                  </span>
+                  <MdArrowForward className="text-[16px]" />
                 </Link>
               </div>
 
@@ -494,9 +515,7 @@ export default function HomePage() {
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-secondary hover:underline pt-4"
                 >
                   Read More
-                  <span className="material-symbols-outlined text-[16px]">
-                    arrow_forward
-                  </span>
+                  <MdArrowForward className="text-[16px]" />
                 </Link>
               </div>
             </div>
@@ -520,55 +539,25 @@ export default function HomePage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[
-                {
-                  title: "Bible Study",
-                  icon: "menu_book",
-                  desc: "Practical Scripture examination relevant to tough college questions, ethics, vocational calling, and personal growth.",
-                },
-                {
-                  title: "Prayer",
-                  icon: "pan_tool",
-                  desc: "Weekly campus prayer walks, intercession circles, and quiet contemplative mornings lifting our schools and world.",
-                },
-                {
-                  title: "Worship",
-                  icon: "music_note",
-                  desc: "Student-led praise with acoustic guitars, vocal harmonies, and contemplative music that centers our attention on the Lord.",
-                },
-                {
-                  title: "Student Fellowship",
-                  icon: "celebration",
-                  desc: "Shared potlucks, game nights, campus lawn spikeball, and late-night diner runs where true lifelong friends are formed.",
-                },
-                {
-                  title: "Outreach",
-                  icon: "handshake",
-                  desc: "Putting love into action by blessing campus service workers, assisting local shelters, and blessing city communities.",
-                },
-                {
-                  title: "Christian Leadership",
-                  icon: "military_tech",
-                  desc: "Hands-on discipleship, ministry internships, and vocational seminars training moral courage for the marketplace.",
-                },
-              ].map((pillar) => (
-                <div
-                  key={pillar.title}
-                  className="bg-surface-container-lowest p-6 rounded-2xl shadow-xs hover:shadow-md transition-all border border-surface-container-high/50 flex flex-col gap-3 group"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-surface-container group-hover:bg-primary group-hover:text-on-primary flex items-center justify-center text-primary transition-colors">
-                    <span className="material-symbols-outlined text-[26px]">
-                      {pillar.icon}
-                    </span>
+              {pillars.map((pillar) => {
+                const Icon = pillar.icon;
+                return (
+                  <div
+                    key={pillar.title}
+                    className="bg-surface-container-lowest p-6 rounded-2xl shadow-xs hover:shadow-md transition-all border border-surface-container-high/50 flex flex-col gap-3 group"
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-surface-container group-hover:bg-primary group-hover:text-on-primary flex items-center justify-center text-primary transition-colors">
+                      <Icon className="text-[26px]" />
+                    </div>
+                    <h3 className="text-lg font-bold text-on-surface">
+                      {pillar.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+                      {pillar.desc}
+                    </p>
                   </div>
-                  <h3 className="text-lg font-bold text-on-surface">
-                    {pillar.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-                    {pillar.desc}
-                  </p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
@@ -631,9 +620,7 @@ export default function HomePage() {
         <section className="w-full py-16 bg-[#0F172A] text-white">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-secondary-container/20 border border-secondary/30 flex items-center justify-center text-secondary-fixed">
-              <span className="material-symbols-outlined text-[30px]">
-                favorite
-              </span>
+              <MdFavorite className="text-[30px]" />
             </div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white max-w-2xl">
               Be Part of the Fellowship. Find genuine community this semester.
@@ -655,9 +642,7 @@ export default function HomePage() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition-all border border-white/20"
               >
-                <span className="material-symbols-outlined text-[18px]">
-                  send
-                </span>
+                <MdSend className="text-[18px]" />
                 Telegram Group
               </a>
             </div>

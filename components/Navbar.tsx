@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { MdAdminPanelSettings, MdMenu, MdClose } from "react-icons/md";
 import Logo from "./Logo";
 
 const navLinks = [
@@ -60,11 +61,9 @@ export default function Navbar() {
           <Link
             href="/admin"
             title="Admin Workspace Console"
-            className="w-9 h-9 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-colors border border-surface-container-high"
+            className="w-9 h-9 rounded-full bg-surface-container hover:bg-surface-container-high text-secondary flex items-center justify-center transition-colors border border-surface-container-high"
           >
-            <span className="material-symbols-outlined text-[20px] text-secondary">
-              admin_panel_settings
-            </span>
+            <MdAdminPanelSettings className="text-[20px]" />
           </Link>
 
           {/* Mobile Menu Trigger */}
@@ -74,9 +73,11 @@ export default function Navbar() {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="lg:hidden flex items-center justify-center p-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors"
           >
-            <span className="material-symbols-outlined text-[26px]">
-              {mobileMenuOpen ? "close" : "menu"}
-            </span>
+            {mobileMenuOpen ? (
+              <MdClose className="text-[26px]" />
+            ) : (
+              <MdMenu className="text-[26px]" />
+            )}
           </button>
         </div>
       </div>
@@ -120,9 +121,7 @@ export default function Navbar() {
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex w-full items-center justify-center gap-2 px-4 py-2 rounded-xl bg-surface-container text-on-surface text-sm font-medium"
               >
-                <span className="material-symbols-outlined text-[18px] text-secondary">
-                  shield_person
-                </span>
+                <MdAdminPanelSettings className="text-[18px] text-secondary" />
                 Admin Workspace
               </Link>
             </div>
