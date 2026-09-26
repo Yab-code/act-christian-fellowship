@@ -1,0 +1,633 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@100..900&amp;display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary": "#904d00", "surface-dim": "#cbdbf5", "background": "#f8f9ff", "surface-container-low": "#eff4ff", "tertiary-fixed-dim": "#68dba9", "on-primary-fixed": "#131b2e", "on-secondary-fixed-variant": "#6e3900", "surface-container-highest": "#d3e4fe", "on-primary-container": "#7c839b", "inverse-primary": "#bec6e0", "inverse-surface": "#213145", "surface-container-lowest": "#ffffff", "surface-tint": "#565e74", "tertiary-fixed": "#85f8c4", "on-error": "#ffffff", "on-primary-fixed-variant": "#3f465c", "on-tertiary-fixed-variant": "#005137", "on-tertiary-fixed": "#002114", "tertiary-container": "#002114", "secondary-fixed": "#ffdcc3", "surface-variant": "#d3e4fe", "error-container": "#ffdad6", "primary": "#000000", "tertiary": "#000000", "on-surface": "#0b1c30", "primary-container": "#131b2e", "on-secondary-container": "#663500", "primary-fixed-dim": "#bec6e0", "secondary-container": "#fe932c", "on-secondary": "#ffffff", "inverse-on-surface": "#eaf1ff", "on-tertiary-container": "#069669", "primary-fixed": "#dae2fd", "surface-bright": "#f8f9ff", "on-error-container": "#93000a", "secondary-fixed-dim": "#ffb77d", "on-secondary-fixed": "#2f1500", "outline-variant": "#c6c6cd", "on-primary": "#ffffff", "surface": "#f8f9ff", "surface-container-high": "#dce9ff", "on-background": "#0b1c30", "on-tertiary": "#ffffff", "surface-container": "#e5eeff", "on-surface-variant": "#45464d", "outline": "#76777d", "error": "#ba1a1a" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter-mobile": "1rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "space-xl": "2.5rem", "space-md": "1rem", "margin-mobile": "1.25rem", "gutter": "1.5rem", "margin": "2.5rem", "space-lg": "1.5rem" }, "fontFamily": { "scripture-text": ["Merriweather"], "editorial-quote": ["Merriweather"], "body-lg": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "display-hero-mobile": ["Plus Jakarta Sans"], "editorial-quote-mobile": ["Merriweather"], "body-md": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "display-hero": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"] }, "fontSize": { "scripture-text": ["16px", { "lineHeight": "28px", "letterSpacing": "0.01em", "fontWeight": "400" }], "editorial-quote": ["22px", { "lineHeight": "36px", "letterSpacing": "0em", "fontWeight": "300" }], "body-lg": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "400" }], "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "body-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0.005em", "fontWeight": "400" }], "display-hero-mobile": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.025em", "fontWeight": "800" }], "editorial-quote-mobile": ["18px", { "lineHeight": "30px", "letterSpacing": "0em", "fontWeight": "300" }], "body-md": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }], "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "display-hero": ["56px", { "lineHeight": "64px", "letterSpacing": "-0.03em", "fontWeight": "800" }], "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }], "label-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }] } } } }</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between"><div class="flex flex-col h-full overflow-hidden"><div class="h-16 px-space-md flex items-center justify-between bg-surface-container-lowest"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-secondary text-[22px]">shield_person</span><div class="flex flex-col"><span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Admin Workspace</span><span class="font-label-md text-label-md text-on-surface font-semibold flex items-center gap-space-xs">Super Admin Access<span class="w-2 h-2 rounded-full bg-secondary-container"></span></span></div></div><button aria-label="Collapse Navigation" class="text-on-surface-variant hover:text-on-surface p-1 rounded-lg transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">menu_open</span></button></div><div class="overflow-y-auto flex-1 px-space-sm py-space-sm space-y-space-md"><nav class="space-y-space-xs" data-active-classes="bg-primary-container text-on-primary font-semibold rounded-lg shadow-sm"><div class="px-space-sm pt-space-xs pb-1 font-label-sm text-label-sm tracking-wider uppercase text-on-surface-variant font-semibold">Core Operations</div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="dashboard" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface">dashboard</span><span class="font-body-sm text-body-sm">Dashboard</span></div><span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant">Overview</span></a><a aria-current="page" class="flex items-center justify-between px-space-sm py-2 transition-all group bg-primary-container text-on-primary font-semibold rounded-lg shadow-sm" data-path="applications" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface">assignment_ind</span><span class="font-body-sm text-body-sm">Applications</span></div><span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-semibold">14 Pending</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="members" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface">groups</span><span class="font-body-sm text-body-sm">Members</span></div><span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant">Directory</span></a><div class="pt-space-sm px-space-sm pb-1 font-label-sm text-label-sm tracking-wider uppercase text-on-surface-variant font-semibold">Ministry &amp; Engagement</div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="events" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface">calendar_month</span><span class="font-body-sm text-body-sm">Events</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="announcements" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface">campaign</span><span class="font-body-sm text-body-sm">Announcements</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="bible-and-prayer" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface">menu_book</span><span class="font-body-sm text-body-sm">Bible &amp; Prayer</span></div></a><div class="pt-space-sm px-space-sm pb-1 font-label-sm text-label-sm tracking-wider uppercase text-on-surface-variant font-semibold">Media &amp; Communications</div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="gallery-cms" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface">photo_library</span><span class="font-body-sm text-body-sm">Gallery CMS</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="contact-messages" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface">mail</span><span class="font-body-sm text-body-sm">Contact Messages</span></div><span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-semibold">4 New</span></a><div class="pt-space-sm px-space-sm pb-1 font-label-sm text-label-sm tracking-wider uppercase text-on-surface-variant font-semibold">System &amp; Access</div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="website-cms" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface">web</span><span class="font-body-sm text-body-sm">Website CMS</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="permissions-and-roles" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface">lock_person</span><span class="font-body-sm text-body-sm">Permissions &amp; Roles</span></div><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container uppercase text-[10px]">Super Only</span></a></nav></div><div class="p-space-sm bg-surface-container-low m-space-sm rounded-xl flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="w-2.5 h-2.5 rounded-full bg-on-tertiary-container animate-pulse"></span><div class="flex flex-col"><span class="font-label-sm text-label-sm font-semibold text-on-surface">Firestore Connected</span><span class="font-label-sm text-[11px] text-on-surface-variant">v14.8.2 Latency 18ms</span></div></div><span class="material-symbols-outlined text-on-surface-variant text-[18px]">cloud_done</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-sm"><img alt="ACT Christian Fellowship vector logo emblem with a modern geometric cross intersecting an open Bible or rising flame of light, clean campus fellowship collegiate styling, navy blue and golden amber tones.. Brand logo. - Primary color: #0f172a
+- Font: plusJakartaSans
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1Wq_bQC5eUlYn_xRF9pIJPj1j4RwGHJRj3CWlKi0otYBW9edhgTpxeXkPxAG-SRcqr5K6dlgMDCgO25crMs6fosY3k8BfVvFCEJjpA9z3Wu3ZBCy_C9YQPl-M-A-2s_WlUOYuy_HY79fY1yaXP7IBiWIh-01x5PGqxMYlt_X_xAgC69lzqP3YWzkLbP7uwjGX9v_o1A6brRrQ6Y_xNVzLYmQQMbFAYB-zAuMzjGEh70iuaJytaQafG94VTK"><div class="flex flex-col"><span class="font-headline-sm text-body-md font-bold tracking-tight text-on-surface">ACT FELLOWSHIP</span><span class="font-label-sm text-[10px] tracking-wider uppercase font-bold text-secondary">Admin Console</span></div></div><div class="hidden xl:flex items-center gap-2 pl-space-md"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high font-label-sm text-label-sm text-on-surface-variant"><span class="w-2 h-2 rounded-full bg-on-tertiary-container"></span>Production • Firestore Online</span></div></div><div class="flex-1 max-w-md mx-space-lg hidden md:block"><div class="relative"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-full h-10 pl-9 pr-4 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-outline transition-all" placeholder="Quick search applicants, members, events, or resources (Press /)" type="text"></div></div><div class="flex items-center gap-space-md"><button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-secondary font-label-sm text-[10px] font-bold text-on-secondary">3</span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden sm:flex flex-col"><div class="flex items-center gap-1"><span class="font-label-md text-label-md font-semibold text-on-surface">Rev. Daniel K.</span><span class="material-symbols-outlined text-on-surface-variant text-[14px]">expand_more</span></div><span class="font-label-sm text-[11px] text-secondary font-semibold">Super Admin</span></div><a class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-error transition-colors" data-path="login" href="#" title="Sign out"><span class="material-symbols-outlined text-[20px]">logout</span></a></div></div></header><main class="relative pt-16 bg-surface min-h-screen px-space-lg py-space-lg"><div class="flex flex-col w-full">
+<!-- Top Summary & Control Bar -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg mb-space-xl">
+<div>
+<div class="flex items-center gap-space-xs text-secondary font-label-sm text-label-sm uppercase tracking-wider mb-1">
+<span class="material-symbols-outlined text-[16px]">verified_user</span>
+<span>Admissions &amp; Registry Portal</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Application Management</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mt-1">
+        Review student membership applications from ACT-affiliated universities, verify fellowship eligibility, and manage onboarding dispatches.
+      </p>
+</div>
+<!-- Bulk Action Trigger Group -->
+<div class="flex items-center gap-space-sm self-start lg:self-auto">
+<button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-lowest shadow-sm hover:shadow-md text-on-surface font-label-md text-label-md transition-all" type="button">
+<span class="material-symbols-outlined text-[18px] text-secondary">file_download</span>
+<span>Export CSV</span>
+</button>
+<button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary-container text-on-primary shadow-sm hover:bg-on-surface transition-all font-label-md text-label-md" type="button">
+<span class="material-symbols-outlined text-[18px]">send</span>
+<span>Batch Notification</span>
+</button>
+</div>
+</div>
+<!-- Metric Badges & Status Filter Tabs -->
+<div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-space-md mb-space-lg bg-surface-container-lowest p-space-sm rounded-xl shadow-sm">
+<div class="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0" id="statusTabs">
+<button class="tab-btn px-4 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-2 whitespace-nowrap" data-status="all" type="button">
+<span>All Applications</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-[11px] font-bold text-on-surface-variant">348</span>
+</button>
+<button class="tab-btn active px-4 py-2 rounded-lg font-label-md text-label-md bg-secondary text-on-secondary shadow-sm transition-all flex items-center gap-2 whitespace-nowrap" data-status="pending" type="button">
+<span>Pending Review</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest text-[11px] font-bold text-secondary">14</span>
+</button>
+<button class="tab-btn px-4 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-2 whitespace-nowrap" data-status="approved" type="button">
+<span>Approved</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-[11px] font-bold text-on-tertiary-container">292</span>
+</button>
+<button class="tab-btn px-4 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-2 whitespace-nowrap" data-status="rejected" type="button">
+<span>Rejected</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-[11px] font-bold text-error">42</span>
+</button>
+</div>
+<!-- Real-time Firestore sync status -->
+<div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
+<span class="w-2 h-2 rounded-full bg-on-tertiary-container animate-ping"></span>
+<span>Live Queue Updated Just Now</span>
+</div>
+</div>
+<!-- Search & Granular Filters Grid -->
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm mb-space-lg flex flex-col xl:flex-row gap-space-md items-center justify-between">
+<!-- Search Bar -->
+<div class="relative w-full xl:max-w-md">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full h-11 pl-10 pr-4 rounded-xl bg-surface-container-low font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant outline-none focus:bg-surface-container-lowest focus:shadow-md transition-all" id="searchInput" placeholder="Search by student name, phone, telegram, or department..." type="text">
+</div>
+<!-- Filter Dropdowns -->
+<div class="flex flex-wrap sm:flex-nowrap items-center gap-space-sm w-full xl:w-auto">
+<div class="relative flex-1 sm:w-44">
+<select class="w-full h-11 px-3 py-2 rounded-xl bg-surface-container-low font-body-sm text-body-sm text-on-surface appearance-none outline-none focus:bg-surface-container-lowest cursor-pointer" id="deptFilter">
+<option value="">Department: All</option>
+<option value="Computer Science">Computer Science</option>
+<option value="Business">Business</option>
+<option value="Engineering">Engineering</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+</div>
+<div class="relative flex-1 sm:w-36">
+<select class="w-full h-11 px-3 py-2 rounded-xl bg-surface-container-low font-body-sm text-body-sm text-on-surface appearance-none outline-none focus:bg-surface-container-lowest cursor-pointer" id="yearFilter">
+<option value="">Year: All</option>
+<option value="Year 1">Year 1</option>
+<option value="Year 2">Year 2</option>
+<option value="Year 3">Year 3</option>
+<option value="Year 4">Year 4</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+</div>
+<div class="relative flex-1 sm:w-36">
+<select class="w-full h-11 px-3 py-2 rounded-xl bg-surface-container-low font-body-sm text-body-sm text-on-surface appearance-none outline-none focus:bg-surface-container-lowest cursor-pointer" id="genderFilter">
+<option value="">Gender: All</option>
+<option value="Female">Female</option>
+<option value="Male">Male</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+</div>
+<button class="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" id="resetFilters" title="Reset Filters" type="button">
+<span class="material-symbols-outlined text-[20px]">restart_alt</span>
+</button>
+</div>
+</div>
+<!-- Applications Table Container -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden mb-space-xl">
+<div class="overflow-x-auto">
+<table class="w-full text-left" id="applicationsTable">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3.5 px-space-md">Applicant Name</th>
+<th class="py-3.5 px-space-md">Phone Number</th>
+<th class="py-3.5 px-space-md">Department</th>
+<th class="py-3.5 px-space-md">Year</th>
+<th class="py-3.5 px-space-md">Gender</th>
+<th class="py-3.5 px-space-md">Telegram</th>
+<th class="py-3.5 px-space-md">Date Applied</th>
+<th class="py-3.5 px-space-md">Status</th>
+<th class="py-3.5 px-space-md text-right">Review Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container text-body-sm font-body-sm text-on-surface">
+<!-- Row 1: Ruth Alemayehu (Selected / Highlighted) -->
+<tr class="hover:bg-surface-container-low transition-colors bg-secondary-fixed/20 group cursor-pointer" onclick="openDrawer('APP-2025-084')">
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-full bg-secondary text-on-secondary font-headline-sm text-[13px] font-bold flex items-center justify-center">
+                  RA
+                </div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-body-md font-semibold text-on-surface group-hover:text-secondary transition-colors">Ruth Alemayehu</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">#APP-2025-084</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md font-mono text-[13px] text-on-surface">+251 911 234 567</td>
+<td class="py-4 px-space-md">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface text-label-sm font-label-sm">Computer Science</span>
+</td>
+<td class="py-4 px-space-md text-on-surface font-semibold">Year 2</td>
+<td class="py-4 px-space-md text-on-surface-variant">Female</td>
+<td class="py-4 px-space-md">
+<a class="text-secondary hover:underline font-semibold flex items-center gap-1" href="https://t.me/ruth_alem" onclick="event.stopPropagation()" target="_blank">
+<span class="material-symbols-outlined text-[16px]">send</span>
+                @ruth_alem
+              </a>
+</td>
+<td class="py-4 px-space-md text-on-surface-variant whitespace-nowrap">
+<span class="font-semibold text-on-surface">Today</span>, 10:45 AM
+            </td>
+<td class="py-4 px-space-md">
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-secondary-container/20 text-secondary font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                Pending
+              </span>
+</td>
+<td class="py-4 px-space-md text-right whitespace-nowrap" onclick="event.stopPropagation()">
+<div class="flex items-center justify-end gap-1.5">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-secondary hover:text-on-secondary text-on-surface font-label-sm text-label-sm font-semibold transition-all" onclick="openDrawer('APP-2025-084')" type="button">
+                  Review Details
+                </button>
+<button class="p-1.5 rounded-lg bg-on-tertiary-container/10 hover:bg-on-tertiary-container hover:text-on-tertiary text-on-tertiary-container transition-all" onclick="quickApprove('Ruth Alemayehu')" title="Quick Approve" type="button">
+<span class="material-symbols-outlined text-[18px]">check</span>
+</button>
+<button class="p-1.5 rounded-lg bg-error/10 hover:bg-error hover:text-on-error text-error transition-all" onclick="quickReject('Ruth Alemayehu')" title="Quick Reject" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Nathan Dawit -->
+<tr class="hover:bg-surface-container-low transition-colors group cursor-pointer" onclick="openDrawer('APP-2025-085')">
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-full bg-primary-container text-on-primary font-headline-sm text-[13px] font-bold flex items-center justify-center">
+                  ND
+                </div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-body-md font-semibold text-on-surface group-hover:text-secondary transition-colors">Nathan Dawit</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">#APP-2025-085</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md font-mono text-[13px] text-on-surface">+251 922 890 123</td>
+<td class="py-4 px-space-md">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface text-label-sm font-label-sm">Business</span>
+</td>
+<td class="py-4 px-space-md text-on-surface font-semibold">Year 1</td>
+<td class="py-4 px-space-md text-on-surface-variant">Male</td>
+<td class="py-4 px-space-md">
+<a class="text-secondary hover:underline font-semibold flex items-center gap-1" href="https://t.me/nathan_d" onclick="event.stopPropagation()" target="_blank">
+<span class="material-symbols-outlined text-[16px]">send</span>
+                @nathan_d
+              </a>
+</td>
+<td class="py-4 px-space-md text-on-surface-variant whitespace-nowrap">
+<span class="font-semibold text-on-surface">Today</span>, 09:15 AM
+            </td>
+<td class="py-4 px-space-md">
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-secondary-container/20 text-secondary font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                Pending
+              </span>
+</td>
+<td class="py-4 px-space-md text-right whitespace-nowrap" onclick="event.stopPropagation()">
+<div class="flex items-center justify-end gap-1.5">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-secondary hover:text-on-secondary text-on-surface font-label-sm text-label-sm font-semibold transition-all" onclick="openDrawer('APP-2025-085')" type="button">
+                  Review
+                </button>
+<button class="p-1.5 rounded-lg bg-on-tertiary-container/10 hover:bg-on-tertiary-container hover:text-on-tertiary text-on-tertiary-container transition-all" onclick="quickApprove('Nathan Dawit')" title="Quick Approve" type="button">
+<span class="material-symbols-outlined text-[18px]">check</span>
+</button>
+<button class="p-1.5 rounded-lg bg-error/10 hover:bg-error hover:text-on-error text-error transition-all" onclick="quickReject('Nathan Dawit')" title="Quick Reject" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Abigail Tesfaye -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-full bg-surface-container-highest text-on-surface font-headline-sm text-[13px] font-bold flex items-center justify-center">
+                  AT
+                </div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-body-md font-semibold text-on-surface">Abigail Tesfaye</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">#APP-2025-079</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md font-mono text-[13px] text-on-surface">+251 933 456 789</td>
+<td class="py-4 px-space-md">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface text-label-sm font-label-sm">Computer Science</span>
+</td>
+<td class="py-4 px-space-md text-on-surface font-semibold">Year 3</td>
+<td class="py-4 px-space-md text-on-surface-variant">Female</td>
+<td class="py-4 px-space-md">
+<a class="text-secondary hover:underline font-semibold flex items-center gap-1" href="https://t.me/abigail_t" target="_blank">
+<span class="material-symbols-outlined text-[16px]">send</span>
+                @abigail_t
+              </a>
+</td>
+<td class="py-4 px-space-md text-on-surface-variant whitespace-nowrap">Yesterday</td>
+<td class="py-4 px-space-md">
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-on-tertiary-container/10 text-on-tertiary-container font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span>
+                Approved
+              </span>
+</td>
+<td class="py-4 px-space-md text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1.5">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm transition-all" type="button">
+                  View Profile
+                </button>
+<a class="p-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-secondary transition-all" href="https://t.me/abigail_t" target="_blank" title="Message on Telegram">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+</a>
+</div>
+</td>
+</tr>
+<!-- Row 4: Eyob Solomon -->
+<tr class="hover:bg-surface-container-low transition-colors group opacity-85">
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-full bg-error-container text-on-error-container font-headline-sm text-[13px] font-bold flex items-center justify-center">
+                  ES
+                </div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-body-md font-semibold text-on-surface">Eyob Solomon</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">#APP-2025-061</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md font-mono text-[13px] text-on-surface">+251 944 112 233</td>
+<td class="py-4 px-space-md">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface text-label-sm font-label-sm">Engineering</span>
+</td>
+<td class="py-4 px-space-md text-on-surface font-semibold">Year 2</td>
+<td class="py-4 px-space-md text-on-surface-variant">Male</td>
+<td class="py-4 px-space-md">
+<span class="text-on-surface-variant font-mono text-[13px]">@eyob_s</span>
+</td>
+<td class="py-4 px-space-md text-on-surface-variant whitespace-nowrap">2 days ago</td>
+<td class="py-4 px-space-md">
+<div class="flex flex-col">
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-error/10 text-error font-label-sm text-label-sm font-bold w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                  Rejected
+                </span>
+<span class="font-label-sm text-[10px] text-error font-medium mt-0.5">Non-ACT university</span>
+</div>
+</td>
+<td class="py-4 px-space-md text-right whitespace-nowrap">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm transition-all" type="button">
+                View Notes
+              </button>
+</td>
+</tr>
+<!-- Row 5: Selamawit Kassa -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-full bg-surface-container-highest text-on-surface font-headline-sm text-[13px] font-bold flex items-center justify-center">
+                  SK
+                </div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-body-md font-semibold text-on-surface">Selamawit Kassa</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">#APP-2025-058</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md font-mono text-[13px] text-on-surface">+251 915 678 901</td>
+<td class="py-4 px-space-md">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface text-label-sm font-label-sm">Business</span>
+</td>
+<td class="py-4 px-space-md text-on-surface font-semibold">Year 4</td>
+<td class="py-4 px-space-md text-on-surface-variant">Female</td>
+<td class="py-4 px-space-md">
+<a class="text-secondary hover:underline font-semibold flex items-center gap-1" href="https://t.me/selam_k" target="_blank">
+<span class="material-symbols-outlined text-[16px]">send</span>
+                @selam_k
+              </a>
+</td>
+<td class="py-4 px-space-md text-on-surface-variant whitespace-nowrap">3 days ago</td>
+<td class="py-4 px-space-md">
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-on-tertiary-container/10 text-on-tertiary-container font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span>
+                Approved
+              </span>
+</td>
+<td class="py-4 px-space-md text-right whitespace-nowrap">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm transition-all" type="button">
+                View Profile
+              </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Pagination Footer -->
+<div class="px-space-md py-space-sm bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Showing 1 to 5 of 14 Pending Applicants</span>
+<div class="flex items-center gap-2">
+<button class="p-1 rounded-lg bg-surface-container-lowest text-on-surface-variant opacity-50 cursor-not-allowed" disabled="" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<span class="px-2.5 py-1 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm font-bold">1</span>
+<button class="px-2.5 py-1 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-sm text-label-sm" type="button">2</button>
+<button class="px-2.5 py-1 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-sm text-label-sm" type="button">3</button>
+<button class="p-1 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Interactive Slide-Over Review Drawer Simulation -->
+<div class="fixed inset-0 bg-primary/40 backdrop-blur-sm z-50 flex justify-end transition-opacity duration-300" id="drawerBackdrop">
+<div class="w-full max-w-xl bg-surface-container-lowest h-full shadow-2xl flex flex-col justify-between overflow-y-auto transform transition-transform duration-300" id="reviewDrawer">
+<!-- Drawer Header -->
+<div class="px-space-lg py-space-md bg-surface-container-low sticky top-0 z-10 flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-space-sm">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Applicant Details</span>
+<span class="font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-secondary text-on-secondary font-bold">Pending Review</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant" id="drawerRef">Application Ref: #APP-2025-084</span>
+</div>
+</div>
+<button class="p-2 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" onclick="closeDrawer()" title="Close Panel" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Drawer Body Content -->
+<div class="p-space-lg space-y-space-lg flex-1">
+<!-- Applicant Profile Card -->
+<div class="bg-surface-container-low p-space-md rounded-2xl flex items-center gap-space-md">
+<div class="w-16 h-16 rounded-2xl bg-secondary text-on-secondary font-display-hero text-headline-md font-bold flex items-center justify-center shadow-md">
+            RA
+          </div>
+<div class="flex flex-col flex-1">
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface leading-snug">Ruth Alemayehu</h2>
+<div class="flex items-center gap-1.5 text-secondary font-label-md text-label-md font-semibold mt-0.5">
+<span class="material-symbols-outlined text-[16px]">school</span>
+<span>ACT Campus - Main University</span>
+</div>
+<span class="font-label-sm text-[11px] text-on-surface-variant mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+              Submitted: Oct 24, 2025 (2 hours ago)
+            </span>
+</div>
+</div>
+<!-- Academic & Personal Details Grid -->
+<div>
+<h3 class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold mb-space-sm">Personal &amp; Academic Records</h3>
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="bg-surface-container-low p-space-sm rounded-xl">
+<span class="font-label-sm text-[11px] text-on-surface-variant block">Phone Number</span>
+<div class="flex items-center justify-between mt-1">
+<span class="font-mono text-body-sm font-semibold text-on-surface">+251 911 234 567</span>
+<button class="text-on-surface-variant hover:text-secondary p-1" onclick="copyText('+251911234567')" title="Copy Phone" type="button">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+</button>
+</div>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded-xl">
+<span class="font-label-sm text-[11px] text-on-surface-variant block">Telegram Account</span>
+<div class="flex items-center justify-between mt-1">
+<a class="text-secondary font-semibold font-body-sm hover:underline flex items-center gap-1" href="https://t.me/ruth_alem" target="_blank">
+                  @ruth_alem
+                  <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+</a>
+</div>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded-xl">
+<span class="font-label-sm text-[11px] text-on-surface-variant block">Department Stream</span>
+<span class="font-body-sm font-semibold text-on-surface mt-1 block">Computer Science</span>
+<span class="font-label-sm text-[10px] text-on-surface-variant">Software Engineering track</span>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded-xl">
+<span class="font-label-sm text-[11px] text-on-surface-variant block">Year of Study &amp; Gender</span>
+<span class="font-body-sm font-semibold text-on-surface mt-1 block">Year 2 (Sophomore)</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">Female</span>
+</div>
+</div>
+</div>
+<!-- Spiritual Background & Membership Statement -->
+<div class="space-y-space-sm">
+<h3 class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Personal Statement &amp; Faith Background</h3>
+<div class="bg-surface-container-low p-space-md rounded-2xl relative overflow-hidden">
+<span class="font-label-sm text-[11px] text-on-surface-variant uppercase tracking-wider font-semibold block mb-1">Why do you want to join ACT Fellowship?</span>
+<p class="font-scripture-text text-scripture-text text-on-surface italic leading-relaxed">
+              "Seeking a Christ-centered community for weekly Bible study, prayer support, and campus outreach while studying software engineering."
+            </p>
+</div>
+<div class="bg-surface-container-low p-space-md rounded-2xl">
+<span class="font-label-sm text-[11px] text-on-surface-variant uppercase tracking-wider font-semibold block mb-1">Local Church Affiliation</span>
+<div class="flex items-center gap-2 text-on-surface font-semibold">
+<span class="material-symbols-outlined text-secondary text-[20px]">church</span>
+<span>Full Gospel Believers Fellowship (Addis Ababa Central)</span>
+</div>
+</div>
+</div>
+<!-- Notification Dispatch Checklist -->
+<div class="bg-surface-container-high/40 p-space-md rounded-2xl">
+<h3 class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold mb-space-sm flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-tertiary-container">mark_email_read</span>
+            Automated Onboarding Dispatch Checklist
+          </h3>
+<div class="space-y-2.5">
+<label class="flex items-start gap-3 cursor-pointer group">
+<input checked="" class="mt-0.5 h-4 w-4 rounded text-secondary focus:ring-0 cursor-pointer" type="checkbox">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface group-hover:text-secondary transition-colors">Send automated Telegram welcome confirmation</span>
+<span class="font-body-sm text-[12px] text-on-surface-variant">Triggers ACT Bot with group invite code &amp; Bible study team intro</span>
+</div>
+</label>
+<label class="flex items-start gap-3 cursor-pointer group">
+<input checked="" class="mt-0.5 h-4 w-4 rounded text-secondary focus:ring-0 cursor-pointer" type="checkbox">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface group-hover:text-secondary transition-colors">Send SMS invitation to Friday Fellowship Night</span>
+<span class="font-body-sm text-[12px] text-on-surface-variant">Sends reminder message to +251 911 234 567 on Thursday evening</span>
+</div>
+</label>
+</div>
+</div>
+<!-- Conditional Rejection Drawer Module (Initially Hidden) -->
+<div class="hidden bg-error-container/40 p-space-md rounded-2xl space-y-3" id="rejectionSection">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-bold text-on-error-container">Specify Rejection Reason</span>
+<button class="text-on-error-container text-label-sm font-semibold hover:underline" onclick="toggleRejectionBox(false)" type="button">Cancel</button>
+</div>
+<select class="w-full h-10 px-3 rounded-lg bg-surface-container-lowest font-body-sm text-body-sm text-on-surface outline-none" id="rejectionReason">
+<option value="Non-affiliated campus">Applicant from Non-affiliated university</option>
+<option value="Duplicate submission">Duplicate submission</option>
+<option value="Incomplete details">Incomplete phone or contact info</option>
+<option value="Other">Other administrative reason</option>
+</select>
+<textarea class="w-full h-20 p-2.5 rounded-lg bg-surface-container-lowest font-body-sm text-body-sm text-on-surface outline-none resize-none" placeholder="Optional internal note or message to student..."></textarea>
+<button class="w-full py-2.5 rounded-lg bg-error text-on-error font-label-md text-label-md font-semibold hover:bg-on-error-container transition-all" onclick="confirmRejection()" type="button">
+            Confirm Application Rejection
+          </button>
+</div>
+</div>
+<!-- Action Footer -->
+<div class="p-space-lg bg-surface-container-low sticky bottom-0 z-10 shadow-lg flex items-center gap-space-sm">
+<button class="flex-1 py-3 px-4 rounded-xl bg-surface-container-lowest hover:bg-error/10 text-error font-label-md text-label-md font-semibold transition-all flex items-center justify-center gap-2" onclick="toggleRejectionBox(true)" type="button">
+<span class="material-symbols-outlined text-[18px]">block</span>
+<span>Reject</span>
+</button>
+<button class="flex-[2] py-3 px-4 rounded-xl bg-primary-container text-on-primary hover:bg-on-surface font-label-md text-label-md font-semibold shadow-md transition-all flex items-center justify-center gap-2" onclick="confirmApproval()" type="button">
+<span class="material-symbols-outlined text-[18px] text-tertiary-fixed">check_circle</span>
+<span>Approve Application</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Notification Toast Modal Trigger Simulation -->
+<div class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none" id="toastNotification">
+<div class="flex items-center gap-3 px-space-md py-space-sm rounded-xl bg-surface-container-lowest shadow-2xl text-on-surface">
+<span class="material-symbols-outlined text-on-tertiary-container text-[24px]">task_alt</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold" id="toastTitle">Action Confirmed</span>
+<span class="font-body-sm text-[12px] text-on-surface-variant" id="toastSubtitle">Membership application has been updated.</span>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function openDrawer(appId) {
+    const backdrop = document.getElementById('drawerBackdrop');
+    const drawer = document.getElementById('reviewDrawer');
+    backdrop.classList.remove('hidden');
+    backdrop.classList.add('flex');
+    setTimeout(() => {
+      drawer.classList.remove('translate-x-full');
+    }, 10);
+    document.getElementById('drawerRef').innerText = `Application Ref: #${appId}`;
+    toggleRejectionBox(false);
+  }
+
+  function closeDrawer() {
+    const backdrop = document.getElementById('drawerBackdrop');
+    const drawer = document.getElementById('reviewDrawer');
+    drawer.classList.add('translate-x-full');
+    setTimeout(() => {
+      backdrop.classList.remove('flex');
+      backdrop.classList.add('hidden');
+    }, 200);
+  }
+
+  function toggleRejectionBox(show) {
+    const box = document.getElementById('rejectionSection');
+    if (show) {
+      box.classList.remove('hidden');
+      box.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      box.classList.add('hidden');
+    }
+  }
+
+  function showToast(title, subtitle) {
+    const toast = document.getElementById('toastNotification');
+    document.getElementById('toastTitle').innerText = title;
+    document.getElementById('toastSubtitle').innerText = subtitle;
+    toast.classList.remove('translate-y-24', 'opacity-0');
+    toast.classList.add('translate-y-0', 'opacity-100');
+    setTimeout(() => {
+      toast.classList.remove('translate-y-0', 'opacity-100');
+      toast.classList.add('translate-y-24', 'opacity-0');
+    }, 3200);
+  }
+
+  function confirmApproval() {
+    closeDrawer();
+    showToast('Application Approved!', 'Ruth Alemayehu added to ACT Fellowship directory. Telegram invite sent.');
+  }
+
+  function confirmRejection() {
+    closeDrawer();
+    showToast('Application Rejected', 'Applicant has been archived with specified reason.');
+  }
+
+  function quickApprove(name) {
+    showToast('Approved ' + name, 'Student successfully accepted into campus fellowship registry.');
+  }
+
+  function quickReject(name) {
+    showToast('Rejected ' + name, 'Application marked rejected and archived.');
+  }
+
+  function copyText(str) {
+    navigator.clipboard.writeText(str);
+    showToast('Copied to Clipboard', str);
+  }
+
+  // Filter & Search Table Interaction
+  const searchInput = document.getElementById('searchInput');
+  const deptFilter = document.getElementById('deptFilter');
+  const yearFilter = document.getElementById('yearFilter');
+  const genderFilter = document.getElementById('genderFilter');
+  const resetBtn = document.getElementById('resetFilters');
+  const tableRows = document.querySelectorAll('#applicationsTable tbody tr');
+
+  function applyFilters() {
+    const searchVal = searchInput.value.toLowerCase().trim();
+    const deptVal = deptFilter.value.toLowerCase();
+    const yearVal = yearFilter.value.toLowerCase();
+    const genderVal = genderFilter.value.toLowerCase();
+
+    tableRows.forEach(row => {
+      const text = row.innerText.toLowerCase();
+      const matchesSearch = text.includes(searchVal);
+      const matchesDept = deptVal === '' || text.includes(deptVal);
+      const matchesYear = yearVal === '' || text.includes(yearVal);
+      const matchesGender = genderVal === '' || text.includes(genderVal);
+
+      if (matchesSearch && matchesDept && matchesYear && matchesGender) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  }
+
+  searchInput.addEventListener('input', applyFilters);
+  deptFilter.addEventListener('change', applyFilters);
+  yearFilter.addEventListener('change', applyFilters);
+  genderFilter.addEventListener('change', applyFilters);
+
+  resetBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    deptFilter.value = '';
+    yearFilter.value = '';
+    genderFilter.value = '';
+    applyFilters();
+  });
+
+  // Tab Filtering simulation
+  const tabs = document.querySelectorAll('.tab-btn');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => {
+        t.classList.remove('bg-secondary', 'text-on-secondary', 'shadow-sm');
+        t.classList.add('text-on-surface-variant');
+      });
+      tab.classList.add('bg-secondary', 'text-on-secondary', 'shadow-sm');
+      tab.classList.remove('text-on-surface-variant');
+    });
+  });
+
+  // Close drawer on backdrop click
+  document.getElementById('drawerBackdrop').addEventListener('click', (e) => {
+    if (e.target.id === 'drawerBackdrop') {
+      closeDrawer();
+    }
+  });
+</script></main></div></body></html>

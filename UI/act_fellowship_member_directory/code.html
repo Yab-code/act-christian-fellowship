@@ -1,0 +1,989 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@100..900&amp;display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary": "#904d00", "surface-dim": "#cbdbf5", "background": "#f8f9ff", "surface-container-low": "#eff4ff", "tertiary-fixed-dim": "#68dba9", "on-primary-fixed": "#131b2e", "on-secondary-fixed-variant": "#6e3900", "surface-container-highest": "#d3e4fe", "on-primary-container": "#7c839b", "inverse-primary": "#bec6e0", "inverse-surface": "#213145", "surface-container-lowest": "#ffffff", "surface-tint": "#565e74", "tertiary-fixed": "#85f8c4", "on-error": "#ffffff", "on-primary-fixed-variant": "#3f465c", "on-tertiary-fixed-variant": "#005137", "on-tertiary-fixed": "#002114", "tertiary-container": "#002114", "secondary-fixed": "#ffdcc3", "surface-variant": "#d3e4fe", "error-container": "#ffdad6", "primary": "#000000", "tertiary": "#000000", "on-surface": "#0b1c30", "primary-container": "#131b2e", "on-secondary-container": "#663500", "primary-fixed-dim": "#bec6e0", "secondary-container": "#fe932c", "on-secondary": "#ffffff", "inverse-on-surface": "#eaf1ff", "on-tertiary-container": "#069669", "primary-fixed": "#dae2fd", "surface-bright": "#f8f9ff", "on-error-container": "#93000a", "secondary-fixed-dim": "#ffb77d", "on-secondary-fixed": "#2f1500", "outline-variant": "#c6c6cd", "on-primary": "#ffffff", "surface": "#f8f9ff", "surface-container-high": "#dce9ff", "on-background": "#0b1c30", "on-tertiary": "#ffffff", "surface-container": "#e5eeff", "on-surface-variant": "#45464d", "outline": "#76777d", "error": "#ba1a1a" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter-mobile": "1rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "space-xl": "2.5rem", "space-md": "1rem", "margin-mobile": "1.25rem", "gutter": "1.5rem", "margin": "2.5rem", "space-lg": "1.5rem" }, "fontFamily": { "scripture-text": ["Merriweather"], "editorial-quote": ["Merriweather"], "body-lg": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "display-hero-mobile": ["Plus Jakarta Sans"], "editorial-quote-mobile": ["Merriweather"], "body-md": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "display-hero": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"] }, "fontSize": { "scripture-text": ["16px", { "lineHeight": "28px", "letterSpacing": "0.01em", "fontWeight": "400" }], "editorial-quote": ["22px", { "lineHeight": "36px", "letterSpacing": "0em", "fontWeight": "300" }], "body-lg": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "400" }], "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "body-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0.005em", "fontWeight": "400" }], "display-hero-mobile": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.025em", "fontWeight": "800" }], "editorial-quote-mobile": ["18px", { "lineHeight": "30px", "letterSpacing": "0em", "fontWeight": "300" }], "body-md": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }], "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "display-hero": ["56px", { "lineHeight": "64px", "letterSpacing": "-0.03em", "fontWeight": "800" }], "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }], "label-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }] } } } }</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between"><div class="flex flex-col h-full overflow-hidden"><div class="h-16 px-space-md flex items-center justify-between bg-surface-container-lowest"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-secondary text-[22px]">shield_person</span><div class="flex flex-col"><span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Admin Workspace</span><span class="font-label-md text-label-md text-on-surface font-semibold flex items-center gap-space-xs">Super Admin Access<span class="w-2 h-2 rounded-full bg-secondary-container"></span></span></div></div><button aria-label="Collapse Navigation" class="text-on-surface-variant hover:text-on-surface p-1 rounded-lg transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">menu_open</span></button></div><div class="overflow-y-auto flex-1 px-space-sm py-space-sm space-y-space-md"><nav class="space-y-space-xs" data-active-classes="bg-primary-container text-on-primary font-semibold rounded-lg shadow-sm"><div class="px-space-sm pt-space-xs pb-1 font-label-sm text-label-sm tracking-wider uppercase text-on-surface-variant font-semibold">Core Operations</div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="dashboard" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface">dashboard</span><span class="font-body-sm text-body-sm">Dashboard</span></div><span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant">Overview</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="applications" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface">assignment_ind</span><span class="font-body-sm text-body-sm">Applications</span></div><span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-semibold">14 Pending</span></a><a aria-current="page" class="flex items-center justify-between px-space-sm py-2 transition-all group bg-primary-container text-on-primary font-semibold rounded-lg shadow-sm" data-path="members" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface">groups</span><span class="font-body-sm text-body-sm">Members</span></div><span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant">Directory</span></a><div class="pt-space-sm px-space-sm pb-1 font-label-sm text-label-sm tracking-wider uppercase text-on-surface-variant font-semibold">Ministry &amp; Engagement</div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="events" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface">calendar_month</span><span class="font-body-sm text-body-sm">Events</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="announcements" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface">campaign</span><span class="font-body-sm text-body-sm">Announcements</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="bible-and-prayer" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface">menu_book</span><span class="font-body-sm text-body-sm">Bible &amp; Prayer</span></div></a><div class="pt-space-sm px-space-sm pb-1 font-label-sm text-label-sm tracking-wider uppercase text-on-surface-variant font-semibold">Media &amp; Communications</div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="gallery-cms" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface">photo_library</span><span class="font-body-sm text-body-sm">Gallery CMS</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="contact-messages" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface">mail</span><span class="font-body-sm text-body-sm">Contact Messages</span></div><span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-semibold">4 New</span></a><div class="pt-space-sm px-space-sm pb-1 font-label-sm text-label-sm tracking-wider uppercase text-on-surface-variant font-semibold">System &amp; Access</div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="website-cms" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface">web</span><span class="font-body-sm text-body-sm">Website CMS</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="permissions-and-roles" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface">lock_person</span><span class="font-body-sm text-body-sm">Permissions &amp; Roles</span></div><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container uppercase text-[10px]">Super Only</span></a></nav></div><div class="p-space-sm bg-surface-container-low m-space-sm rounded-xl flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="w-2.5 h-2.5 rounded-full bg-on-tertiary-container animate-pulse"></span><div class="flex flex-col"><span class="font-label-sm text-label-sm font-semibold text-on-surface">Firestore Connected</span><span class="font-label-sm text-[11px] text-on-surface-variant">v14.8.2 Latency 18ms</span></div></div><span class="material-symbols-outlined text-on-surface-variant text-[18px]">cloud_done</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-sm"><img alt="ACT Christian Fellowship vector logo emblem with a modern geometric cross intersecting an open Bible or rising flame of light, clean campus fellowship collegiate styling, navy blue and golden amber tones.. Brand logo. - Primary color: #0f172a
+- Font: plusJakartaSans
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1Wq_bQC5eUlYn_xRF9pIJPj1j4RwGHJRj3CWlKi0otYBW9edhgTpxeXkPxAG-SRcqr5K6dlgMDCgO25crMs6fosY3k8BfVvFCEJjpA9z3Wu3ZBCy_C9YQPl-M-A-2s_WlUOYuy_HY79fY1yaXP7IBiWIh-01x5PGqxMYlt_X_xAgC69lzqP3YWzkLbP7uwjGX9v_o1A6brRrQ6Y_xNVzLYmQQMbFAYB-zAuMzjGEh70iuaJytaQafG94VTK"><div class="flex flex-col"><span class="font-headline-sm text-body-md font-bold tracking-tight text-on-surface">ACT FELLOWSHIP</span><span class="font-label-sm text-[10px] tracking-wider uppercase font-bold text-secondary">Admin Console</span></div></div><div class="hidden xl:flex items-center gap-2 pl-space-md"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high font-label-sm text-label-sm text-on-surface-variant"><span class="w-2 h-2 rounded-full bg-on-tertiary-container"></span>Production • Firestore Online</span></div></div><div class="flex-1 max-w-md mx-space-lg hidden md:block"><div class="relative"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-full h-10 pl-9 pr-4 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-outline transition-all" placeholder="Quick search applicants, members, events, or resources (Press /)" type="text"></div></div><div class="flex items-center gap-space-md"><button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-secondary font-label-sm text-[10px] font-bold text-on-secondary">3</span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden sm:flex flex-col"><div class="flex items-center gap-1"><span class="font-label-md text-label-md font-semibold text-on-surface">Rev. Daniel K.</span><span class="material-symbols-outlined text-on-surface-variant text-[14px]">expand_more</span></div><span class="font-label-sm text-[11px] text-secondary font-semibold">Super Admin</span></div><a class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-error transition-colors" data-path="login" href="#" title="Sign out"><span class="material-symbols-outlined text-[20px]">logout</span></a></div></div></header><main class="relative pt-16 bg-surface min-h-screen px-space-lg py-space-lg"><div class="flex flex-col w-full">
+<!-- Top Summary Header & Action Matrix -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg mb-space-lg">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs mb-1">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">Roster &amp; Discipleship Records</span>
+<span class="text-outline-variant">•</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Academic Year 2024–2025</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">Member Management</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Official student roster for ACT-affiliated university campus fellowship &amp; weekly cell groups.</p>
+</div>
+<!-- Action Toolbar Buttons -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<button class="h-11 px-4 rounded-lg bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-md text-label-md flex items-center gap-2 transition-all shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px] text-secondary">download</span>
+<span>Export Roster (CSV)</span>
+</button>
+<button class="h-11 px-4 rounded-lg bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-md text-label-md flex items-center gap-2 transition-all shadow-sm" onclick="toggleTelegramModal(true)" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-tertiary-container">send</span>
+<span>Telegram Announcement</span>
+</button>
+<button class="h-11 px-5 rounded-lg bg-primary-container hover:bg-primary-container/90 text-on-primary font-label-md text-label-md flex items-center gap-2 transition-all shadow-md" onclick="toggleMemberModal(true)" type="button">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+<span>Register Member</span>
+</button>
+</div>
+</div>
+<!-- Key Metrics Row with Subtle Depth Accents -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md mb-space-xl">
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between group hover:shadow-md transition-all">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Total Active Members</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-headline-lg text-headline-lg font-extrabold text-on-surface">284</span>
+<span class="font-label-sm text-label-sm text-on-tertiary-container font-bold flex items-center">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> 96.2%
+          </span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[12px] mt-0.5">Across 4 university colleges</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[24px]">groups</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between group hover:shadow-md transition-all">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Regular Attendees</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-headline-lg text-headline-lg font-extrabold text-on-surface">240</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant text-[11px] font-medium">84.5%</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[12px] mt-0.5">Attend &gt;= 3 Fridays / month</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[24px]">church</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between group hover:shadow-md transition-all">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Department Leads</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-headline-lg text-headline-lg font-extrabold text-on-surface">16</span>
+<span class="font-label-sm text-label-sm text-secondary font-bold text-[12px]">Staffed</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[12px] mt-0.5">Leading cell &amp; prayer circles</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-on-tertiary-container">
+<span class="material-symbols-outlined text-[24px]">supervisor_account</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between group hover:shadow-md transition-all">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">New This Month</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-headline-lg text-headline-lg font-extrabold text-on-surface">+32</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-bold text-[11px]">Orientation Done</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[12px] mt-0.5">Freshmen welcome intake</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-secondary-container">
+<span class="material-symbols-outlined text-[24px]">person_add_alt</span>
+</div>
+</div>
+</div>
+<!-- Search & Multifaceted Filtering Matrix -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm mb-space-md">
+<div class="flex flex-col gap-space-md">
+<!-- Top Search Line -->
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full h-11 pl-11 pr-4 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container transition-all" id="memberSearchInput" oninput="applyFilterSearch()" placeholder="Search members by student name, phone (+251...), telegram username, or field of study..." type="text">
+</div>
+<!-- Faceted Select Dropdowns -->
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-space-sm pt-1">
+<!-- Department Filter -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-[11px] uppercase tracking-wider font-bold text-on-surface-variant">Department</label>
+<div class="relative">
+<select class="w-full h-10 px-3 pr-8 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface appearance-none outline-none focus:bg-surface-container-lowest cursor-pointer" id="filterDept" onchange="applyFilterSearch()">
+<option value="ALL">All Departments</option>
+<option value="Computer Science">Computer Science</option>
+<option value="Business">Business</option>
+<option value="Engineering">Engineering</option>
+<option value="Health Sciences">Health Sciences</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">expand_more</span>
+</div>
+</div>
+<!-- Academic Year -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-[11px] uppercase tracking-wider font-bold text-on-surface-variant">Academic Year</label>
+<div class="relative">
+<select class="w-full h-10 px-3 pr-8 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface appearance-none outline-none focus:bg-surface-container-lowest cursor-pointer" id="filterYear" onchange="applyFilterSearch()">
+<option value="ALL">All Years</option>
+<option value="Year 1">Year 1 (Freshman)</option>
+<option value="Year 2">Year 2 (Sophomore)</option>
+<option value="Year 3">Year 3 (Junior)</option>
+<option value="Year 4">Year 4 (Senior)</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">expand_more</span>
+</div>
+</div>
+<!-- Gender Filter -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-[11px] uppercase tracking-wider font-bold text-on-surface-variant">Gender</label>
+<div class="relative">
+<select class="w-full h-10 px-3 pr-8 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface appearance-none outline-none focus:bg-surface-container-lowest cursor-pointer" id="filterGender" onchange="applyFilterSearch()">
+<option value="ALL">All Genders</option>
+<option value="Male">Male</option>
+<option value="Female">Female</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">expand_more</span>
+</div>
+</div>
+<!-- Ministry Team Filter -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-[11px] uppercase tracking-wider font-bold text-on-surface-variant">Ministry Team</label>
+<div class="relative">
+<select class="w-full h-10 px-3 pr-8 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface appearance-none outline-none focus:bg-surface-container-lowest cursor-pointer" id="filterMinistry" onchange="applyFilterSearch()">
+<option value="ALL">All Ministry Teams</option>
+<option value="Worship Team">Worship Team</option>
+<option value="Bible Study Lead">Bible Study Leads</option>
+<option value="Prayer Coordinator">Prayer Warriors / Lead</option>
+<option value="Media &amp; Tech">Media / Tech</option>
+<option value="Outreach Volunteer">Outreach Team</option>
+<option value="Member">General Assembly</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">expand_more</span>
+</div>
+</div>
+<!-- Status Filter -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-[11px] uppercase tracking-wider font-bold text-on-surface-variant">Status</label>
+<div class="relative">
+<select class="w-full h-10 px-3 pr-8 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface appearance-none outline-none focus:bg-surface-container-lowest cursor-pointer" id="filterStatus" onchange="applyFilterSearch()">
+<option value="ALL">All Status (284)</option>
+<option value="Active">Active (268)</option>
+<option value="Inactive">Inactive (12)</option>
+<option value="Alumni">Alumni / Graduating (4)</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">expand_more</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bulk Selection Toolbar Bar (Shows when records selected) -->
+<div class="mb-space-sm bg-surface-container-high rounded-xl p-space-sm flex flex-wrap items-center justify-between transition-all hidden" id="bulkActionBar">
+<div class="flex items-center gap-space-sm pl-2">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<span class="font-label-md text-label-md font-semibold text-on-surface"><span id="selectedCount">0</span> members selected</span>
+<span class="text-on-surface-variant text-label-sm font-label-sm">• Bulk operation ready</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="h-9 px-3.5 rounded-lg bg-surface-container-lowest hover:bg-surface text-on-surface font-label-sm text-label-sm font-semibold flex items-center gap-1.5 transition-all shadow-sm" onclick="bulkTelegramMessage()" type="button">
+<span class="material-symbols-outlined text-[16px] text-on-tertiary-container">chat</span>
+<span>Message on Telegram</span>
+</button>
+<button class="h-9 px-3.5 rounded-lg bg-surface-container-lowest hover:bg-surface text-on-surface font-label-sm text-label-sm font-semibold flex items-center gap-1.5 transition-all shadow-sm" onclick="alert('Exporting selected student records as spreadsheet.')" type="button">
+<span class="material-symbols-outlined text-[16px] text-secondary">file_download</span>
+<span>Export Selected</span>
+</button>
+<button class="h-9 px-2.5 rounded-lg hover:bg-surface-container text-on-surface-variant font-label-sm text-label-sm transition-all" onclick="clearBulkSelection()" title="Deselect All" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</div>
+<!-- Member Data Table Container -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col mb-space-md">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse" id="memberTable">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider select-none">
+<th class="py-3.5 pl-4 pr-2 w-10">
+<input class="rounded w-4 h-4 cursor-pointer accent-primary-container" id="selectAllCheckbox" onchange="toggleSelectAll(this.checked)" type="checkbox">
+</th>
+<th class="py-3.5 px-3 font-semibold">Student Member</th>
+<th class="py-3.5 px-3 font-semibold">Contact / Phone</th>
+<th class="py-3.5 px-3 font-semibold">Department</th>
+<th class="py-3.5 px-3 font-semibold">Year</th>
+<th class="py-3.5 px-3 font-semibold">Telegram</th>
+<th class="py-3.5 px-3 font-semibold">Ministry Involvement</th>
+<th class="py-3.5 px-3 font-semibold">Join Date</th>
+<th class="py-3.5 px-3 font-semibold text-center">Status</th>
+<th class="py-3.5 pr-4 pl-2 text-right font-semibold">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 font-body-sm text-body-sm" id="tableBody">
+<!-- Member 1: Caleb Tadesse -->
+<tr class="member-row hover:bg-surface-container-low/60 transition-colors" data-attendance="94%" data-dept="Computer Science" data-gender="Male" data-id="1" data-joined="Sep 15, 2024" data-ministry="Bible Study Lead" data-name="Caleb Tadesse" data-phone="+251 911 445 566" data-smallgroup="Upper Campus Discipleship Hub" data-status="Active" data-telegram="@caleb_t" data-year="Year 3">
+<td class="py-3.5 pl-4 pr-2">
+<input class="row-checkbox rounded w-4 h-4 cursor-pointer accent-primary-container" onchange="updateSelectedCount()" type="checkbox">
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-bold text-xs uppercase">
+                  CT
+                </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface cursor-pointer hover:text-secondary transition-colors" onclick="openMemberQuickView(1)">Caleb Tadesse</span>
+<span class="text-[12px] text-on-surface-variant font-label-sm">Male • Section CS-3B</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3 font-mono text-xs text-on-surface">+251 911 445 566</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-[12px]">
+<span class="material-symbols-outlined text-[13px] text-secondary">terminal</span>
+                Computer Science
+              </span>
+</td>
+<td class="py-3.5 px-3 font-medium text-on-surface">Year 3</td>
+<td class="py-3.5 px-3">
+<a class="inline-flex items-center gap-1 text-secondary font-label-sm text-[12px] hover:underline font-medium" href="https://t.me/caleb_t" target="_blank">
+<span class="material-symbols-outlined text-[14px]">send</span>
+                @caleb_t
+              </a>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-secondary-fixed text-on-secondary-fixed font-label-sm text-[12px] font-semibold">
+<span class="material-symbols-outlined text-[14px]">menu_book</span>
+                Bible Study Lead
+              </span>
+</td>
+<td class="py-3.5 px-3 text-on-surface-variant text-[12px]">Sep 15, 2024</td>
+<td class="py-3.5 px-3 text-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-container font-label-sm text-[11px] font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span> Active
+              </span>
+</td>
+<td class="py-3.5 pr-4 pl-2 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" onclick="openMemberQuickView(1)" title="Quick Dossier" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" onclick="openEditMember(1)" title="Edit Member" type="button">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Member 2: Hanna Girma -->
+<tr class="member-row hover:bg-surface-container-low/60 transition-colors" data-attendance="98%" data-dept="Business" data-gender="Female" data-id="2" data-joined="Nov 02, 2024" data-ministry="Worship Team" data-name="Hanna Girma" data-phone="+251 922 778 899" data-smallgroup="Bethany Praise Fellowship" data-status="Active" data-telegram="@hanna_g" data-year="Year 2">
+<td class="py-3.5 pl-4 pr-2">
+<input class="row-checkbox rounded w-4 h-4 cursor-pointer accent-primary-container" onchange="updateSelectedCount()" type="checkbox">
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary flex items-center justify-center font-bold text-xs uppercase">
+                  HG
+                </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface cursor-pointer hover:text-secondary transition-colors" onclick="openMemberQuickView(2)">Hanna Girma</span>
+<span class="text-[12px] text-on-surface-variant font-label-sm">Female • Finance Stream</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3 font-mono text-xs text-on-surface">+251 922 778 899</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-[12px]">
+<span class="material-symbols-outlined text-[13px] text-secondary">trending_up</span>
+                Business
+              </span>
+</td>
+<td class="py-3.5 px-3 font-medium text-on-surface">Year 2</td>
+<td class="py-3.5 px-3">
+<a class="inline-flex items-center gap-1 text-secondary font-label-sm text-[12px] hover:underline font-medium" href="https://t.me/hanna_g" target="_blank">
+<span class="material-symbols-outlined text-[14px]">send</span>
+                @hanna_g
+              </a>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-container-high text-on-surface font-label-sm text-[12px] font-semibold">
+<span class="material-symbols-outlined text-[14px] text-secondary">music_note</span>
+                Worship Team
+              </span>
+</td>
+<td class="py-3.5 px-3 text-on-surface-variant text-[12px]">Nov 02, 2024</td>
+<td class="py-3.5 px-3 text-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-container font-label-sm text-[11px] font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span> Active
+              </span>
+</td>
+<td class="py-3.5 pr-4 pl-2 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" onclick="openMemberQuickView(2)" title="Quick Dossier" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" onclick="openEditMember(2)" title="Edit Member" type="button">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Member 3: Biniyam Kifle -->
+<tr class="member-row hover:bg-surface-container-low/60 transition-colors" data-attendance="88%" data-dept="Computer Science" data-gender="Male" data-id="3" data-joined="Oct 12, 2025" data-ministry="Outreach Volunteer" data-name="Biniyam Kifle" data-phone="+251 933 112 244" data-smallgroup="Freshman Dorm Alpha Fellowship" data-status="Active" data-telegram="@bini_k" data-year="Year 1">
+<td class="py-3.5 pl-4 pr-2">
+<input class="row-checkbox rounded w-4 h-4 cursor-pointer accent-primary-container" onchange="updateSelectedCount()" type="checkbox">
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-surface-container-high text-on-surface font-bold text-xs uppercase flex items-center justify-center">
+                  BK
+                </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface cursor-pointer hover:text-secondary transition-colors" onclick="openMemberQuickView(3)">Biniyam Kifle</span>
+<span class="text-[12px] text-on-surface-variant font-label-sm">Male • Freshman Intake</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3 font-mono text-xs text-on-surface">+251 933 112 244</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-[12px]">
+<span class="material-symbols-outlined text-[13px] text-secondary">terminal</span>
+                Computer Science
+              </span>
+</td>
+<td class="py-3.5 px-3 font-medium text-on-surface">Year 1</td>
+<td class="py-3.5 px-3">
+<a class="inline-flex items-center gap-1 text-secondary font-label-sm text-[12px] hover:underline font-medium" href="https://t.me/bini_k" target="_blank">
+<span class="material-symbols-outlined text-[14px]">send</span>
+                @bini_k
+              </a>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-container-high text-on-surface font-label-sm text-[12px] font-semibold">
+<span class="material-symbols-outlined text-[14px] text-on-tertiary-container">handshake</span>
+                Outreach Volunteer
+              </span>
+</td>
+<td class="py-3.5 px-3 text-on-surface-variant text-[12px]">Oct 12, 2025</td>
+<td class="py-3.5 px-3 text-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-container font-label-sm text-[11px] font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span> Active
+              </span>
+</td>
+<td class="py-3.5 pr-4 pl-2 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" onclick="openMemberQuickView(3)" title="Quick Dossier" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" onclick="openEditMember(3)" title="Edit Member" type="button">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Member 4: Meron Assefa -->
+<tr class="member-row hover:bg-surface-container-low/60 transition-colors" data-attendance="100%" data-dept="Business" data-gender="Female" data-id="4" data-joined="Feb 20, 2023" data-ministry="Prayer Coordinator" data-name="Meron Assefa" data-phone="+251 944 556 677" data-smallgroup="Senior Sisters Anchor Hub" data-status="Active" data-telegram="@meron_a" data-year="Year 4">
+<td class="py-3.5 pl-4 pr-2">
+<input class="row-checkbox rounded w-4 h-4 cursor-pointer accent-primary-container" onchange="updateSelectedCount()" type="checkbox">
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-bold text-xs uppercase">
+                  MA
+                </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface cursor-pointer hover:text-secondary transition-colors" onclick="openMemberQuickView(4)">Meron Assefa</span>
+<span class="text-[12px] text-on-surface-variant font-label-sm">Female • Management 4th Yr</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3 font-mono text-xs text-on-surface">+251 944 556 677</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-[12px]">
+<span class="material-symbols-outlined text-[13px] text-secondary">trending_up</span>
+                Business
+              </span>
+</td>
+<td class="py-3.5 px-3 font-medium text-on-surface">Year 4</td>
+<td class="py-3.5 px-3">
+<a class="inline-flex items-center gap-1 text-secondary font-label-sm text-[12px] hover:underline font-medium" href="https://t.me/meron_a" target="_blank">
+<span class="material-symbols-outlined text-[14px]">send</span>
+                @meron_a
+              </a>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-secondary-fixed text-on-secondary-fixed font-label-sm text-[12px] font-semibold">
+<span class="material-symbols-outlined text-[14px]">volunteer_activism</span>
+                Prayer Coordinator
+              </span>
+</td>
+<td class="py-3.5 px-3 text-on-surface-variant text-[12px]">Feb 20, 2023</td>
+<td class="py-3.5 px-3 text-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-container font-label-sm text-[11px] font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span> Active
+              </span>
+</td>
+<td class="py-3.5 pr-4 pl-2 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" onclick="openMemberQuickView(4)" title="Quick Dossier" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" onclick="openEditMember(4)" title="Edit Member" type="button">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Member 5: Dawit Mengistu -->
+<tr class="member-row hover:bg-surface-container-low/60 transition-colors" data-attendance="91%" data-dept="Engineering" data-gender="Male" data-id="5" data-joined="Oct 05, 2025" data-ministry="Media &amp; Tech" data-name="Dawit Mengistu" data-phone="+251 915 889 900" data-smallgroup="Tech &amp; Media Sound Desk" data-status="Active" data-telegram="@dawit_m" data-year="Year 2">
+<td class="py-3.5 pl-4 pr-2">
+<input class="row-checkbox rounded w-4 h-4 cursor-pointer accent-primary-container" onchange="updateSelectedCount()" type="checkbox">
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-surface-container-high text-on-surface font-bold text-xs uppercase flex items-center justify-center">
+                  DM
+                </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface cursor-pointer hover:text-secondary transition-colors" onclick="openMemberQuickView(5)">Dawit Mengistu</span>
+<span class="text-[12px] text-on-surface-variant font-label-sm">Male • Electrical Eng.</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3 font-mono text-xs text-on-surface">+251 915 889 900</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-[12px]">
+<span class="material-symbols-outlined text-[13px] text-secondary">precision_manufacturing</span>
+                Engineering
+              </span>
+</td>
+<td class="py-3.5 px-3 font-medium text-on-surface">Year 2</td>
+<td class="py-3.5 px-3">
+<a class="inline-flex items-center gap-1 text-secondary font-label-sm text-[12px] hover:underline font-medium" href="https://t.me/dawit_m" target="_blank">
+<span class="material-symbols-outlined text-[14px]">send</span>
+                @dawit_m
+              </a>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-container-high text-on-surface font-label-sm text-[12px] font-semibold">
+<span class="material-symbols-outlined text-[14px] text-secondary">mic</span>
+                Media &amp; Tech
+              </span>
+</td>
+<td class="py-3.5 px-3 text-on-surface-variant text-[12px]">Oct 05, 2025</td>
+<td class="py-3.5 px-3 text-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-container font-label-sm text-[11px] font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span> Active
+              </span>
+</td>
+<td class="py-3.5 pr-4 pl-2 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" onclick="openMemberQuickView(5)" title="Quick Dossier" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" onclick="openEditMember(5)" title="Edit Member" type="button">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Member 6: Bethlehem Worku -->
+<tr class="member-row hover:bg-surface-container-low/60 transition-colors" data-attendance="86%" data-dept="Health Sciences" data-gender="Female" data-id="6" data-joined="Jan 18, 2024" data-ministry="Member" data-name="Bethlehem Worku" data-phone="+251 926 334 455" data-smallgroup="St. Luke Health Care Fellowship" data-status="Active" data-telegram="@betty_w" data-year="Year 3">
+<td class="py-3.5 pl-4 pr-2">
+<input class="row-checkbox rounded w-4 h-4 cursor-pointer accent-primary-container" onchange="updateSelectedCount()" type="checkbox">
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-surface-container-high text-on-surface font-bold text-xs uppercase flex items-center justify-center">
+                  BW
+                </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface cursor-pointer hover:text-secondary transition-colors" onclick="openMemberQuickView(6)">Bethlehem Worku</span>
+<span class="text-[12px] text-on-surface-variant font-label-sm">Female • Clinical Nursing</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3 font-mono text-xs text-on-surface">+251 926 334 455</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-[12px]">
+<span class="material-symbols-outlined text-[13px] text-secondary">medical_services</span>
+                Health Sciences
+              </span>
+</td>
+<td class="py-3.5 px-3 font-medium text-on-surface">Year 3</td>
+<td class="py-3.5 px-3">
+<a class="inline-flex items-center gap-1 text-secondary font-label-sm text-[12px] hover:underline font-medium" href="https://t.me/betty_w" target="_blank">
+<span class="material-symbols-outlined text-[14px]">send</span>
+                @betty_w
+              </a>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant font-label-sm text-[12px]">
+<span class="material-symbols-outlined text-[14px]">group</span>
+                Member
+              </span>
+</td>
+<td class="py-3.5 px-3 text-on-surface-variant text-[12px]">Jan 18, 2024</td>
+<td class="py-3.5 px-3 text-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-container font-label-sm text-[11px] font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span> Active
+              </span>
+</td>
+<td class="py-3.5 pr-4 pl-2 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" onclick="openMemberQuickView(6)" title="Quick Dossier" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" onclick="openEditMember(6)" title="Edit Member" type="button">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Empty State Fallback -->
+<div class="hidden p-space-xl flex-col items-center justify-center text-center" id="noResultsState">
+<div class="w-14 h-14 rounded-2xl bg-surface-container flex items-center justify-center mb-space-sm">
+<span class="material-symbols-outlined text-[28px] text-on-surface-variant">person_search</span>
+</div>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">No Members Found</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-sm mt-1">Try resetting or adjusting the departmental filters or search keyword.</p>
+<button class="mt-space-md px-4 py-2 bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-md text-label-md rounded-lg" onclick="resetAllFilters()" type="button">
+        Clear All Filters
+      </button>
+</div>
+<!-- Table Footer / Pagination -->
+<div class="p-space-md bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm text-on-surface-variant font-label-sm text-label-sm">
+<span>Showing <span class="font-bold text-on-surface" id="showingCount">6</span> of 284 members</span>
+<span>•</span>
+<div class="flex items-center gap-1.5">
+<span>Rows per page:</span>
+<select class="bg-surface-container-lowest text-on-surface rounded px-2 py-0.5 outline-none font-semibold text-xs">
+<option>10</option>
+<option>25</option>
+<option>50</option>
+</select>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-40" disabled="" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-primary-container text-on-primary font-bold text-xs flex items-center justify-center shadow-sm" type="button">1</button>
+<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface font-medium text-xs flex items-center justify-center" type="button">2</button>
+<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface font-medium text-xs flex items-center justify-center" type="button">3</button>
+<span class="px-1 text-on-surface-variant text-xs">...</span>
+<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface font-medium text-xs flex items-center justify-center" type="button">29</button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Editorial Campus Community Quote / Ministry Accent -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-space-lg">
+<div class="flex items-start gap-space-md">
+<div class="w-1.5 self-stretch rounded-full bg-secondary"></div>
+<div class="flex flex-col">
+<blockquote class="font-editorial-quote text-editorial-quote italic text-on-surface">
+          “Let us hold fast the confession of our hope without wavering, for He who promised is faithful.”
+        </blockquote>
+<span class="font-label-sm text-label-sm text-secondary font-bold mt-1 uppercase tracking-wider">
+          Hebrews 10:23 • Campus Ministry Commission
+        </span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<div class="flex -space-x-2 overflow-hidden p-1">
+<div class="inline-block h-8 w-8 rounded-full bg-primary-container text-on-primary font-bold text-[10px] flex items-center justify-center">DK</div>
+<div class="inline-block h-8 w-8 rounded-full bg-secondary-container text-on-secondary font-bold text-[10px] flex items-center justify-center">CT</div>
+<div class="inline-block h-8 w-8 rounded-full bg-tertiary-container text-on-tertiary font-bold text-[10px] flex items-center justify-center">MA</div>
+<div class="inline-block h-8 w-8 rounded-full bg-surface-container-highest text-on-surface font-bold text-[10px] flex items-center justify-center">+13</div>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Fellowship Shepherds</span>
+<span class="text-[11px] text-on-surface-variant">16 active department leads</span>
+</div>
+</div>
+</div>
+<!-- MODAL: Detailed Member Quick View Dossier -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 hidden" id="quickViewModal">
+<div class="bg-surface-container-lowest rounded-2xl w-full max-w-xl shadow-xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150">
+<!-- Modal Header -->
+<div class="p-space-md bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[22px]">badge</span>
+<span class="font-headline-sm text-body-md font-bold text-on-surface">Fellowship Member Profile</span>
+</div>
+<button class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors" onclick="closeQuickViewModal()" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Modal Body -->
+<div class="p-space-lg flex flex-col gap-space-md">
+<!-- Student Identity Header -->
+<div class="flex items-center gap-space-md">
+<div class="w-14 h-14 rounded-2xl bg-primary-container text-on-primary font-bold text-xl flex items-center justify-center" id="modalAvatar">
+            CT
+          </div>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface truncate" id="modalName">Caleb Tadesse</h2>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-container font-label-sm text-[11px] font-bold" id="modalStatusBadge">Active</span>
+</div>
+<div class="flex items-center gap-2 mt-0.5 text-on-surface-variant font-label-sm text-label-sm">
+<span id="modalDeptYear">Computer Science • Year 3</span>
+<span>•</span>
+<span id="modalGender">Male</span>
+</div>
+</div>
+</div>
+<!-- Metric Callouts (Attendance & Group) -->
+<div class="grid grid-cols-2 gap-space-sm pt-2">
+<div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col">
+<span class="font-label-sm text-[11px] uppercase tracking-wider text-on-surface-variant font-semibold">Attendance Rate</span>
+<span class="font-headline-md text-headline-sm font-bold text-on-surface mt-0.5" id="modalAttendance">94%</span>
+<span class="text-[11px] text-on-tertiary-container font-medium mt-0.5">Very high engagement</span>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col">
+<span class="font-label-sm text-[11px] uppercase tracking-wider text-on-surface-variant font-semibold">Ministry Role</span>
+<span class="font-headline-sm text-body-md font-bold text-secondary mt-0.5 truncate" id="modalMinistryRole">Bible Study Lead</span>
+<span class="text-[11px] text-on-surface-variant mt-0.5">Leadership tier</span>
+</div>
+</div>
+<!-- Detail Breakdown List -->
+<div class="flex flex-col gap-2.5 pt-2">
+<div class="flex items-center justify-between py-2 px-3 rounded-lg bg-surface">
+<div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[18px]">call</span>
+<span>Primary Phone</span>
+</div>
+<span class="font-mono text-body-sm font-semibold text-on-surface" id="modalPhone">+251 911 445 566</span>
+</div>
+<div class="flex items-center justify-between py-2 px-3 rounded-lg bg-surface">
+<div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[18px]">groups_3</span>
+<span>Assigned Small Group</span>
+</div>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface" id="modalSmallGroup">Upper Campus Discipleship Hub</span>
+</div>
+<div class="flex items-center justify-between py-2 px-3 rounded-lg bg-surface">
+<div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[18px]">calendar_today</span>
+<span>Fellowship Join Date</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface" id="modalJoinedDate">Sep 15, 2024</span>
+</div>
+<div class="flex items-center justify-between py-2 px-3 rounded-lg bg-surface">
+<div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[18px]">contact_emergency</span>
+<span>Emergency Contact</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface">Parent: +251 911 200 300</span>
+</div>
+</div>
+<!-- Direct Communication Action -->
+<div class="pt-2 flex items-center gap-space-sm">
+<a class="flex-1 h-11 rounded-lg bg-secondary text-on-secondary font-label-md text-label-md flex items-center justify-center gap-2 hover:bg-secondary/90 transition-all font-semibold" href="#" id="modalTelegramLink" target="_blank">
+<span class="material-symbols-outlined text-[18px]">send</span>
+<span>Open Telegram Chat</span>
+</a>
+<button class="h-11 px-5 rounded-lg bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-md text-label-md font-semibold transition-all" onclick="closeQuickViewModal()" type="button">
+            Done
+          </button>
+</div>
+</div>
+</div>
+</div>
+<!-- MODAL: Manual Member Registration -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 hidden" id="registerMemberModal">
+<div class="bg-surface-container-lowest rounded-2xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150">
+<div class="p-space-md bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[22px]">person_add</span>
+<span class="font-headline-sm text-body-md font-bold text-on-surface">Register University Member</span>
+</div>
+<button class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors" onclick="toggleMemberModal(false)" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<form class="p-space-lg flex flex-col gap-space-md" onsubmit="handleManualRegister(event)">
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface">Full Name *</label>
+<input class="h-10 px-3 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container" placeholder="e.g. Yonas Bekele" required="" type="text">
+</div>
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface">Phone Number *</label>
+<input class="h-10 px-3 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container" placeholder="+251 9..." required="" type="text">
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface">Telegram Username</label>
+<input class="h-10 px-3 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container" placeholder="@username" type="text">
+</div>
+</div>
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface">Department *</label>
+<select class="h-10 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface outline-none focus:bg-surface-container-lowest" required="">
+<option value="Computer Science">Computer Science</option>
+<option value="Business">Business</option>
+<option value="Engineering">Engineering</option>
+<option value="Health Sciences">Health Sciences</option>
+</select>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface">Academic Year *</label>
+<select class="h-10 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface outline-none focus:bg-surface-container-lowest" required="">
+<option>Year 1</option>
+<option>Year 2</option>
+<option>Year 3</option>
+<option>Year 4</option>
+</select>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface">Gender</label>
+<select class="h-10 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface outline-none focus:bg-surface-container-lowest">
+<option>Male</option>
+<option>Female</option>
+</select>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface">Ministry Group</label>
+<select class="h-10 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface outline-none focus:bg-surface-container-lowest">
+<option>Member</option>
+<option>Worship Team</option>
+<option>Bible Study Lead</option>
+<option>Prayer Coordinator</option>
+<option>Media &amp; Tech</option>
+<option>Outreach Volunteer</option>
+</select>
+</div>
+</div>
+<div class="flex items-center justify-end gap-space-sm pt-space-sm">
+<button class="h-10 px-4 rounded-lg bg-surface-container-high hover:bg-surface-variant font-label-md text-label-md text-on-surface" onclick="toggleMemberModal(false)" type="button">
+            Cancel
+          </button>
+<button class="h-10 px-5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md font-semibold hover:bg-primary-container/90 shadow-sm" type="submit">
+            Save Member Roster
+          </button>
+</div>
+</form>
+</div>
+</div>
+<!-- MODAL: Broadcast Telegram Announcement -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 hidden" id="telegramModal">
+<div class="bg-surface-container-lowest rounded-2xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150">
+<div class="p-space-md bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-tertiary-container text-[22px]">campaign</span>
+<span class="font-headline-sm text-body-md font-bold text-on-surface">Send Telegram Fellowship Broadcast</span>
+</div>
+<button class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors" onclick="toggleTelegramModal(false)" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="p-space-lg flex flex-col gap-space-md">
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface">Recipients</label>
+<select class="h-10 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface outline-none" id="telegramAudienceSelect">
+<option>All 284 Active Members (ACT Channel + Bot)</option>
+<option>Worship Team Group (18 members)</option>
+<option>Bible Study Leaders Circle (12 members)</option>
+<option>Prayer Coordinators Team (8 members)</option>
+</select>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface">Broadcast Title</label>
+<input class="h-10 px-3 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface outline-none focus:bg-surface-container-lowest" placeholder="e.g. Friday Campus Worship Night &amp; Discipleship" type="text">
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface">Announcement Body</label>
+<textarea class="p-3 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface outline-none focus:bg-surface-container-lowest" placeholder="Type fellowship update, scripture focus, or meeting hall location..." rows="4"></textarea>
+</div>
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-1.5 text-on-surface-variant text-[12px]">
+<span class="w-2 h-2 rounded-full bg-on-tertiary-container"></span>
+<span>ACT Fellowship Bot Connected</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="h-10 px-4 rounded-lg bg-surface-container-high hover:bg-surface-variant font-label-md text-label-md text-on-surface" onclick="toggleTelegramModal(false)" type="button">
+              Cancel
+            </button>
+<button class="h-10 px-5 rounded-lg bg-secondary text-on-secondary font-label-md text-label-md font-semibold hover:bg-secondary/90 shadow-sm flex items-center gap-1.5" onclick="sendBroadcastDone()" type="button">
+<span class="material-symbols-outlined text-[16px]">send</span>
+<span>Send Now</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Member records database simulation
+  const memberData = {
+    1: { name: "Caleb Tadesse", phone: "+251 911 445 566", dept: "Computer Science", year: "Year 3", gender: "Male", telegram: "@caleb_t", ministry: "Bible Study Lead", joined: "Sep 15, 2024", status: "Active", attendance: "94%", smallgroup: "Upper Campus Discipleship Hub" },
+    2: { name: "Hanna Girma", phone: "+251 922 778 899", dept: "Business", year: "Year 2", gender: "Female", telegram: "@hanna_g", ministry: "Worship Team", joined: "Nov 02, 2024", status: "Active", attendance: "98%", smallgroup: "Bethany Praise Fellowship" },
+    3: { name: "Biniyam Kifle", phone: "+251 933 112 244", dept: "Computer Science", year: "Year 1", gender: "Male", telegram: "@bini_k", ministry: "Outreach Volunteer", joined: "Oct 12, 2025", status: "Active", attendance: "88%", smallgroup: "Freshman Dorm Alpha Fellowship" },
+    4: { name: "Meron Assefa", phone: "+251 944 556 677", dept: "Business", year: "Year 4", gender: "Female", telegram: "@meron_a", ministry: "Prayer Coordinator", joined: "Feb 20, 2023", status: "Active", attendance: "100%", smallgroup: "Senior Sisters Anchor Hub" },
+    5: { name: "Dawit Mengistu", phone: "+251 915 889 900", dept: "Engineering", year: "Year 2", gender: "Male", telegram: "@dawit_m", ministry: "Media & Tech", joined: "Oct 05, 2025", status: "Active", attendance: "91%", smallgroup: "Tech & Media Sound Desk" },
+    6: { name: "Bethlehem Worku", phone: "+251 926 334 455", dept: "Health Sciences", year: "Year 3", gender: "Female", telegram: "@betty_w", ministry: "Member", joined: "Jan 18, 2024", status: "Active", attendance: "86%", smallgroup: "St. Luke Health Care Fellowship" }
+  };
+
+  function applyFilterSearch() {
+    const searchVal = document.getElementById('memberSearchInput').value.toLowerCase().trim();
+    const deptVal = document.getElementById('filterDept').value;
+    const yearVal = document.getElementById('filterYear').value;
+    const genderVal = document.getElementById('filterGender').value;
+    const ministryVal = document.getElementById('filterMinistry').value;
+    const statusVal = document.getElementById('filterStatus').value;
+
+    const rows = document.querySelectorAll('.member-row');
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+      const name = row.getAttribute('data-name').toLowerCase();
+      const phone = row.getAttribute('data-phone').toLowerCase();
+      const telegram = row.getAttribute('data-telegram').toLowerCase();
+      const dept = row.getAttribute('data-dept');
+      const year = row.getAttribute('data-year');
+      const gender = row.getAttribute('data-gender');
+      const ministry = row.getAttribute('data-ministry');
+      const status = row.getAttribute('data-status');
+
+      const matchesSearch = !searchVal || 
+        name.includes(searchVal) || 
+        phone.includes(searchVal) || 
+        telegram.includes(searchVal) || 
+        dept.toLowerCase().includes(searchVal);
+
+      const matchesDept = (deptVal === 'ALL' || dept === deptVal);
+      const matchesYear = (yearVal === 'ALL' || year === yearVal);
+      const matchesGender = (genderVal === 'ALL' || gender === genderVal);
+      const matchesMinistry = (ministryVal === 'ALL' || ministry === ministryVal);
+      const matchesStatus = (statusVal === 'ALL' || status === statusVal);
+
+      if (matchesSearch && matchesDept && matchesYear && matchesGender && matchesMinistry && matchesStatus) {
+        row.style.display = '';
+        visibleCount++;
+      } else {
+        row.style.display = 'none';
+      }
+    });
+
+    document.getElementById('showingCount').textContent = visibleCount;
+    const noResults = document.getElementById('noResultsState');
+    if (visibleCount === 0) {
+      noResults.classList.remove('hidden');
+      noResults.classList.add('flex');
+    } else {
+      noResults.classList.add('hidden');
+      noResults.classList.remove('flex');
+    }
+  }
+
+  function resetAllFilters() {
+    document.getElementById('memberSearchInput').value = '';
+    document.getElementById('filterDept').value = 'ALL';
+    document.getElementById('filterYear').value = 'ALL';
+    document.getElementById('filterGender').value = 'ALL';
+    document.getElementById('filterMinistry').value = 'ALL';
+    document.getElementById('filterStatus').value = 'ALL';
+    applyFilterSearch();
+  }
+
+  function toggleSelectAll(checked) {
+    const checkboxes = document.querySelectorAll('.row-checkbox');
+    checkboxes.forEach(cb => {
+      const row = cb.closest('tr');
+      if (row.style.display !== 'none') {
+        cb.checked = checked;
+      }
+    });
+    updateSelectedCount();
+  }
+
+  function updateSelectedCount() {
+    const checkedBoxes = document.querySelectorAll('.row-checkbox:checked');
+    const count = checkedBoxes.length;
+    const bulkBar = document.getElementById('bulkActionBar');
+    const countSpan = document.getElementById('selectedCount');
+
+    if (count > 0) {
+      bulkBar.classList.remove('hidden');
+      countSpan.textContent = count;
+    } else {
+      bulkBar.classList.add('hidden');
+      document.getElementById('selectAllCheckbox').checked = false;
+    }
+  }
+
+  function clearBulkSelection() {
+    const checkboxes = document.querySelectorAll('.row-checkbox');
+    checkboxes.forEach(cb => cb.checked = false);
+    document.getElementById('selectAllCheckbox').checked = false;
+    updateSelectedCount();
+  }
+
+  function bulkTelegramMessage() {
+    const count = document.getElementById('selectedCount').textContent;
+    toggleTelegramModal(true);
+    const select = document.getElementById('telegramAudienceSelect');
+    select.innerHTML = `<option selected>Custom Selection (${count} members selected)</option>` + select.innerHTML;
+  }
+
+  function openMemberQuickView(id) {
+    const data = memberData[id];
+    if (!data) return;
+
+    document.getElementById('modalName').textContent = data.name;
+    document.getElementById('modalAvatar').textContent = data.name.split(' ').map(n => n[0]).join('');
+    document.getElementById('modalDeptYear').textContent = `${data.dept} • ${data.year}`;
+    document.getElementById('modalGender').textContent = data.gender;
+    document.getElementById('modalAttendance').textContent = data.attendance;
+    document.getElementById('modalMinistryRole').textContent = data.ministry;
+    document.getElementById('modalPhone').textContent = data.phone;
+    document.getElementById('modalSmallGroup').textContent = data.smallgroup;
+    document.getElementById('modalJoinedDate').textContent = data.joined;
+    document.getElementById('modalTelegramLink').href = `https://t.me/${data.telegram.replace('@', '')}`;
+
+    document.getElementById('quickViewModal').classList.remove('hidden');
+  }
+
+  function closeQuickViewModal() {
+    document.getElementById('quickViewModal').classList.add('hidden');
+  }
+
+  function openEditMember(id) {
+    const data = memberData[id];
+    if (data) {
+      alert(`Opening editor for ${data.name} (ID #${id})`);
+    }
+  }
+
+  function toggleMemberModal(show) {
+    const modal = document.getElementById('registerMemberModal');
+    if (show) {
+      modal.classList.remove('hidden');
+    } else {
+      modal.classList.add('hidden');
+    }
+  }
+
+  function toggleTelegramModal(show) {
+    const modal = document.getElementById('telegramModal');
+    if (show) {
+      modal.classList.remove('hidden');
+    } else {
+      modal.classList.add('hidden');
+    }
+  }
+
+  function handleManualRegister(e) {
+    e.preventDefault();
+    alert('Member successfully added to ACT Fellowship campus roster.');
+    toggleMemberModal(false);
+  }
+
+  function sendBroadcastDone() {
+    alert('Telegram announcement dispatched to ACT campus channel.');
+    toggleTelegramModal(false);
+  }
+</script></main></div></body></html>
