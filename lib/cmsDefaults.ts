@@ -524,6 +524,8 @@ export const DEFAULT_SITE_NAVBAR: SiteNavbarData = {
 export const DEFAULT_SITE_GLOBAL: SiteGlobalData = {
   siteNameEn: "ACT Christian Fellowship",
   siteNameAm: "የኤሲቲ ክርስቲያን ህብረት",
+  taglineEn: "Rooted in Christ, Deepened in Fellowship, Sent with Purpose.",
+  taglineAm: "በክርስቶስ ማዕከልነት፣ በመንፈሳዊ ጥልቀት እና በካምፓስ ደቀ-መዝሙርነት የተመሠረተ የተማሪዎች ህብረት።",
   email: "contact@actfellowship.org",
   phone: "(555) 349-2821",
   locationEn: "Main University Campus, Multi-Faith Chapel & Student Hall 4",

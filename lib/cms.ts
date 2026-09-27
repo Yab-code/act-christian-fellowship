@@ -240,8 +240,13 @@ export async function saveCMSSection<T = unknown>(
       const docRef = doc(db, CMS_COLLECTION, sectionId);
       await setDoc(docRef, updatedRecord);
     }
-  } catch (err) {
+  } catch (err: unknown) {
     console.warn(`Firestore save for CMS section "${sectionId}" deferred:`, err);
+    setCachedCMSSection(sectionId, updatedRecord as CMSSectionRecord);
+    throw new Error(
+      `Saved to local browser, but could not sync to Cloud Firestore (${(err as Error).message || "Permission Denied"}). ` +
+      `To make photos visible on your live deployed website, please publish your Firestore Rules in the Firebase Console.`
+    );
   }
 
   // 2. Cache locally
