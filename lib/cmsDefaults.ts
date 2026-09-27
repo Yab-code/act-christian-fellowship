@@ -525,7 +525,7 @@ export const DEFAULT_SITE_GLOBAL: SiteGlobalData = {
   siteNameEn: "ACT Christian Fellowship",
   siteNameAm: "የኤሲቲ ክርስቲያን ህብረት",
   email: "contact@actfellowship.org",
-  phone: "(555) 349-2821",
+  phone: "(555) 349-221",
   locationEn: "Main University Campus, Multi-Faith Chapel & Student Hall 4",
   locationAm: "ዋናው ዩኒቨርሲቲ ግቢ፣ የጸሎት ቤት እና የተማሪዎች አዳራሽ 4",
   telegramUrl: "https://t.me/ACT_FELLOW",
