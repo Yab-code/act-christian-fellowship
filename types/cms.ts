@@ -1,4 +1,5 @@
 export type CMSSectionId =
+  | "site_navbar"
   | "home_hero"
   | "home_about"
   | "home_gatherings"
@@ -87,6 +88,7 @@ export interface GatheringItem {
   locationAm: string;
   descEn: string;
   descAm: string;
+  image?: string;
 }
 
 export interface HomeGatheringsData {
@@ -296,7 +298,26 @@ export interface ContactContentData {
   chapters: CampusChapterItem[];
 }
 
-// 14. Site Global (Header / Footer / Common metadata)
+// 0. Site Navigation Bar & Header
+export interface NavLinkItem {
+  id: string;
+  labelEn: string;
+  labelAm: string;
+  href: string;
+}
+
+export interface SiteNavbarData {
+  brandNameEn: string;
+  brandNameAm: string;
+  brandTaglineEn: string;
+  brandTaglineAm: string;
+  ctaTextEn: string;
+  ctaTextAm: string;
+  ctaLink: string;
+  links: NavLinkItem[];
+}
+
+// 14. Site Global (Footer / Common metadata)
 export interface SiteGlobalData {
   siteNameEn: string;
   siteNameAm: string;
@@ -313,6 +334,7 @@ export interface SiteGlobalData {
 }
 
 export type CMSSectionDataMap = {
+  site_navbar: SiteNavbarData;
   home_hero: HomeHeroData;
   home_about: HomeAboutData;
   home_gatherings: HomeGatheringsData;

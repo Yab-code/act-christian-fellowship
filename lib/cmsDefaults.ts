@@ -2,6 +2,8 @@ import {
   CMSSectionId,
   CMSSectionMeta,
   CMSSectionRecord,
+  SiteNavbarData,
+  NavLinkItem,
   HomeHeroData,
   HomeAboutData,
   HomeGatheringsData,
@@ -19,6 +21,15 @@ import {
 } from "@/types/cms";
 
 export const CMS_SECTION_METAS: CMSSectionMeta[] = [
+  {
+    id: "site_navbar",
+    pageGroup: "global",
+    titleEn: "Navigation Bar & Header Menu",
+    titleAm: "የድረ-ገጽ ማውጫ እና አርዕስተ-ራስ (Navbar)",
+    descriptionEn: "Top header navigation menu links, CTA join button label/link, and header brand settings.",
+    descriptionAm: "የላይኛው ሜኑ ሊንኮች፣ የመመዝገቢያ አዝራር ጽሑፍ እና አጠቃላይ የራስጌ ቅንብሮች።",
+    iconName: "MdMenu",
+  },
   {
     id: "home_hero",
     pageGroup: "home",
@@ -206,6 +217,7 @@ export const DEFAULT_HOME_GATHERINGS: HomeGatheringsData = {
       locationAm: "የተማሪዎች ማህበር አዳራሽ ቢ",
       descEn: "Acoustic praise, practical expository teaching through the Epistles, and fellowship circles.",
       descAm: "የአኮስቲክ አምልኮ፣ ተግባራዊ የእግዚአብሔር ቃል ትምህርት እና የጸሎት ህብረት።",
+      image: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=800&q=80",
     },
     {
       id: "g2",
@@ -217,6 +229,7 @@ export const DEFAULT_HOME_GATHERINGS: HomeGatheringsData = {
       locationAm: "የካምፓስ ጸሎት ቤት አዳራሽ",
       descEn: "End the academic week with free homemade meals, testimonies, and deep small group discussions.",
       descAm: "ሳምንቱን በጋራ ማዕድ፣ በምስክርነት እና በቡድን ውይይት በደስታ ማሳለፊያ።",
+      image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80",
     },
     {
       id: "g3",
@@ -228,6 +241,7 @@ export const DEFAULT_HOME_GATHERINGS: HomeGatheringsData = {
       locationAm: "በዋናው ቤተ-መጽሐፍት ደረጃዎች",
       descEn: "Walking the campus perimeter praying for professors, exams, struggling peers, and revival.",
       descAm: "ስለ መምህራን፣ ስለ ፈተናዎች፣ ስለ ጓደኞቻችን እና ስለ ግቢው መንፈሳዊ መነቃቃት በጋራ መጸለይ።",
+      image: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80",
     },
   ],
 };
@@ -490,11 +504,26 @@ export const DEFAULT_CONTACT_CONTENT: ContactContentData = {
   ],
 };
 
+export const DEFAULT_SITE_NAVBAR: SiteNavbarData = {
+  brandNameEn: "ACT Christian Fellowship",
+  brandNameAm: "የኤሲቲ ክርስቲያን ህብረት",
+  brandTaglineEn: "Campus Ministry",
+  brandTaglineAm: "የካምፓስ አገልግሎት",
+  ctaTextEn: "Join the Fellowship",
+  ctaTextAm: "ህብረቱን ይቀላቀሉ",
+  ctaLink: "/join-apply",
+  links: [
+    { id: "nav1", labelEn: "Home", labelAm: "መነሻ", href: "/" },
+    { id: "nav2", labelEn: "About", labelAm: "ስለ እኛ", href: "/about" },
+    { id: "nav3", labelEn: "Events", labelAm: "መርሐግብራት", href: "/events" },
+    { id: "nav4", labelEn: "Bible & Prayer", labelAm: "መጽሐፍ ቅዱስ እና ጸሎት", href: "/bible-prayer" },
+    { id: "nav5", labelEn: "Contact", labelAm: "አድራሻ", href: "/contact" },
+  ],
+};
+
 export const DEFAULT_SITE_GLOBAL: SiteGlobalData = {
   siteNameEn: "ACT Christian Fellowship",
   siteNameAm: "የኤሲቲ ክርስቲያን ህብረት",
-  taglineEn: "Rooted in Christ, Deepened in Fellowship, Sent with Purpose.",
-  taglineAm: "በክርስቶስ ማዕከልነት፣ በመንፈሳዊ ጥልቀት እና በካምፓስ ደቀ-መዝሙርነት የተመሠረተ የተማሪዎች ህብረት።",
   email: "contact@actfellowship.org",
   phone: "(555) 349-2821",
   locationEn: "Main University Campus, Multi-Faith Chapel & Student Hall 4",
@@ -506,6 +535,15 @@ export const DEFAULT_SITE_GLOBAL: SiteGlobalData = {
 };
 
 export const DEFAULT_CMS_RECORDS: Record<CMSSectionId, CMSSectionRecord> = {
+  site_navbar: {
+    id: "site_navbar",
+    pageGroup: "global",
+    titleEn: "Navigation Bar & Header Menu",
+    titleAm: "የድረ-ገጽ ማውጫ እና አርዕስተ-ራስ (Navbar)",
+    data: DEFAULT_SITE_NAVBAR,
+    updatedAt: "2026-01-01T00:00:00.000Z",
+    updatedBy: { uid: "system", name: "System Defaults", email: "system@actfellowship.org" },
+  },
   home_hero: {
     id: "home_hero",
     pageGroup: "home",

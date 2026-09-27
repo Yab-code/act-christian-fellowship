@@ -18,6 +18,7 @@ import {
   CMSSectionRecord,
   CMSSectionDataMap,
   GatheringItem,
+  NavLinkItem,
   PillarItem,
   LeaderItem,
   CampusChapterItem,
@@ -319,6 +320,126 @@ function renderSectionFields(
   );
 
   switch (sectionId) {
+    case "site_navbar":
+      return (
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {showEn && <TextInput label="Brand Name (English)" field="brandNameEn" />}
+            {showAm && <TextInput label="Brand Name (Amharic) - የህብረቱ ስም" field="brandNameAm" />}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {showEn && <TextInput label="Brand Tagline (English)" field="brandTaglineEn" />}
+            {showAm && <TextInput label="Brand Tagline (Amharic) - መሪ ቃል" field="brandTaglineAm" />}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-surface-container-high/40">
+            {showEn && <TextInput label="Primary Join CTA Text (English)" field="ctaTextEn" />}
+            {showAm && <TextInput label="Primary Join CTA Text (Amharic)" field="ctaTextAm" />}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <TextInput label="Primary CTA Destination Link" field="ctaLink" placeholder="/join-apply" />
+          </div>
+
+          <div className="pt-3 border-t border-surface-container-high/40 space-y-3">
+            <div className="flex items-center justify-between">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-on-surface">
+                Header Navigation Links ({data.links?.length || 0})
+              </h4>
+              {editable && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const newLink: NavLinkItem = {
+                      id: `nav_${Date.now()}`,
+                      labelEn: "New Link",
+                      labelAm: "አዲስ ገጽ",
+                      href: "/new-page",
+                    };
+                    onChange("links", [...(data.links || []), newLink]);
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-primary text-on-primary text-xs font-semibold flex items-center gap-1 shadow-xs cursor-pointer"
+                >
+                  <MdAdd className="text-[16px]" /> Add Nav Link
+                </button>
+              )}
+            </div>
+
+            <div className="space-y-3">
+              {data.links?.map((linkItem: NavLinkItem, idx: number) => (
+                <div
+                  key={linkItem.id || idx}
+                  className="p-3.5 rounded-2xl bg-surface-container-low border border-surface-container-high space-y-3"
+                >
+                  <div className="flex items-center justify-between pb-1.5 border-b border-surface-container-high/40">
+                    <span className="text-xs font-bold text-on-surface">Menu Item #{idx + 1}</span>
+                    {editable && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const updated = data.links.filter((_: any, i: number) => i !== idx);
+                          onChange("links", updated);
+                        }}
+                        className="text-error hover:text-error/80 text-xs p-1 flex items-center gap-1 cursor-pointer"
+                      >
+                        <MdDelete className="text-[16px]" /> Remove Link
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    {showEn && (
+                      <div>
+                        <label className="font-semibold block mb-1">Label (English)</label>
+                        <input
+                          type="text"
+                          value={linkItem.labelEn || ""}
+                          disabled={!editable}
+                          onChange={(e) => {
+                            const copy = [...data.links];
+                            copy[idx].labelEn = e.target.value;
+                            onChange("links", copy);
+                          }}
+                          className="w-full p-2 rounded-lg bg-surface-container-lowest border border-surface-container-high text-xs"
+                        />
+                      </div>
+                    )}
+                    {showAm && (
+                      <div>
+                        <label className="font-semibold block mb-1">Label (Amharic)</label>
+                        <input
+                          type="text"
+                          value={linkItem.labelAm || ""}
+                          disabled={!editable}
+                          onChange={(e) => {
+                            const copy = [...data.links];
+                            copy[idx].labelAm = e.target.value;
+                            onChange("links", copy);
+                          }}
+                          className="w-full p-2 rounded-lg bg-surface-container-lowest border border-surface-container-high text-xs"
+                        />
+                      </div>
+                    )}
+                    <div>
+                      <label className="font-semibold block mb-1">URL Path / Destination</label>
+                      <input
+                        type="text"
+                        value={linkItem.href || ""}
+                        disabled={!editable}
+                        placeholder="/"
+                        onChange={(e) => {
+                          const copy = [...data.links];
+                          copy[idx].href = e.target.value;
+                          onChange("links", copy);
+                        }}
+                        className="w-full p-2 rounded-lg bg-surface-container-lowest border border-surface-container-high text-xs"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+
     case "home_hero":
       return (
         <div className="space-y-4">
@@ -428,17 +549,18 @@ function renderSectionFields(
                       locationAm: "የካምፓስ ጸሎት ቤት",
                       descEn: "Join us for worship and study.",
                       descAm: "ለአምልኮ እና ለጥናት አብረውን ይሁኑ።",
+                      image: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=800&q=80",
                     };
                     onChange("gatherings", [...(data.gatherings || []), newItem]);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-primary text-on-primary text-xs font-semibold flex items-center gap-1 shadow-xs"
+                  className="px-2.5 py-1 rounded-lg bg-primary text-on-primary text-xs font-semibold flex items-center gap-1 shadow-xs cursor-pointer"
                 >
                   <MdAdd className="text-[16px]" /> Add Gathering
                 </button>
               )}
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-4">
               {data.gatherings?.map((item: GatheringItem, idx: number) => (
                 <div
                   key={item.id || idx}
@@ -453,9 +575,9 @@ function renderSectionFields(
                           const updated = data.gatherings.filter((_: any, i: number) => i !== idx);
                           onChange("gatherings", updated);
                         }}
-                        className="text-error hover:text-error/80 text-xs p-1"
+                        className="text-error hover:text-error/80 text-xs p-1 flex items-center gap-1 cursor-pointer"
                       >
-                        <MdDelete className="text-[16px]" />
+                        <MdDelete className="text-[16px]" /> Remove Gathering
                       </button>
                     )}
                   </div>
@@ -465,7 +587,7 @@ function renderSectionFields(
                         <label className="font-semibold block mb-1">Title (EN)</label>
                         <input
                           type="text"
-                          value={item.titleEn}
+                          value={item.titleEn || ""}
                           disabled={!editable}
                           onChange={(e) => {
                             const copy = [...data.gatherings];
@@ -481,7 +603,7 @@ function renderSectionFields(
                         <label className="font-semibold block mb-1">Title (AM)</label>
                         <input
                           type="text"
-                          value={item.titleAm}
+                          value={item.titleAm || ""}
                           disabled={!editable}
                           onChange={(e) => {
                             const copy = [...data.gatherings];
@@ -496,7 +618,7 @@ function renderSectionFields(
                       <label className="font-semibold block mb-1">Day &amp; Time (EN)</label>
                       <input
                         type="text"
-                        value={item.dayTimeEn}
+                        value={item.dayTimeEn || ""}
                         disabled={!editable}
                         onChange={(e) => {
                           const copy = [...data.gatherings];
@@ -507,10 +629,24 @@ function renderSectionFields(
                       />
                     </div>
                     <div>
+                      <label className="font-semibold block mb-1">Day &amp; Time (AM)</label>
+                      <input
+                        type="text"
+                        value={item.dayTimeAm || ""}
+                        disabled={!editable}
+                        onChange={(e) => {
+                          const copy = [...data.gatherings];
+                          copy[idx].dayTimeAm = e.target.value;
+                          onChange("gatherings", copy);
+                        }}
+                        className="w-full p-2 rounded-lg bg-surface-container-lowest border border-surface-container-high text-xs"
+                      />
+                    </div>
+                    <div>
                       <label className="font-semibold block mb-1">Location (EN)</label>
                       <input
                         type="text"
-                        value={item.locationEn}
+                        value={item.locationEn || ""}
                         disabled={!editable}
                         onChange={(e) => {
                           const copy = [...data.gatherings];
@@ -518,6 +654,61 @@ function renderSectionFields(
                           onChange("gatherings", copy);
                         }}
                         className="w-full p-2 rounded-lg bg-surface-container-lowest border border-surface-container-high text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="font-semibold block mb-1">Location (AM)</label>
+                      <input
+                        type="text"
+                        value={item.locationAm || ""}
+                        disabled={!editable}
+                        onChange={(e) => {
+                          const copy = [...data.gatherings];
+                          copy[idx].locationAm = e.target.value;
+                          onChange("gatherings", copy);
+                        }}
+                        className="w-full p-2 rounded-lg bg-surface-container-lowest border border-surface-container-high text-xs"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="font-semibold block mb-1">Description (EN)</label>
+                      <input
+                        type="text"
+                        value={item.descEn || ""}
+                        disabled={!editable}
+                        onChange={(e) => {
+                          const copy = [...data.gatherings];
+                          copy[idx].descEn = e.target.value;
+                          onChange("gatherings", copy);
+                        }}
+                        className="w-full p-2 rounded-lg bg-surface-container-lowest border border-surface-container-high text-xs"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="font-semibold block mb-1">Description (AM)</label>
+                      <input
+                        type="text"
+                        value={item.descAm || ""}
+                        disabled={!editable}
+                        onChange={(e) => {
+                          const copy = [...data.gatherings];
+                          copy[idx].descAm = e.target.value;
+                          onChange("gatherings", copy);
+                        }}
+                        className="w-full p-2 rounded-lg bg-surface-container-lowest border border-surface-container-high text-xs"
+                      />
+                    </div>
+                    <div className="sm:col-span-2 pt-2 border-t border-surface-container-high/40">
+                      <label className="font-semibold block mb-1.5">Gathering Image / Banner (Upload from device)</label>
+                      <ImageUploader
+                        value={item.image || ""}
+                        disabled={!editable}
+                        folder="cms/gatherings"
+                        onChange={(url) => {
+                          const copy = [...data.gatherings];
+                          copy[idx].image = url;
+                          onChange("gatherings", copy);
+                        }}
                       />
                     </div>
                   </div>

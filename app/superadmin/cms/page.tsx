@@ -18,14 +18,14 @@ import { useLanguage } from "@/lib/context/LanguageContext";
 import CMSSectionEditor from "@/components/admin/CMSSectionEditor";
 
 const PAGE_FILTERS: { key: CMSPageGroup | "all"; labelEn: string; labelAm: string }[] = [
-  { key: "all", labelEn: "All Sections (14)", labelAm: "ሁሉም ክፍሎች (14)" },
+  { key: "all", labelEn: "All Sections (15)", labelAm: "ሁሉም ክፍሎች (15)" },
   { key: "home", labelEn: "Home", labelAm: "መነሻ" },
   { key: "about", labelEn: "About Us", labelAm: "ስለ እኛ" },
   { key: "events", labelEn: "Events", labelAm: "መርሐግብራት" },
   { key: "bible_prayer", labelEn: "Bible & Prayer", labelAm: "መጽሐፍ ቅዱስ እና ጸሎት" },
   { key: "join_apply", labelEn: "Join / Apply", labelAm: "ምዝገባ" },
   { key: "contact", labelEn: "Contact", labelAm: "አድራሻ" },
-  { key: "global", labelEn: "Global & Footer", labelAm: "አጠቃላይ እና ግርጌ" },
+  { key: "global", labelEn: "Navbar & Global", labelAm: "ማውጫ እና አጠቃላይ" },
 ];
 
 export default function SuperAdminCMSPage() {

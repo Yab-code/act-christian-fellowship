@@ -334,7 +334,7 @@ export default function HomePage() {
                     "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80",
                     "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80",
                   ];
-                  const img = sampleImages[idx % sampleImages.length];
+                  const img = g.image || sampleImages[idx % sampleImages.length];
 
                   return (
                     <div
@@ -346,6 +346,10 @@ export default function HomePage() {
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           alt={isAmh ? g.titleAm : g.titleEn}
                           src={img}
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).src =
+                              "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=800&q=80";
+                          }}
                         />
                       </div>
                       <div className="p-5 flex flex-col flex-1 justify-between gap-4">

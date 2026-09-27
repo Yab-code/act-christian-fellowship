@@ -8,20 +8,34 @@ import Logo from "./Logo";
 import ThemeLanguageToggle from "./ThemeLanguageToggle";
 import { useLanguage } from "@/lib/context/LanguageContext";
 import { useAuth } from "@/lib/context/AuthContext";
+import { useCMS } from "@/lib/context/CMSContext";
 
 export default function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const isAmh = language === "am";
   const { adminUser } = useAuth();
+  const { getSectionData } = useCMS();
 
-  const navLinks = [
-    { name: t("nav_home"), href: "/" },
-    { name: t("nav_about"), href: "/about" },
-    { name: t("nav_events"), href: "/events" },
-    { name: t("nav_bible_prayer"), href: "/bible-prayer" },
-    { name: t("nav_contact"), href: "/contact" },
-  ];
+  const navbarData = getSectionData("site_navbar");
+
+  const navLinks =
+    navbarData?.links && navbarData.links.length > 0
+      ? navbarData.links.map((link) => ({
+          name: isAmh ? link.labelAm : link.labelEn,
+          href: link.href,
+        }))
+      : [
+          { name: t("nav_home"), href: "/" },
+          { name: t("nav_about"), href: "/about" },
+          { name: t("nav_events"), href: "/events" },
+          { name: t("nav_bible_prayer"), href: "/bible-prayer" },
+          { name: t("nav_contact"), href: "/contact" },
+        ];
+
+  const ctaText = (isAmh ? navbarData?.ctaTextAm : navbarData?.ctaTextEn) || t("nav_join");
+  const ctaLink = navbarData?.ctaLink || "/join-apply";
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-b border-surface-container-high/40 transition-colors duration-200">
@@ -59,10 +73,10 @@ export default function Navbar() {
           <ThemeLanguageToggle />
 
           <Link
-            href="/join-apply"
+            href={ctaLink}
             className="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-full bg-primary text-on-primary text-xs sm:text-sm font-semibold tracking-wide hover:bg-primary-container transition-all shadow-sm hover:shadow"
           >
-            {t("nav_join")}
+            {ctaText}
           </Link>
 
           {/* Admin Portal Shortcut */}
@@ -124,11 +138,11 @@ export default function Navbar() {
 
             <div className="pt-3 mt-2 border-t border-surface-container-high flex flex-col gap-2">
               <Link
-                href="/join-apply"
+                href={ctaLink}
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex w-full items-center justify-center px-4 py-2.5 rounded-full bg-primary text-on-primary text-sm font-semibold"
               >
-                {t("nav_join")}
+                {ctaText}
               </Link>
               <Link
                 href="/admin"
