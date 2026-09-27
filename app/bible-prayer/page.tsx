@@ -17,127 +17,47 @@ import {
   MdLocationOn,
   MdFavorite,
 } from "react-icons/md";
-
-interface Resource {
-  id: string;
-  title: string;
-  category: string;
-  badge: string;
-  pages: string;
-  image: string;
-  desc: string;
-  author: string;
-}
-
-const resourcesList: Resource[] = [
-  {
-    id: "1",
-    title: "Walking with God in University: 8-Week Discipleship Guide",
-    category: "Bible Study Guides",
-    badge: "Featured Study",
-    pages: "24 Pages",
-    image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80",
-    desc: "A hands-on syllabus covering identity in Christ, time stewardship, handling doubt, and developing a vibrant prayer life.",
-    author: "ACT Discipleship Team",
-  },
-  {
-    id: "2",
-    title: "The Gospel of John: 21-Day Collegiate Reading Plan",
-    category: "Reading Plans",
-    badge: "Daily Plan",
-    pages: "12 Pages",
-    image: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=800&q=80",
-    desc: "Daily chapters with 3 reflective questions tailored for dorm quiet times, commuter rides, and coffee study breaks.",
-    author: "Pastor Daniel K.",
-  },
-  {
-    id: "3",
-    title: "Overcoming Academic Anxiety: Biblical Peace in High-Stakes Exams",
-    category: "Daily Devotionals",
-    badge: "Mental Wellness",
-    pages: "16 Pages",
-    image: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=800&q=80",
-    desc: "Scriptures and contemplative prayers to anchor your mind and combat performance fear during midterms and finals.",
-    author: "Sister Bethany M.",
-  },
-  {
-    id: "4",
-    title: "Kingdom Ethics in Modern Science, Engineering & AI",
-    category: "Bible Study Guides",
-    badge: "Vocational Focus",
-    pages: "28 Pages",
-    image: "https://images.unsplash.com/photo-1507668077129-56e32842fceb?auto=format&fit=crop&w=800&q=80",
-    desc: "Theological frameworks for students entering technological, laboratory, and engineering careers.",
-    author: "Dr. Mark Wilson",
-  },
-  {
-    id: "5",
-    title: "The Lord's Prayer: Contemplative Companion for Dorm Rooms",
-    category: "Downloadable PDFs",
-    badge: "Spiritual Life",
-    pages: "10 Pages",
-    image: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=800&q=80",
-    desc: "Deepening your personal intercession with structured historical commentary on Matthew 6.",
-    author: "Rev. Dr. Emmanuel Vance",
-  },
-  {
-    id: "6",
-    title: "Faithful Stewardship: College Student Finances & Generosity",
-    category: "Bible Study Guides",
-    badge: "Practical Life",
-    pages: "14 Pages",
-    image: "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=800&q=80",
-    desc: "Biblical wisdom on navigating tuition, part-time jobs, debt avoidance, and cultivating kingdom generosity on campus.",
-    author: "ACT Pastoral Council",
-  },
-];
-
-interface PrayerRequest {
-  id: string;
-  name: string;
-  campus: string;
-  topic: string;
-  request: string;
-  date: string;
-  prayedCount: number;
-  hasPrayed?: boolean;
-}
+import { useLanguage } from "@/lib/context/LanguageContext";
+import { useCMS } from "@/lib/context/CMSContext";
+import {
+  subscribePrayerRequests,
+  submitPrayerRequest,
+  incrementPrayerCount,
+  subscribeBibleResources,
+  type PrayerRequest,
+  type BibleResource,
+} from "@/lib/biblePrayer";
 
 export default function BiblePrayerPage() {
+  const { language } = useLanguage();
+  const isAmh = language === "am";
+  const { getSectionData } = useCMS();
+  const bpContent = getSectionData("bible_prayer_content");
+
   const [activeTab, setActiveTab] = useState<"resources" | "prayer">("resources");
   const [resourceCategory, setResourceCategory] = useState("All");
   const [resourceSearch, setResourceSearch] = useState("");
 
-  // Prayer state
-  const [prayers, setPrayers] = useState<PrayerRequest[]>([
-    {
-      id: "1",
-      name: "Hannah K. (Pre-Med)",
-      campus: "Downtown Campus",
-      topic: "Organic Chemistry Midterms",
-      request: "Please pray for clarity of mind and peace as I prepare for heavy exams this week. Combating lots of stress.",
-      date: "2 hours ago",
-      prayedCount: 38,
-    },
-    {
-      id: "2",
-      name: "Anonymous Freshman",
-      campus: "North Campus",
-      topic: "Homesickness & Finding Christian Community",
-      request: "First time moving away from family and feeling isolated in the dorms. Praying to find godly sisters and genuine friends.",
-      date: "5 hours ago",
-      prayedCount: 52,
-    },
-    {
-      id: "3",
-      name: "Caleb S. (Engineering)",
-      campus: "West Science Center",
-      topic: "Family Healing & Financial Provision",
-      request: "My dad was recently hospitalized back home. Please pray for complete physical restoration and financial stability for my family.",
-      date: "Yesterday",
-      prayedCount: 74,
-    },
-  ]);
+  // Live Firestore state
+  const [prayers, setPrayers] = useState<PrayerRequest[]>([]);
+  const [resources, setResources] = useState<BibleResource[]>([]);
+  const [loadingPrayers, setLoadingPrayers] = useState(true);
+  const [loadingResources, setLoadingResources] = useState(true);
+
+  React.useEffect(() => {
+    const unsubPrayers = subscribePrayerRequests((data) => {
+      setPrayers(data);
+      setLoadingPrayers(false);
+    });
+    const unsubResources = subscribeBibleResources((data) => {
+      setResources(data);
+      setLoadingResources(false);
+    });
+    return () => {
+      unsubPrayers();
+      unsubResources();
+    };
+  }, []);
 
   const [formName, setFormName] = useState("");
   const [formCampus, setFormCampus] = useState("North Campus");
@@ -148,7 +68,7 @@ export default function BiblePrayerPage() {
 
   const categories = ["All", "Bible Study Guides", "Daily Devotionals", "Reading Plans", "Downloadable PDFs"];
 
-  const filteredResources = resourcesList.filter((r) => {
+  const filteredResources = resources.filter((r) => {
     if (resourceCategory !== "All" && r.category !== resourceCategory) return false;
     if (resourceSearch.trim() !== "") {
       const q = resourceSearch.toLowerCase();
@@ -159,7 +79,8 @@ export default function BiblePrayerPage() {
     return true;
   });
 
-  const handlePrayClick = (id: string) => {
+  const handlePrayClick = async (id: string) => {
+    // Optimistic UI update
     setPrayers((prev) =>
       prev.map((p) => {
         if (p.id === id) {
@@ -173,33 +94,37 @@ export default function BiblePrayerPage() {
         return p;
       })
     );
+    try {
+      await incrementPrayerCount(id);
+    } catch (err) {
+      console.error("Error updating prayer count:", err);
+    }
   };
 
-  const handlePrayerSubmit = (e: React.FormEvent) => {
+  const handlePrayerSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formTopic.trim() || !formRequest.trim()) return;
 
-    const newPrayer: PrayerRequest = {
-      id: Date.now().toString(),
-      name: formAnonymous || !formName.trim() ? "Anonymous Student" : formName,
-      campus: formCampus,
-      topic: formTopic,
-      request: formRequest,
-      date: "Just now",
-      prayedCount: 1,
-      hasPrayed: true,
-    };
+    try {
+      await submitPrayerRequest({
+        name: formAnonymous || !formName.trim() ? "Anonymous Student" : formName,
+        campus: formCampus,
+        topic: formTopic,
+        request: formRequest,
+      });
 
-    setPrayers([newPrayer, ...prayers]);
-    setSubmitSuccess(true);
-    setFormTopic("");
-    setFormRequest("");
-    setFormName("");
-    setFormAnonymous(false);
+      setSubmitSuccess(true);
+      setFormTopic("");
+      setFormRequest("");
+      setFormName("");
+      setFormAnonymous(false);
 
-    setTimeout(() => {
-      setSubmitSuccess(false);
-    }, 4000);
+      setTimeout(() => {
+        setSubmitSuccess(false);
+      }, 4000);
+    } catch (err) {
+      console.error("Error submitting prayer:", err);
+    }
   };
 
   return (
@@ -212,14 +137,13 @@ export default function BiblePrayerPage() {
               <div className="max-w-3xl space-y-3">
                 <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface-container text-on-surface-variant text-xs font-semibold">
                   <MdMenuBook className="text-[16px] text-secondary" />
-                  <span>Spiritual Disciplines &amp; Care Hub</span>
+                  <span>{isAmh ? bpContent.tagAm : bpContent.tagEn}</span>
                 </div>
                 <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-on-surface tracking-tight">
-                  Bible Resources &amp; Prayer Requests
+                  {isAmh ? bpContent.titleAm : bpContent.titleEn}
                 </h1>
                 <p className="text-base sm:text-lg text-on-surface-variant leading-relaxed">
-                  Equipping your spiritual journey with downloadable study guides, scripture plans,
-                  and a confidential prayer community.
+                  {isAmh ? bpContent.subtitleAm : bpContent.subtitleEn}
                 </p>
               </div>
 
@@ -234,7 +158,7 @@ export default function BiblePrayerPage() {
                   }`}
                 >
                   <MdLibraryBooks className="text-[18px]" />
-                  <span>Bible Resources</span>
+                  <span>{isAmh ? "የመጽሐፍ ቅዱስ መርጃዎች" : "Bible Resources"}</span>
                 </button>
                 <button
                   onClick={() => setActiveTab("prayer")}
@@ -245,7 +169,7 @@ export default function BiblePrayerPage() {
                   }`}
                 >
                   <MdVolunteerActivism className="text-[18px]" />
-                  <span>Prayer Requests</span>
+                  <span>{isAmh ? "የጸሎት ጥያቄዎች" : "Prayer Requests"}</span>
                 </button>
               </div>
             </div>
@@ -260,20 +184,20 @@ export default function BiblePrayerPage() {
                 <MdAutoStories className="text-[20px]" />
               </div>
               <p className="font-editorial-quote text-sm sm:text-base italic text-on-surface">
-                “Your word is a lamp for my feet, a light on my path.”{" "}
-                <span className="text-xs not-italic text-secondary font-bold ml-1 tracking-wider">
-                  — PSALM 119:105
+                “{isAmh ? bpContent.dailyVerseAm : bpContent.dailyVerseEn}”{" "}
+                <span className="text-xs not-italic text-secondary font-bold ml-1 tracking-wider uppercase">
+                  — {isAmh ? bpContent.dailyReferenceAm : bpContent.dailyReferenceEn}
                 </span>
               </p>
             </div>
             <div className="flex items-center gap-6 text-on-surface-variant text-xs font-medium">
               <div className="flex items-center gap-1.5">
                 <MdVerified className="text-[16px] text-on-tertiary-container" />
-                <span>Curated by ACT Theologians</span>
+                <span>{isAmh ? bpContent.prayerFocusAm : bpContent.prayerFocusEn}</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <MdLock className="text-[16px] text-secondary" />
-                <span>100% Confidential Prayer</span>
+                <span>{isAmh ? bpContent.prayerTimesAm : bpContent.prayerTimesEn}</span>
               </div>
             </div>
           </div>
@@ -315,7 +239,18 @@ export default function BiblePrayerPage() {
 
               {/* Resource Cards Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredResources.map((item) => (
+                {filteredResources.length === 0 ? (
+                  <div className="col-span-full text-center py-14 p-8 bg-surface-container-lowest rounded-3xl border border-surface-container-high/50">
+                    <MdMenuBook className="text-4xl text-on-surface-variant mx-auto mb-2 opacity-50" />
+                    <h4 className="font-bold text-on-surface text-base">
+                      {isAmh ? "ምንም የመጽሐፍ ቅዱስ መርጃ አልተገኘም" : "No Bible Study Resources Found"}
+                    </h4>
+                    <p className="text-xs text-on-surface-variant mt-1">
+                      {isAmh ? "አስተዳዳሪዎች አዳዲስ ጥናቶችን እና ፒዲኤፎችን በቅርቡ ይጨምራሉ" : "Administrators can publish study guides and reading plans via the admin portal."}
+                    </p>
+                  </div>
+                ) : (
+                  filteredResources.map((item) => (
                   <article
                     key={item.id}
                     className="bg-surface-container-lowest rounded-3xl overflow-hidden shadow-xs hover:shadow-md transition-all border border-surface-container-high/50 flex flex-col justify-between group"
@@ -364,7 +299,7 @@ export default function BiblePrayerPage() {
                       </button>
                     </div>
                   </article>
-                ))}
+                )))}
               </div>
             </div>
           ) : (
@@ -481,7 +416,18 @@ export default function BiblePrayerPage() {
                 </div>
 
                 <div className="space-y-4">
-                  {prayers.map((prayer) => (
+                  {prayers.length === 0 ? (
+                    <div className="text-center py-14 p-6 bg-surface-container-lowest rounded-3xl border border-surface-container-high/50">
+                      <MdVolunteerActivism className="text-4xl text-on-surface-variant mx-auto mb-2 opacity-50" />
+                      <h4 className="font-bold text-on-surface text-base">
+                        {isAmh ? "እስካሁን ምንም የጸሎት ጥያቄዎች አልቀረቡም" : "No Prayer Requests Yet"}
+                      </h4>
+                      <p className="text-xs text-on-surface-variant mt-1">
+                        {isAmh ? "የመጀመሪያው ሰው ይሁኑ እና የጸሎት ጥያቄዎን በግራ በኩል ባለው ቅጽ ያስገቡ" : "Be the first to share your prayer need using the form on the left."}
+                      </p>
+                    </div>
+                  ) : (
+                    prayers.map((prayer) => (
                     <div
                       key={prayer.id}
                       className="bg-surface-container-lowest p-5 rounded-3xl border border-surface-container-high/60 shadow-xs hover:shadow-md transition-shadow flex flex-col gap-3"
@@ -516,7 +462,8 @@ export default function BiblePrayerPage() {
                         &ldquo;{prayer.request}&rdquo;
                       </p>
                     </div>
-                  ))}
+                  ))
+                )}
                 </div>
               </div>
             </div>

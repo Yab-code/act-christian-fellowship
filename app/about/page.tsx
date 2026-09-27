@@ -12,6 +12,10 @@ import {
   MdWorkspacePremium,
   MdLocationOn,
 } from "react-icons/md";
+import { useLanguage } from "@/lib/context/LanguageContext";
+import { useCMS } from "@/lib/context/CMSContext";
+import { subscribeGalleryItems, type GalleryItem } from "@/lib/gallery";
+import { MdOutlinePhotoLibrary } from "react-icons/md";
 import type { IconType } from "react-icons";
 
 interface CornerStone {
@@ -48,50 +52,6 @@ const cornerstones: CornerStone[] = [
   },
 ];
 
-const galleryItems = [
-  {
-    title: "Candlelit Acoustic Praise Night",
-    category: "Worship Nights",
-    location: "Campus Central Chapel",
-    date: "Fall Semester",
-    image: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    title: "Annual Mountain Retreat Sunrise Prayer",
-    category: "Retreats",
-    location: "Mountain Pines Center",
-    date: "November",
-    image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    title: "Freshman Welcome Quad BBQ",
-    category: "Campus Life",
-    location: "Central Campus Lawn",
-    date: "Orientation Week",
-    image: "/images/students_gathered.png",
-  },
-  {
-    title: "City Shelter Soup Kitchen Volunteer Day",
-    category: "Outreach",
-    location: "Downtown Hope Center",
-    date: "Bi-Weekly Saturday",
-    image: "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    title: "Dorm Lounge Interactive Bible Study",
-    category: "Campus Life",
-    location: "West Quad Residence",
-    date: "Wednesday Nights",
-    image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    title: "End-of-Year Testimonies & Agape Feast",
-    category: "Worship Nights",
-    location: "Dining Hall Annex",
-    date: "May Celebration",
-    image: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80",
-  },
-];
 
 const leaders = [
   {
@@ -121,14 +81,33 @@ const leaders = [
 ];
 
 export default function AboutPage() {
+  const { language } = useLanguage();
+  const isAmh = language === "am";
+  const { getSectionData } = useCMS();
+
+  const hero = getSectionData("about_hero");
+  const story = getSectionData("about_story");
+  const pillarsData = getSectionData("about_pillars");
+  const leadershipData = getSectionData("about_leadership");
+
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [galleryList, setGalleryList] = useState<GalleryItem[]>([]);
+  const [loadingGallery, setLoadingGallery] = useState(true);
+
+  React.useEffect(() => {
+    const unsub = subscribeGalleryItems((items) => {
+      setGalleryList(items);
+      setLoadingGallery(false);
+    });
+    return () => unsub();
+  }, []);
 
   const categories = ["All", "Worship Nights", "Retreats", "Outreach", "Campus Life"];
 
   const filteredItems =
     selectedCategory === "All"
-      ? galleryItems
-      : galleryItems.filter((item) => item.category === selectedCategory);
+      ? galleryList
+      : galleryList.filter((item) => item.category === selectedCategory);
 
   return (
     <PublicLayout>
@@ -141,35 +120,42 @@ export default function AboutPage() {
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
             <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-secondary/20 backdrop-blur-md text-secondary-fixed text-xs font-bold uppercase tracking-wider mb-4 border border-secondary/30">
               <MdLocalFireDepartment className="text-[16px]" />
-              Our Story &amp; Campus Heartbeat
+              {isAmh ? hero.tagAm : hero.tagEn}
             </div>
             
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white max-w-4xl">
-              Rooted in Faith, <span className="text-secondary-fixed">United in Fellowship</span>
+              {isAmh ? hero.headlineAm : hero.headlineEn}
             </h1>
             
             <p className="mt-4 max-w-2xl text-base sm:text-lg text-primary-fixed-dim leading-relaxed">
-              Discover the heart, vision, and people behind ACT Christian Fellowship across ACT-affiliated
-              universities. Walking alongside students into authentic faith, intellectual depth, and lifelong community.
+              {isAmh ? hero.subtitleAm : hero.subtitleEn}
             </p>
 
             {/* Quick Metrics Strip */}
             <div className="mt-10 w-full max-w-4xl grid grid-cols-2 md:grid-cols-4 gap-4 pt-4">
               <div className="flex flex-col items-center p-4 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10">
-                <span className="text-3xl sm:text-4xl font-black text-secondary-fixed">14+</span>
-                <span className="text-xs uppercase tracking-wider text-primary-fixed-dim mt-1 font-semibold">Campus Chapters</span>
+                <span className="text-3xl sm:text-4xl font-black text-secondary-fixed">{hero.stat1Num}</span>
+                <span className="text-xs uppercase tracking-wider text-primary-fixed-dim mt-1 font-semibold">
+                  {isAmh ? hero.stat1LabelAm : hero.stat1LabelEn}
+                </span>
               </div>
               <div className="flex flex-col items-center p-4 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10">
-                <span className="text-3xl sm:text-4xl font-black text-secondary-fixed">1,200+</span>
-                <span className="text-xs uppercase tracking-wider text-primary-fixed-dim mt-1 font-semibold">Active Students</span>
+                <span className="text-3xl sm:text-4xl font-black text-secondary-fixed">{hero.stat2Num}</span>
+                <span className="text-xs uppercase tracking-wider text-primary-fixed-dim mt-1 font-semibold">
+                  {isAmh ? hero.stat2LabelAm : hero.stat2LabelEn}
+                </span>
               </div>
               <div className="flex flex-col items-center p-4 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10">
-                <span className="text-3xl sm:text-4xl font-black text-secondary-fixed">48</span>
-                <span className="text-xs uppercase tracking-wider text-primary-fixed-dim mt-1 font-semibold">Weekly Dorm Studies</span>
+                <span className="text-3xl sm:text-4xl font-black text-secondary-fixed">{hero.stat3Num}</span>
+                <span className="text-xs uppercase tracking-wider text-primary-fixed-dim mt-1 font-semibold">
+                  {isAmh ? hero.stat3LabelAm : hero.stat3LabelEn}
+                </span>
               </div>
               <div className="flex flex-col items-center p-4 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10">
-                <span className="text-3xl sm:text-4xl font-black text-secondary-fixed">24/7</span>
-                <span className="text-xs uppercase tracking-wider text-primary-fixed-dim mt-1 font-semibold">Prayer Coverage</span>
+                <span className="text-3xl sm:text-4xl font-black text-secondary-fixed">{hero.stat4Num}</span>
+                <span className="text-xs uppercase tracking-wider text-primary-fixed-dim mt-1 font-semibold">
+                  {isAmh ? hero.stat4LabelAm : hero.stat4LabelEn}
+                </span>
               </div>
             </div>
           </div>
@@ -181,19 +167,17 @@ export default function AboutPage() {
             {/* Big Editorial Intro */}
             <div className="lg:col-span-5 flex flex-col justify-between p-6 sm:p-8 rounded-3xl bg-surface-container-low border border-surface-container-high/60 shadow-xs">
               <div>
-                <span className="text-xs uppercase tracking-widest text-secondary font-bold">The Collegiate Calling</span>
+                <span className="text-xs uppercase tracking-widest text-secondary font-bold">
+                  {isAmh ? story.tagAm : story.tagEn}
+                </span>
                 <h2 className="mt-2 text-2xl sm:text-3xl font-bold text-on-surface tracking-tight">
-                  A Living Faith in the Academic Hallway
+                  {isAmh ? story.titleAm : story.titleEn}
                 </h2>
                 <p className="mt-4 text-sm sm:text-base text-on-surface-variant leading-relaxed">
-                  University life is one of the most formative crossroads of human adulthood. Here,
-                  ideas are weighed, values tested, and vocations ignited. ACT Christian Fellowship was
-                  founded to ensure no student journeys through their degree alone or without the grounding grace of the Gospel.
+                  {isAmh ? story.paragraph1Am : story.paragraph1En}
                 </p>
                 <p className="mt-3 text-sm sm:text-base text-on-surface-variant leading-relaxed">
-                  From lecture halls to collegiate chapels, dorm lounges to campus lawns, we gather as an
-                  intercollegiate family devoted to discovering what it looks like to follow Jesus with our minds,
-                  hearts, and practical careers.
+                  {isAmh ? story.paragraph2Am : story.paragraph2En}
                 </p>
               </div>
 
@@ -201,9 +185,11 @@ export default function AboutPage() {
                 <MdMenuBook className="text-secondary text-[26px] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-editorial-quote text-sm sm:text-base italic text-on-surface">
-                    “Let no one despise your youth, but set the believers an example in speech, in conduct, in love, in faith, in purity.”
+                    “{isAmh ? story.calloutTextAm : story.calloutTextEn}”
                   </p>
-                  <span className="block mt-1 text-xs text-secondary font-bold">1 Timothy 4:12</span>
+                  <span className="block mt-1 text-xs text-secondary font-bold">
+                    {isAmh ? story.calloutTitleAm : story.calloutTitleEn}
+                  </span>
                 </div>
               </div>
             </div>
@@ -215,10 +201,16 @@ export default function AboutPage() {
                 <div className="w-12 h-12 rounded-2xl bg-secondary flex items-center justify-center text-on-secondary mb-4 shadow-sm">
                   <MdFlag className="text-[24px]" />
                 </div>
-                <span className="text-xs uppercase tracking-widest text-secondary font-bold">Our Mission</span>
-                <h3 className="mt-1 text-xl sm:text-2xl font-bold text-on-surface">Proclaim, Disciple, &amp; Equip</h3>
+                <span className="text-xs uppercase tracking-widest text-secondary font-bold">
+                  {isAmh ? "ተልዕኳችን" : "Our Mission"}
+                </span>
+                <h3 className="mt-1 text-xl sm:text-2xl font-bold text-on-surface">
+                  {isAmh ? "ማወጅ፣ ደቀ መዝሙር ማድረግ እና ማስታጠቅ" : "Proclaim, Disciple, & Equip"}
+                </h3>
                 <p className="mt-2 text-sm sm:text-base text-on-surface-variant leading-relaxed">
-                  “To proclaim the Gospel of Jesus Christ across every collegiate department, disciple university students into spiritual maturity, and equip Christ-centered leaders for ethical leadership in society.”
+                  {isAmh
+                    ? "«በእያንዳንዱ የኮሌጅ ክፍል የኢየሱስ ክርስቶስን ወንጌል ማወጅ፣ የዩኒቨርሲቲ ተማሪዎችን ወደ መንፈሳዊ ብስለት ማሳደግ፣ እና በማህበረሰቡ ውስጥ በቅንነት የሚያገለግሉ ክርስቶስን ማዕከል ያደረጉ መሪዎችን ማስታጠቅ።»"
+                    : "“To proclaim the Gospel of Jesus Christ across every collegiate department, disciple university students into spiritual maturity, and equip Christ-centered leaders for ethical leadership in society.”"}
                 </p>
               </div>
 
@@ -227,10 +219,16 @@ export default function AboutPage() {
                 <div className="w-12 h-12 rounded-2xl bg-primary-container flex items-center justify-center text-on-primary mb-4 shadow-sm">
                   <MdVisibility className="text-[24px]" />
                 </div>
-                <span className="text-xs uppercase tracking-widest text-secondary font-bold">Our Vision</span>
-                <h3 className="mt-1 text-xl sm:text-2xl font-bold text-on-surface">Awakening Across Universities</h3>
+                <span className="text-xs uppercase tracking-widest text-secondary font-bold">
+                  {isAmh ? "ራዕያችን" : "Our Vision"}
+                </span>
+                <h3 className="mt-1 text-xl sm:text-2xl font-bold text-on-surface">
+                  {isAmh ? "በዩኒቨርሲቲዎች ውስጥ መነቃቃት" : "Awakening Across Universities"}
+                </h3>
                 <p className="mt-2 text-sm sm:text-base text-on-surface-variant leading-relaxed">
-                  “A generation of collegiate men and women radically surrendered to Christ, marked by genuine love, intellectual excellence, and compassionate justice on every ACT campus.”
+                  {isAmh
+                    ? "«በእያንዳንዱ የ ACT ግቢ ውስጥ በእውነተኛ ፍቅር፣ በአእምሮ የላቀ ደረጃ እና በርህራሄ ፍትህ የተለዩ፣ ሙሉ በሙሉ ለክርስቶስ የተሰጡ የኮሌጅ ወጣቶች ትውልድ።»"
+                    : "“A generation of collegiate men and women radically surrendered to Christ, marked by genuine love, intellectual excellence, and compassionate justice on every ACT campus.”"}
                 </p>
               </div>
             </div>
@@ -241,23 +239,39 @@ export default function AboutPage() {
         <section className="w-full py-16 bg-surface-container-low border-y border-surface-container-high/60">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-12">
-              <span className="text-xs font-bold uppercase tracking-widest text-secondary">Foundational Commitments</span>
-              <h2 className="text-2xl sm:text-4xl font-bold text-on-surface tracking-tight mt-1">Our Four Cornerstones</h2>
-              <p className="text-sm sm:text-base text-on-surface-variant mt-2">Guiding every retreat, small group, and campus outreach effort.</p>
+              <span className="text-xs font-bold uppercase tracking-widest text-secondary">
+                {isAmh ? pillarsData.tagAm : pillarsData.tagEn}
+              </span>
+              <h2 className="text-2xl sm:text-4xl font-bold text-on-surface tracking-tight mt-1">
+                {isAmh ? pillarsData.titleAm : pillarsData.titleEn}
+              </h2>
+              <p className="text-sm sm:text-base text-on-surface-variant mt-2">
+                {isAmh
+                  ? "እያንዳንዱን ማፈግፈግ፣ አነስተኛ ቡድን እና የግቢ አገልግሎት የሚመሩ መሰረቶች።"
+                  : "Guiding every retreat, small group, and campus outreach effort."}
+              </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {cornerstones.map((pillar) => {
-                const Icon = pillar.icon;
+              {(pillarsData.pillars && pillarsData.pillars.length > 0 ? pillarsData.pillars : cornerstones.map((c, i) => ({
+                id: String(i + 1),
+                num: c.num,
+                titleEn: c.title,
+                titleAm: c.title,
+                descEn: c.desc,
+                descAm: c.desc
+              }))).map((pillar, idx) => {
+                const pillarIcons = [MdMenuBook, MdDiversity1, MdVolunteerActivism, MdWorkspacePremium];
+                const Icon = pillarIcons[idx % pillarIcons.length] || MdMenuBook;
                 return (
-                  <div key={pillar.num} className="bg-surface-container-lowest p-6 rounded-3xl shadow-xs border border-surface-container-high/50 flex flex-col justify-between">
+                  <div key={pillar.id || idx} className="bg-surface-container-lowest p-6 rounded-3xl shadow-xs border border-surface-container-high/50 flex flex-col justify-between">
                     <div>
                       <div className="flex items-center justify-between mb-4">
-                        <span className="text-xs font-black text-secondary tracking-widest">{pillar.num}</span>
+                        <span className="text-xs font-black text-secondary tracking-widest">{pillar.num || `0${idx + 1}`}</span>
                         <Icon className="text-[24px] text-on-surface-variant" />
                       </div>
-                      <h3 className="text-lg font-bold text-on-surface mb-2">{pillar.title}</h3>
-                      <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">{pillar.desc}</p>
+                      <h3 className="text-lg font-bold text-on-surface mb-2">{isAmh ? pillar.titleAm : pillar.titleEn}</h3>
+                      <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">{isAmh ? pillar.descAm : pillar.descEn}</p>
                     </div>
                   </div>
                 );
@@ -270,22 +284,38 @@ export default function AboutPage() {
         <section className="w-full py-16 sm:py-20 bg-surface">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-12">
-              <span className="text-xs font-bold uppercase tracking-widest text-secondary">Pastoral &amp; Student Leaders</span>
-              <h2 className="text-2xl sm:text-4xl font-bold text-on-surface tracking-tight mt-1">Servant Leadership Team</h2>
+              <span className="text-xs font-bold uppercase tracking-widest text-secondary">
+                {isAmh ? leadershipData.tagAm : leadershipData.tagEn}
+              </span>
+              <h2 className="text-2xl sm:text-4xl font-bold text-on-surface tracking-tight mt-1">
+                {isAmh ? leadershipData.titleAm : leadershipData.titleEn}
+              </h2>
               <p className="text-sm sm:text-base text-on-surface-variant mt-2">
-                Dedicated chaplains, mentors, and collegiate coordinators walking with our campus communities.
+                {isAmh ? leadershipData.subtitleAm : leadershipData.subtitleEn}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {leaders.map((leader) => (
-                <div key={leader.name} className="bg-surface-container-lowest p-6 rounded-3xl border border-surface-container-high/50 shadow-xs flex flex-col items-center text-center group hover:shadow-md transition-shadow">
-                  <div className="w-24 h-24 rounded-full overflow-hidden mb-4 border-2 border-secondary/30 group-hover:scale-105 transition-transform">
-                    <img src={leader.avatar} alt={leader.name} className="w-full h-full object-cover" />
+              {(leadershipData.leaders && leadershipData.leaders.length > 0 ? leadershipData.leaders : leaders.map((l, i) => ({
+                id: String(i + 1),
+                name: l.name,
+                roleEn: l.role,
+                roleAm: l.role,
+                bioEn: l.bio,
+                bioAm: l.bio,
+                avatar: l.avatar
+              }))).map((leader, idx) => (
+                <div key={leader.id || idx} className="bg-surface-container-lowest p-6 rounded-3xl border border-surface-container-high/50 shadow-xs flex flex-col items-center text-center group hover:shadow-md transition-shadow">
+                  <div className="w-24 h-24 rounded-full overflow-hidden mb-4 border-2 border-secondary/30 group-hover:scale-105 transition-transform bg-surface-container flex items-center justify-center">
+                    {leader.avatar ? (
+                      <img src={leader.avatar} alt={leader.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="text-2xl font-bold text-secondary">{leader.name.charAt(0)}</span>
+                    )}
                   </div>
                   <h3 className="text-base sm:text-lg font-bold text-on-surface">{leader.name}</h3>
-                  <span className="text-xs font-semibold text-secondary mt-0.5">{leader.role}</span>
-                  <p className="text-xs text-on-surface-variant mt-3 leading-relaxed">{leader.bio}</p>
+                  <span className="text-xs font-semibold text-secondary mt-0.5">{isAmh ? leader.roleAm : leader.roleEn}</span>
+                  <p className="text-xs text-on-surface-variant mt-3 leading-relaxed">{isAmh ? leader.bioAm : leader.bioEn}</p>
                 </div>
               ))}
             </div>
@@ -321,35 +351,51 @@ export default function AboutPage() {
             </div>
 
             {/* Gallery Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredItems.map((item, idx) => (
-                <div key={idx} className="bg-surface-container-lowest rounded-3xl overflow-hidden shadow-xs hover:shadow-md transition-all border border-surface-container-high/50 group flex flex-col">
-                  <div className="relative h-60 overflow-hidden bg-surface-container">
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute top-3 left-3 bg-primary/80 backdrop-blur-md text-on-primary px-3 py-1 rounded-full text-xs font-semibold">
-                      {item.category}
+            {loadingGallery ? (
+              <div className="py-16 text-center text-sm text-on-surface-variant animate-pulse">
+                Loading campus moments...
+              </div>
+            ) : filteredItems.length === 0 ? (
+              <div className="py-16 text-center bg-surface-container-lowest rounded-3xl border border-dashed border-surface-container-high/60 p-8 flex flex-col items-center">
+                <MdOutlinePhotoLibrary className="text-4xl text-on-surface-variant/40 mb-3" />
+                <h4 className="text-base font-bold text-on-surface">No moments uploaded yet</h4>
+                <p className="text-xs text-on-surface-variant mt-1 max-w-sm">
+                  Photos from fellowship gatherings, worship nights, and retreats will appear here once published.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredItems.map((item) => (
+                  <div key={item.id} className="bg-surface-container-lowest rounded-3xl overflow-hidden shadow-xs hover:shadow-md transition-all border border-surface-container-high/50 group flex flex-col">
+                    <div className="relative h-60 overflow-hidden bg-surface-container">
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute top-3 left-3 bg-primary/80 backdrop-blur-md text-on-primary px-3 py-1 rounded-full text-xs font-semibold">
+                        {item.category}
+                      </div>
                     </div>
-                  </div>
-                  <div className="p-5 flex flex-col justify-between flex-1">
-                    <div>
-                      <h3 className="text-base font-bold text-on-surface">{item.title}</h3>
-                      <div className="flex items-center gap-3 mt-2 text-xs text-on-surface-variant">
-                        <span className="flex items-center gap-1">
-                          <MdLocationOn className="text-[16px] text-secondary" />
-                          {item.location}
-                        </span>
-                        <span>•</span>
-                        <span>{item.date}</span>
+                    <div className="p-5 flex flex-col justify-between flex-1">
+                      <div>
+                        <h3 className="text-base font-bold text-on-surface">{item.title}</h3>
+                        <div className="flex items-center gap-3 mt-2 text-xs text-on-surface-variant">
+                          {item.location && (
+                            <span className="flex items-center gap-1">
+                              <MdLocationOn className="text-[16px] text-secondary" />
+                              {item.location}
+                            </span>
+                          )}
+                          {item.location && item.date && <span>•</span>}
+                          {item.date && <span>{item.date}</span>}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </section>
       </div>

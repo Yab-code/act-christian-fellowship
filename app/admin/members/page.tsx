@@ -14,117 +14,37 @@ import {
   MdDiversity3,
   MdClose,
 } from "react-icons/md";
-
-interface Member {
-  id: string;
-  name: string;
-  campus: string;
-  department: string;
-  year: string;
-  cellGroup: string;
-  phone: string;
-  telegram: string;
-  role: "Member" | "Cell Leader" | "Worship Team" | "Admin";
-  status: "Active" | "Inactive" | "Alumni";
-  attendancePct: number;
-}
-
-const mockMembers: Member[] = [
-  {
-    id: "MEM-201",
-    name: "Marcus Wright",
-    campus: "North Campus",
-    department: "Computer Science",
-    year: "Year 4",
-    cellGroup: "Tuesdays Quad Cell A",
-    phone: "+251 91 100 2001",
-    telegram: "@marcus_w",
-    role: "Cell Leader",
-    status: "Active",
-    attendancePct: 98,
-  },
-  {
-    id: "MEM-202",
-    name: "Maya Tesfaye",
-    campus: "North Campus",
-    department: "Computer Science",
-    year: "Year 1",
-    cellGroup: "Tuesdays Quad Cell A",
-    phone: "+251 91 123 4567",
-    telegram: "@maya_t",
-    role: "Worship Team",
-    status: "Active",
-    attendancePct: 92,
-  },
-  {
-    id: "MEM-203",
-    name: "Sarah Jenkins",
-    campus: "Downtown Campus",
-    department: "Nursing & Health",
-    year: "Year 3",
-    cellGroup: "Thursdays Chapel Cell",
-    phone: "+251 92 300 4002",
-    telegram: "@sarah_j",
-    role: "Cell Leader",
-    status: "Active",
-    attendancePct: 94,
-  },
-  {
-    id: "MEM-204",
-    name: "Dawit Alemu",
-    campus: "North Campus",
-    department: "Civil Engineering",
-    year: "Year 3",
-    cellGroup: "Wednesdays West Lounge",
-    phone: "+251 94 456 7890",
-    telegram: "@dawit_eng",
-    role: "Member",
-    status: "Active",
-    attendancePct: 88,
-  },
-  {
-    id: "MEM-205",
-    name: "Chloe Chen",
-    campus: "Downtown Campus",
-    department: "Fine Arts & Media",
-    year: "Year 2",
-    cellGroup: "Friday Arts Prayer Circle",
-    phone: "+251 93 500 6003",
-    telegram: "@chloe_c",
-    role: "Worship Team",
-    status: "Active",
-    attendancePct: 90,
-  },
-  {
-    id: "MEM-206",
-    name: "David Kalu",
-    campus: "West Science Center",
-    department: "Electrical Eng",
-    year: "Year 4",
-    cellGroup: "Wednesdays Tech Prayer",
-    phone: "+251 96 700 8004",
-    telegram: "@david_k",
-    role: "Cell Leader",
-    status: "Active",
-    attendancePct: 96,
-  },
-  {
-    id: "MEM-207",
-    name: "Abel Getachew",
-    campus: "North Campus",
-    department: "Economics",
-    year: "Alumni '24",
-    cellGroup: "Graduate Mentors",
-    phone: "+251 95 800 9005",
-    telegram: "@abel_g",
-    role: "Member",
-    status: "Alumni",
-    attendancePct: 75,
-  },
-];
+import { useLanguage } from "@/lib/context/LanguageContext";
+import { useAuth } from "@/lib/context/AuthContext";
+import { canAccessModule, hasPermission } from "@/lib/permissions";
+import AccessDenied from "@/components/admin/AccessDenied";
+import {
+  subscribeMembers,
+  createMember,
+  type Member,
+} from "@/lib/members";
+import { logAuditEvent } from "@/lib/audit";
 
 export default function MemberDirectoryPage() {
-  const [members, setMembers] = useState<Member[]>(mockMembers);
+  const { adminUser } = useAuth();
+  const { t, language } = useLanguage();
+  const isAmh = language === "am";
+
+  const [members, setMembers] = useState<Member[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  React.useEffect(() => {
+    const unsub = subscribeMembers((items) => {
+      setMembers(items);
+      setLoading(false);
+    });
+    return () => unsub();
+  }, []);
+
+  if (!canAccessModule(adminUser, "members")) {
+    return <AccessDenied module="members" />;
+  }
+
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedRole, setSelectedRole] = useState("All");
   const [selectedCampus, setSelectedCampus] = useState("All");
@@ -150,45 +70,66 @@ export default function MemberDirectoryPage() {
         const q = searchQuery.toLowerCase();
         const matchesName = m.name.toLowerCase().includes(q);
         const matchesDept = m.department.toLowerCase().includes(q);
-        const matchesCell = m.cellGroup.toLowerCase().includes(q);
-        const matchesTg = m.telegram.toLowerCase().includes(q);
+        const matchesCell = (m.cellGroup || "").toLowerCase().includes(q);
+        const matchesTg = (m.telegram || "").toLowerCase().includes(q);
         if (!matchesName && !matchesDept && !matchesCell && !matchesTg) return false;
       }
       return true;
     });
   }, [members, selectedRole, selectedCampus, searchQuery]);
 
-  const handleAddMember = (e: React.FormEvent) => {
+  const handleAddMember = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newMember.name.trim() || !newMember.phone.trim()) return;
 
-    const created: Member = {
-      id: `MEM-${Math.floor(208 + Math.random() * 800)}`,
-      name: newMember.name,
-      campus: newMember.campus,
-      department: newMember.department,
-      year: newMember.year,
-      cellGroup: newMember.cellGroup,
-      phone: newMember.phone,
-      telegram: newMember.telegram || `@${newMember.name.toLowerCase().replace(/\s+/g, "_")}`,
-      role: newMember.role,
-      status: "Active",
-      attendancePct: 100,
-    };
+    try {
+      const createdId = await createMember({
+        name: newMember.name,
+        campus: newMember.campus,
+        department: newMember.department,
+        year: newMember.year,
+        cellGroup: newMember.cellGroup,
+        phone: newMember.phone,
+        telegram: newMember.telegram || `@${newMember.name.toLowerCase().replace(/\s+/g, "_")}`,
+        role: newMember.role,
+        status: "Active",
+        attendancePct: 100,
+      });
 
-    setMembers([created, ...members]);
-    setShowAddModal(false);
-    setNewMember({
-      name: "",
-      campus: "North Campus",
-      department: "Computer Science",
-      year: "Year 1",
-      cellGroup: "Tuesdays Quad Cell A",
-      phone: "",
-      telegram: "",
-      role: "Member",
-    });
+      if (adminUser) {
+        await logAuditEvent({
+          actorUid: adminUser.uid,
+          actorEmail: adminUser.email,
+          actorName: adminUser.displayName,
+          actorRole: adminUser.role,
+          action: "CREATE_MEMBER",
+          module: "members",
+          targetId: createdId,
+          details: `Registered new member ${newMember.name} in ${newMember.department}.`,
+        });
+      }
+
+      setShowAddModal(false);
+      setNewMember({
+        name: "",
+        campus: "North Campus",
+        department: "Computer Science",
+        year: "Year 1",
+        cellGroup: "Tuesdays Quad Cell A",
+        phone: "",
+        telegram: "",
+        role: "Member",
+      });
+    } catch (err) {
+      console.error("Error creating member:", err);
+      alert("Failed to register member.");
+    }
   };
+
+  const activeCount = members.filter((m) => (m.status || "").toLowerCase() === "active").length;
+  const regularCount = members.filter((m) => (m.attendancePct ?? 0) >= 80).length;
+  const cellLeadCount = members.filter((m) => m.role === "Cell Leader").length;
+  const totalCount = members.length;
 
   const handleExportCSV = () => {
     const csvContent =
@@ -217,13 +158,15 @@ export default function MemberDirectoryPage() {
         <div>
           <div className="flex items-center gap-1.5 text-secondary text-xs uppercase tracking-wider font-bold mb-1">
             <MdBadge className="text-[16px]" />
-            <span>Roster &amp; Discipleship Records</span>
+            <span>{isAmh ? "የአባላት ዝርዝርና የመረጃ መዝገብ" : "Roster & Discipleship Records"}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
-            Member Management &amp; Directory
+            {t("admin_members")}
           </h1>
           <p className="text-xs sm:text-sm text-on-surface-variant max-w-2xl mt-1 leading-relaxed">
-            Official student roster for ACT-affiliated university campus fellowship &amp; weekly cell groups.
+            {isAmh
+              ? "የኤሲቲ ዩኒቨርሲቲ ክርስቲያን ህብረት ሳምንታዊ የሴል ቡድኖችና የተማሪዎች ይፋዊ መዝገብ።"
+              : "Official student roster for ACT-affiliated university campus fellowship & weekly cell groups."}
           </p>
         </div>
 
@@ -233,14 +176,14 @@ export default function MemberDirectoryPage() {
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 shadow-xs hover:shadow text-on-surface text-xs font-semibold transition-all"
           >
             <MdDownload className="text-[18px] text-secondary" />
-            <span>Export Roster (CSV)</span>
+            <span>{t("export_csv")}</span>
           </button>
           <button
             onClick={() => setShowAddModal(true)}
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-secondary text-on-secondary text-xs font-bold hover:bg-secondary-container hover:text-on-secondary-container shadow-xs transition-all"
           >
             <MdPersonAdd className="text-[18px]" />
-            <span>Register Member</span>
+            <span>{t("register_member")}</span>
           </button>
         </div>
       </div>
@@ -250,11 +193,11 @@ export default function MemberDirectoryPage() {
         <div className="bg-surface-container-lowest p-4 rounded-2xl border border-surface-container-high/60 shadow-xs flex items-center justify-between">
           <div>
             <span className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-              Total Active
+              {isAmh ? "አጠቃላይ ንቁ አባላት" : "Total Active"}
             </span>
-            <div className="text-2xl font-black text-on-surface mt-1">284</div>
+            <div className="text-2xl font-black text-on-surface mt-1">{activeCount}</div>
             <span className="text-[11px] text-on-tertiary-container font-bold flex items-center gap-0.5">
-              <MdTrendingUp className="text-[14px]" /> 96.2% retention
+              <MdTrendingUp className="text-[14px]" /> {totalCount > 0 ? Math.round((activeCount / totalCount) * 100) : 100}% {isAmh ? "ንቁ" : "active"}
             </span>
           </div>
           <div className="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary">
@@ -265,10 +208,10 @@ export default function MemberDirectoryPage() {
         <div className="bg-surface-container-lowest p-4 rounded-2xl border border-surface-container-high/60 shadow-xs flex items-center justify-between">
           <div>
             <span className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-              Regular Attendees
+              {isAmh ? "ቋሚ ተሳታፊዎች" : "Regular Attendees"}
             </span>
-            <div className="text-2xl font-black text-on-surface mt-1">240</div>
-            <span className="text-[11px] text-secondary font-semibold">84.5% weekly attendance</span>
+            <div className="text-2xl font-black text-on-surface mt-1">{regularCount}</div>
+            <span className="text-[11px] text-secondary font-semibold">80%+ {isAmh ? "ተሳትፎ" : "attendance"}</span>
           </div>
           <div className="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-secondary">
             <MdChurch className="text-[20px]" />
@@ -278,10 +221,10 @@ export default function MemberDirectoryPage() {
         <div className="bg-surface-container-lowest p-4 rounded-2xl border border-surface-container-high/60 shadow-xs flex items-center justify-between">
           <div>
             <span className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-              Cell Group Leads
+              {isAmh ? "የሴል መሪዎች" : "Cell Group Leads"}
             </span>
-            <div className="text-2xl font-black text-on-surface mt-1">16</div>
-            <span className="text-[11px] text-on-tertiary-container font-semibold">Staffed &amp; active</span>
+            <div className="text-2xl font-black text-on-surface mt-1">{cellLeadCount}</div>
+            <span className="text-[11px] text-on-tertiary-container font-semibold">{isAmh ? "ንቁ ቡድኖች" : "Staffed & active"}</span>
           </div>
           <div className="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-on-tertiary-container">
             <MdSupervisorAccount className="text-[20px]" />
@@ -291,10 +234,10 @@ export default function MemberDirectoryPage() {
         <div className="bg-surface-container-lowest p-4 rounded-2xl border border-surface-container-high/60 shadow-xs flex items-center justify-between">
           <div>
             <span className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-              New This Month
+              {isAmh ? "ጠቅላላ የተመዘገቡ" : "Total Registered"}
             </span>
-            <div className="text-2xl font-black text-secondary mt-1">+32</div>
-            <span className="text-[11px] text-on-surface-variant">Freshman welcome intake</span>
+            <div className="text-2xl font-black text-secondary mt-1">{totalCount}</div>
+            <span className="text-[11px] text-on-surface-variant">{isAmh ? "የህብረት አባላት" : "Fellowship roster"}</span>
           </div>
           <div className="w-10 h-10 rounded-xl bg-secondary-fixed flex items-center justify-center text-secondary">
             <MdPersonAddAlt className="text-[20px]" />
@@ -310,7 +253,7 @@ export default function MemberDirectoryPage() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by student name, telegram, or department..."
+            placeholder={isAmh ? "በተማሪ ስም፣ ቴሌግራም ወይም ዲፓርትመንት ፈልግ..." : "Search by student name, telegram, or department..."}
             className="w-full h-10 pl-9 pr-4 rounded-xl bg-surface-container-low text-xs border border-surface-container-high/50 focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
@@ -321,10 +264,10 @@ export default function MemberDirectoryPage() {
             onChange={(e) => setSelectedRole(e.target.value)}
             className="h-10 px-3 rounded-xl bg-surface-container-low text-xs border border-surface-container-high/50 focus:outline-none cursor-pointer"
           >
-            <option value="All">All Roles</option>
-            <option value="Member">Members</option>
-            <option value="Cell Leader">Cell Leaders</option>
-            <option value="Worship Team">Worship Team</option>
+            <option value="All">{isAmh ? "ሚና፡ ሁሉም" : "All Roles"}</option>
+            <option value="Member">{isAmh ? "አባላት" : "Members"}</option>
+            <option value="Cell Leader">{isAmh ? "የሴል መሪዎች" : "Cell Leaders"}</option>
+            <option value="Worship Team">{isAmh ? "የአምልኮ ቡድን" : "Worship Team"}</option>
           </select>
 
           <select
@@ -332,7 +275,7 @@ export default function MemberDirectoryPage() {
             onChange={(e) => setSelectedCampus(e.target.value)}
             className="h-10 px-3 rounded-xl bg-surface-container-low text-xs border border-surface-container-high/50 focus:outline-none cursor-pointer"
           >
-            <option value="All">All Campuses</option>
+            <option value="All">{isAmh ? "ግቢ፡ ሁሉም" : "All Campuses"}</option>
             <option value="North Campus">North Campus</option>
             <option value="Downtown Campus">Downtown Campus</option>
             <option value="West Science Center">West Science Center</option>
@@ -346,17 +289,30 @@ export default function MemberDirectoryPage() {
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-surface-container-high bg-surface-container-low/40 text-on-surface-variant uppercase tracking-wider font-semibold">
-                <th className="py-3.5 px-4">Student Member</th>
-                <th className="py-3.5 px-4">Campus &amp; Faculty</th>
-                <th className="py-3.5 px-4">Assigned Cell Group</th>
-                <th className="py-3.5 px-4">Role</th>
-                <th className="py-3.5 px-4">Attendance</th>
-                <th className="py-3.5 px-4">Contact</th>
-                <th className="py-3.5 px-4 text-right">Status</th>
+                <th className="py-3.5 px-4">{isAmh ? "የተማሪ አባል" : "Student Member"}</th>
+                <th className="py-3.5 px-4">{isAmh ? "ግቢና ፋካልቲ" : "Campus & Faculty"}</th>
+                <th className="py-3.5 px-4">{isAmh ? "የተመደበበት ሴል" : "Assigned Cell Group"}</th>
+                <th className="py-3.5 px-4">{isAmh ? "ሚና" : "Role"}</th>
+                <th className="py-3.5 px-4">{isAmh ? "ተሳትፎ" : "Attendance"}</th>
+                <th className="py-3.5 px-4">{isAmh ? "ግንኙነት" : "Contact"}</th>
+                <th className="py-3.5 px-4 text-right">{t("status")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-surface-container-high/40">
-              {filteredMembers.map((member) => (
+              {loading ? (
+                <tr>
+                  <td colSpan={7} className="py-12 text-center text-xs text-on-surface-variant animate-pulse">
+                    Loading member roster from Firestore...
+                  </td>
+                </tr>
+              ) : filteredMembers.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-12 text-center text-xs text-on-surface-variant">
+                    No members found matching your search.
+                  </td>
+                </tr>
+              ) : (
+                filteredMembers.map((member) => (
                 <tr key={member.id} className="hover:bg-surface-container-low/50 transition-colors">
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-2.5">
@@ -417,11 +373,11 @@ export default function MemberDirectoryPage() {
                           : "bg-surface-container text-on-surface-variant"
                       }`}
                     >
-                      {member.status}
+                      {member.status === "Active" ? t("active") : member.status}
                     </span>
                   </td>
                 </tr>
-              ))}
+              )))}
             </tbody>
           </table>
         </div>
@@ -438,14 +394,20 @@ export default function MemberDirectoryPage() {
               <MdClose className="text-[18px]" />
             </button>
 
-            <h3 className="text-xl font-extrabold text-on-surface mb-1">Register New Member</h3>
+            <h3 className="text-xl font-extrabold text-on-surface mb-1">
+              {isAmh ? "አዲስ አባል መዝግብ" : "Register New Member"}
+            </h3>
             <p className="text-xs text-on-surface-variant mb-4">
-              Add student to the official fellowship directory &amp; cell group roster.
+              {isAmh
+                ? "ተማሪውን ወደ ይፋዊው የህብረት ማውጫና ሴል ቡድን ያክሉ።"
+                : "Add student to the official fellowship directory & cell group roster."}
             </p>
 
             <form onSubmit={handleAddMember} className="space-y-3">
               <div>
-                <label className="text-xs font-semibold text-on-surface block mb-1">Full Name</label>
+                <label className="text-xs font-semibold text-on-surface block mb-1">
+                  {isAmh ? "ሙሉ ስም" : "Full Name"}
+                </label>
                 <input
                   type="text"
                   required
@@ -458,7 +420,9 @@ export default function MemberDirectoryPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-on-surface block mb-1">Campus</label>
+                  <label className="text-xs font-semibold text-on-surface block mb-1">
+                    {isAmh ? "ግቢ" : "Campus"}
+                  </label>
                   <select
                     value={newMember.campus}
                     onChange={(e) => setNewMember({ ...newMember, campus: e.target.value })}
@@ -470,7 +434,9 @@ export default function MemberDirectoryPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-on-surface block mb-1">Department</label>
+                  <label className="text-xs font-semibold text-on-surface block mb-1">
+                    {isAmh ? "ዲፓርትመንት" : "Department"}
+                  </label>
                   <input
                     type="text"
                     required
@@ -484,7 +450,9 @@ export default function MemberDirectoryPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-on-surface block mb-1">Phone</label>
+                  <label className="text-xs font-semibold text-on-surface block mb-1">
+                    {isAmh ? "ስልክ ቁጥር" : "Phone"}
+                  </label>
                   <input
                     type="tel"
                     required
@@ -508,7 +476,9 @@ export default function MemberDirectoryPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-on-surface block mb-1">Cell Group</label>
+                  <label className="text-xs font-semibold text-on-surface block mb-1">
+                    {isAmh ? "የሴል ቡድን" : "Cell Group"}
+                  </label>
                   <input
                     type="text"
                     value={newMember.cellGroup}
@@ -518,15 +488,17 @@ export default function MemberDirectoryPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-on-surface block mb-1">Role</label>
+                  <label className="text-xs font-semibold text-on-surface block mb-1">
+                    {isAmh ? "ሚና" : "Role"}
+                  </label>
                   <select
                     value={newMember.role}
                     onChange={(e) => setNewMember({ ...newMember, role: e.target.value as Member["role"] })}
                     className="w-full h-10 px-3 rounded-xl bg-surface-container-low text-xs border border-surface-container-high focus:outline-none"
                   >
-                    <option value="Member">Member</option>
-                    <option value="Cell Leader">Cell Leader</option>
-                    <option value="Worship Team">Worship Team</option>
+                    <option value="Member">{isAmh ? "አባል" : "Member"}</option>
+                    <option value="Cell Leader">{isAmh ? "የሴል መሪ" : "Cell Leader"}</option>
+                    <option value="Worship Team">{isAmh ? "የአምልኮ ቡድን" : "Worship Team"}</option>
                   </select>
                 </div>
               </div>
@@ -537,13 +509,13 @@ export default function MemberDirectoryPage() {
                   onClick={() => setShowAddModal(false)}
                   className="px-4 py-2 rounded-xl text-xs font-semibold text-on-surface-variant hover:bg-surface-container"
                 >
-                  Cancel
+                  {t("cancel")}
                 </button>
                 <button
                   type="submit"
                   className="px-5 py-2 rounded-xl bg-secondary text-on-secondary font-bold text-xs hover:bg-secondary-container hover:text-on-secondary-container shadow-xs"
                 >
-                  Save Member
+                  {isAmh ? "አባል መዝግብ" : "Save Member"}
                 </button>
               </div>
             </form>

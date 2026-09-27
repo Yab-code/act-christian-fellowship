@@ -5,22 +5,27 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MdAdminPanelSettings, MdMenu, MdClose } from "react-icons/md";
 import Logo from "./Logo";
-
-const navLinks = [
-  { name: "Home", href: "/" },
-  { name: "About", href: "/about" },
-  { name: "Events", href: "/events" },
-  { name: "Bible & Prayer", href: "/bible-prayer" },
-  { name: "Contact", href: "/contact" },
-];
+import ThemeLanguageToggle from "./ThemeLanguageToggle";
+import { useLanguage } from "@/lib/context/LanguageContext";
+import { useAuth } from "@/lib/context/AuthContext";
 
 export default function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { t } = useLanguage();
+  const { adminUser } = useAuth();
+
+  const navLinks = [
+    { name: t("nav_home"), href: "/" },
+    { name: t("nav_about"), href: "/about" },
+    { name: t("nav_events"), href: "/events" },
+    { name: t("nav_bible_prayer"), href: "/bible-prayer" },
+    { name: t("nav_contact"), href: "/contact" },
+  ];
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-b border-surface-container-high/40">
-      <div className="h-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-b border-surface-container-high/40 transition-colors duration-200">
+      <div className="h-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
         {/* Brand Logo */}
         <Logo />
 
@@ -48,19 +53,28 @@ export default function Navbar() {
           })}
         </nav>
 
-        {/* Action Buttons */}
-        <div className="flex items-center gap-3">
+        {/* Action Buttons & Theme/Lang Controls */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Theme & Language Switcher */}
+          <ThemeLanguageToggle />
+
           <Link
             href="/join-apply"
-            className="hidden sm:inline-flex items-center justify-center px-5 py-2 rounded-full bg-primary text-on-primary text-sm font-semibold tracking-wide hover:bg-primary-container transition-all shadow-sm hover:shadow"
+            className="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-full bg-primary text-on-primary text-xs sm:text-sm font-semibold tracking-wide hover:bg-primary-container transition-all shadow-sm hover:shadow"
           >
-            Join Fellowship
+            {t("nav_join")}
           </Link>
 
           {/* Admin Portal Shortcut */}
           <Link
-            href="/admin"
-            title="Admin Workspace Console"
+            href={
+              !adminUser
+                ? "/login"
+                : adminUser.role === "superadmin"
+                ? "/superadmin"
+                : "/admin"
+            }
+            title={adminUser ? `${adminUser.displayName} (${adminUser.role})` : t("nav_admin_console")}
             className="w-9 h-9 rounded-full bg-surface-container hover:bg-surface-container-high text-secondary flex items-center justify-center transition-colors border border-surface-container-high"
           >
             <MdAdminPanelSettings className="text-[20px]" />
@@ -114,7 +128,7 @@ export default function Navbar() {
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex w-full items-center justify-center px-4 py-2.5 rounded-full bg-primary text-on-primary text-sm font-semibold"
               >
-                Join Fellowship
+                {t("nav_join")}
               </Link>
               <Link
                 href="/admin"
@@ -122,7 +136,7 @@ export default function Navbar() {
                 className="flex w-full items-center justify-center gap-2 px-4 py-2 rounded-xl bg-surface-container text-on-surface text-sm font-medium"
               >
                 <MdAdminPanelSettings className="text-[18px] text-secondary" />
-                Admin Workspace
+                {t("nav_admin_console")}
               </Link>
             </div>
           </nav>

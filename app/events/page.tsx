@@ -18,157 +18,42 @@ import {
   MdPlace,
   MdCheckCircle,
 } from "react-icons/md";
-
-interface EventItem {
-  id: string;
-  title: string;
-  category: "upcoming" | "weekly" | "retreats" | "past";
-  campus: "north" | "downtown" | "west" | "all";
-  campusLabel: string;
-  dateStr: string;
-  month: string;
-  day: string;
-  time: string;
-  location: string;
-  description: string;
-  image: string;
-  speaker?: string;
-  badge?: string;
-}
-
-const mockEvents: EventItem[] = [
-  {
-    id: "1",
-    title: "Campus Worship Night & Student Faith Stories",
-    category: "upcoming",
-    campus: "north",
-    campusLabel: "North Campus",
-    dateStr: "Friday, Oct 17, 2025",
-    month: "OCT",
-    day: "17",
-    time: "7:00 PM – 9:00 PM",
-    location: "ACT Central Chapel, Room 204",
-    description: "An unhurried evening of acoustic student worship, candlelit prayer, and 3 open-mic collegiate testimonies.",
-    image: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=800&q=80",
-    badge: "Worship",
-  },
-  {
-    id: "2",
-    title: "Midterm Study Lounge & Free Artisan Coffee",
-    category: "upcoming",
-    campus: "downtown",
-    campusLabel: "Downtown Campus",
-    dateStr: "Tuesday, Oct 21, 2025",
-    month: "OCT",
-    day: "21",
-    time: "2:00 PM – 8:00 PM",
-    location: "Student Commons Hall B",
-    description: "Quiet study zones, high-speed WiFi, free espresso bar, and 10-minute prayer pauses at the top of every hour.",
-    image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80",
-    badge: "Study",
-  },
-  {
-    id: "3",
-    title: "Underclassmen Welcome Banquet & Game Night",
-    category: "upcoming",
-    campus: "west",
-    campusLabel: "West Science Center",
-    dateStr: "Saturday, Oct 25, 2025",
-    month: "OCT",
-    day: "25",
-    time: "6:00 PM – 8:30 PM",
-    location: "Fellowship Dining Lounge",
-    description: "Free catered dinner for first & second year students. Meet upperclassmen mentors, find cell groups, win prizes!",
-    image: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80",
-    badge: "Community",
-  },
-  {
-    id: "4",
-    title: "Tuesday Dorm Hall Bible Fellowship",
-    category: "weekly",
-    campus: "north",
-    campusLabel: "North Campus",
-    dateStr: "Every Tuesday",
-    month: "TUE",
-    day: "WKY",
-    time: "8:00 PM – 9:15 PM",
-    location: "Oak Hall 3rd Floor Lounge",
-    description: "Verse-by-verse walk through the Gospel of John, honest conversation, tea and homemade baked goods.",
-    image: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80",
-    badge: "Weekly Cell",
-  },
-  {
-    id: "5",
-    title: "Friday Inter-Campus Prayer Quad Circle",
-    category: "weekly",
-    campus: "downtown",
-    campusLabel: "Downtown Campus",
-    dateStr: "Every Friday Morning",
-    month: "FRI",
-    day: "WKY",
-    time: "7:30 AM – 8:15 AM",
-    location: "University Clock Tower Lawn",
-    description: "Starting the day with gratitude, lifting up faculty professors, campus exams, and revival across universities.",
-    image: "/images/students_gathered.png",
-    badge: "Prayer Walk",
-  },
-  {
-    id: "6",
-    title: "Annual Fall Campus Awakening Retreat 2025",
-    category: "retreats",
-    campus: "all",
-    campusLabel: "All ACT Campuses",
-    dateStr: "Nov 14 – Nov 16, 2025",
-    month: "NOV",
-    day: "14",
-    time: "All Weekend",
-    location: "Mountain Pines Conference Center",
-    description: "3 days unplugged in the mountains with over 200 college peers. Fireside devotionals, hiking, and deep spiritual renewal.",
-    image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80",
-    badge: "Flagship",
-    speaker: "Dr. Mark Wilson",
-  },
-  {
-    id: "7",
-    title: "Spring Break Compassion Mission Week",
-    category: "retreats",
-    campus: "all",
-    campusLabel: "All ACT Campuses",
-    dateStr: "March 24 – 28, 2025",
-    month: "MAR",
-    day: "24",
-    time: "Spring Break",
-    location: "City Regional Centers",
-    description: "Alternative spring break serving underprivileged communities, rebuilding neighborhood spaces, and tutoring kids.",
-    image: "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=800&q=80",
-    badge: "Outreach",
-  },
-  {
-    id: "8",
-    title: "Senior Baccalaureate & Blessing Service",
-    category: "past",
-    campus: "north",
-    campusLabel: "North Campus",
-    dateStr: "May 2024",
-    month: "MAY",
-    day: "24",
-    time: "Concluded",
-    location: "Campus Main Auditorium",
-    description: "Commemorating our graduating seniors entering careers in medicine, tech, education, and public service.",
-    image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80",
-    badge: "Archived",
-  },
-];
+import { useLanguage } from "@/lib/context/LanguageContext";
+import { useCMS } from "@/lib/context/CMSContext";
+import {
+  subscribeEvents,
+  submitEventRSVP,
+  type EventItem,
+} from "@/lib/events";
 
 export default function EventsPage() {
+  const { language } = useLanguage();
+  const isAmh = language === "am";
+  const { getSectionData } = useCMS();
+  const eventsContent = getSectionData("events_content");
+
+  const [eventsList, setEventsList] = useState<EventItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  React.useEffect(() => {
+    const unsub = subscribeEvents((items) => {
+      setEventsList(items.filter((e) => e.published !== false));
+      setLoading(false);
+    });
+    return () => unsub();
+  }, []);
+
   const [activeFilter, setActiveFilter] = useState<string>("all");
   const [selectedCampus, setSelectedCampus] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [rsvpEvent, setRsvpEvent] = useState<EventItem | null>(null);
   const [rsvpSubmitted, setRsvpSubmitted] = useState(false);
+  const [rsvpName, setRsvpName] = useState("");
+  const [rsvpContact, setRsvpContact] = useState("");
+  const [isSubmittingRsvp, setIsSubmittingRsvp] = useState(false);
 
   const filteredEvents = useMemo(() => {
-    return mockEvents.filter((event) => {
+    return eventsList.filter((event) => {
       // Filter tab
       if (activeFilter !== "all" && event.category !== activeFilter) {
         return false;
@@ -180,16 +65,18 @@ export default function EventsPage() {
       // Search
       if (searchQuery.trim() !== "") {
         const q = searchQuery.toLowerCase();
-        const matchesTitle = event.title.toLowerCase().includes(q);
-        const matchesDesc = event.description.toLowerCase().includes(q);
-        const matchesLoc = event.location.toLowerCase().includes(q);
+        const matchesTitle =
+          (event.title || "").toLowerCase().includes(q) ||
+          (event.titleAm || "").toLowerCase().includes(q);
+        const matchesDesc = (event.description || "").toLowerCase().includes(q);
+        const matchesLoc = (event.location || "").toLowerCase().includes(q);
         if (!matchesTitle && !matchesDesc && !matchesLoc) {
           return false;
         }
       }
       return true;
     });
-  }, [activeFilter, selectedCampus, searchQuery]);
+  }, [eventsList, activeFilter, selectedCampus, searchQuery]);
 
   return (
     <PublicLayout>
@@ -201,25 +88,29 @@ export default function EventsPage() {
               <div className="max-w-2xl">
                 <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface-container text-on-surface text-xs uppercase tracking-wider font-bold mb-3">
                   <span className="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
-                  Campus Community Calendar
+                  {isAmh ? eventsContent.tagAm : eventsContent.tagEn}
                 </div>
                 <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-on-surface tracking-tight">
-                  Events &amp; Campus Announcements
+                  {isAmh ? eventsContent.titleAm : eventsContent.titleEn}
                 </h1>
                 <p className="text-base sm:text-lg text-on-surface-variant mt-2 leading-relaxed">
-                  Stay updated with our gatherings, worship nights, study circles, and retreat news across all affiliated universities.
+                  {isAmh ? eventsContent.subtitleAm : eventsContent.subtitleEn}
                 </p>
               </div>
 
               {/* Quick Stats Bento Strip */}
               <div className="flex items-center gap-2.5 bg-surface-container-lowest p-2 rounded-2xl shadow-xs border border-surface-container-high/60 self-start md:self-auto">
                 <div className="px-4 py-2 rounded-xl bg-surface-container-low flex flex-col items-center">
-                  <span className="text-xl font-black text-on-surface">14</span>
-                  <span className="text-[11px] text-on-surface-variant font-medium">Events Left</span>
+                  <span className="text-xl font-black text-on-surface">{eventsList.length}</span>
+                  <span className="text-[11px] text-on-surface-variant font-medium">
+                    {isAmh ? "ዝግጅቶች" : "Events Left"}
+                  </span>
                 </div>
                 <div className="px-4 py-2 rounded-xl bg-surface-container-low flex flex-col items-center">
                   <span className="text-xl font-black text-secondary">3</span>
-                  <span className="text-[11px] text-on-surface-variant font-medium">Campuses</span>
+                  <span className="text-[11px] text-on-surface-variant font-medium">
+                    {isAmh ? "ግቢዎች" : "Campuses"}
+                  </span>
                 </div>
                 <a
                   className="px-4 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-semibold flex items-center gap-1.5 hover:bg-primary-container transition-all shadow-xs"
@@ -228,7 +119,7 @@ export default function EventsPage() {
                   rel="noopener noreferrer"
                 >
                   <MdNotificationsActive className="text-[16px]" />
-                  Subscribe
+                  {isAmh ? "ይከታተሉ" : "Subscribe"}
                 </a>
               </div>
             </div>
@@ -242,11 +133,11 @@ export default function EventsPage() {
               {/* Filter Pills */}
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
                 {[
-                  { id: "all", label: "All Events" },
-                  { id: "upcoming", label: "Upcoming" },
-                  { id: "weekly", label: "Weekly Gatherings" },
-                  { id: "retreats", label: "Conferences & Retreats" },
-                  { id: "past", label: "Past Events" },
+                  { id: "all", label: isAmh ? "ሁሉም ዝግጅቶች" : "All Events" },
+                  { id: "upcoming", label: isAmh ? "ቀጣይ" : "Upcoming" },
+                  { id: "weekly", label: isAmh ? "ሳምንታዊ ፕሮግራሞች" : "Weekly Gatherings" },
+                  { id: "retreats", label: isAmh ? "ኮንፈረንሶች እና ማፈግፈግ" : "Conferences & Retreats" },
+                  { id: "past", label: isAmh ? "ያለፉ ዝግጅቶች" : "Past Events" },
                 ].map((tab) => (
                   <button
                     key={tab.id}
@@ -271,10 +162,10 @@ export default function EventsPage() {
                     aria-label="Select Campus"
                     className="w-full sm:w-48 h-10 pl-3.5 pr-8 bg-surface-container-low text-on-surface text-xs font-semibold rounded-xl focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer border border-surface-container-high/50"
                   >
-                    <option value="all">All ACT Campuses</option>
-                    <option value="north">North Campus</option>
-                    <option value="downtown">Downtown Campus</option>
-                    <option value="west">West Science Center</option>
+                    <option value="all">{isAmh ? "ሁሉም የ ACT ግቢዎች" : "All ACT Campuses"}</option>
+                    <option value="north">{isAmh ? "ሰሜን ግቢ" : "North Campus"}</option>
+                    <option value="downtown">{isAmh ? "ዳውንታውን ግቢ" : "Downtown Campus"}</option>
+                    <option value="west">{isAmh ? "ምዕራብ ሳይንስ ማዕከል" : "West Science Center"}</option>
                   </select>
                 </div>
 
@@ -284,7 +175,7 @@ export default function EventsPage() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search events..."
+                    placeholder={isAmh ? "ዝግጅቶችን ይፈልጉ..." : "Search events..."}
                     className="w-full h-10 pl-9 pr-3 bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-xs rounded-xl focus:outline-none focus:ring-1 focus:ring-primary border border-surface-container-high/50"
                   />
                 </div>
@@ -295,34 +186,36 @@ export default function EventsPage() {
 
         {/* Featured Flagship Banner */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-          <div className="relative overflow-hidden rounded-3xl bg-[#0F172A] text-white shadow-xl border border-surface-container-high/40">
+          <div className="relative overflow-hidden rounded-3xl bg-[#121a2d] text-white shadow-xl border border-surface-container-high/40">
             <div className="absolute inset-0 bg-cover bg-center mix-blend-overlay opacity-30" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80')" }}></div>
             <div className="relative z-10 p-6 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
               <div className="max-w-2xl">
                 <div className="flex flex-wrap items-center gap-2 mb-3">
-                  <span className="px-3 py-1 rounded-full bg-secondary text-on-secondary text-xs font-bold uppercase tracking-wider">
-                    Featured Flagship Retreat
+                  <span className="px-3 py-1 rounded-full bg-primary text-on-primary text-xs font-bold uppercase tracking-wider">
+                    {isAmh ? "ዋና አመታዊ ማፈግፈግ" : "Featured Flagship Retreat"}
                   </span>
                   <span className="px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-white text-xs flex items-center gap-1">
                     <MdPinDrop className="text-[14px]" />
-                    Mountain Pines Conference Center
+                    {isAmh ? eventsContent.featuredLocationAm : eventsContent.featuredLocationEn}
                   </span>
                 </div>
                 <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">
-                  Annual Fall Campus Awakening Retreat 2025
+                  {isAmh ? eventsContent.featuredRetreatNameAm : eventsContent.featuredRetreatNameEn}
                 </h2>
                 <p className="text-sm sm:text-base text-gray-300 leading-relaxed max-w-xl">
-                  A 3-day deep dive away from campus noise. Join over 200 college students for unhurried worship,
-                  collegiate revival sessions, outdoor fellowship, and practical life-after-degree panels.
+                  {isAmh ? eventsContent.featuredDescAm : eventsContent.featuredDescEn}
                 </p>
                 <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-gray-200 mt-4">
                   <div className="flex items-center gap-1.5">
-                    <MdCalendarMonth className="text-secondary-fixed text-[18px]" />
-                    <span>Friday Nov 14 – Sunday Nov 16</span>
+                    <MdCalendarMonth className="text-primary text-[18px]" />
+                    <span>{isAmh ? eventsContent.featuredDatesAm : eventsContent.featuredDatesEn}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <MdRecordVoiceOver className="text-secondary-fixed text-[18px]" />
-                    <span>Guest Speaker: <strong>Dr. Mark Wilson</strong></span>
+                    <MdRecordVoiceOver className="text-primary text-[18px]" />
+                    <span>
+                      {isAmh ? "ተጋባዥ አገልጋይ: " : "Guest Speaker: "}
+                      <strong>{isAmh ? eventsContent.featuredSpeakerAm : eventsContent.featuredSpeakerEn}</strong>
+                    </span>
                   </div>
                 </div>
               </div>
@@ -330,22 +223,24 @@ export default function EventsPage() {
               {/* Countdown & Register Box */}
               <div className="w-full lg:w-auto shrink-0 bg-white/10 backdrop-blur-xl p-6 rounded-2xl border border-white/20 flex flex-col sm:flex-row lg:flex-col items-center gap-4 text-center">
                 <div>
-                  <span className="text-xs uppercase tracking-wider text-secondary-fixed font-bold block mb-1">
-                    Registration Closing Soon
+                  <span className="text-xs uppercase tracking-wider text-primary font-bold block mb-1">
+                    {isAmh ? "ምዝገባ በቅርቡ ይጠናቀቃል" : "Registration Closing Soon"}
                   </span>
                   <div className="flex items-center gap-2 justify-center font-bold text-xl">
-                    <div className="bg-black/30 px-3 py-1 rounded-lg">48<span className="block text-[9px] uppercase text-gray-300 font-normal">Days</span></div>
+                    <div className="bg-black/30 px-3 py-1 rounded-lg">48<span className="block text-[9px] uppercase text-gray-300 font-normal">{isAmh ? "ቀናት" : "Days"}</span></div>
                     <span>:</span>
-                    <div className="bg-black/30 px-3 py-1 rounded-lg">14<span className="block text-[9px] uppercase text-gray-300 font-normal">Hours</span></div>
+                    <div className="bg-black/30 px-3 py-1 rounded-lg">14<span className="block text-[9px] uppercase text-gray-300 font-normal">{isAmh ? "ሰዓታት" : "Hours"}</span></div>
                     <span>:</span>
-                    <div className="bg-black/30 px-3 py-1 rounded-lg">22<span className="block text-[9px] uppercase text-gray-300 font-normal">Mins</span></div>
+                    <div className="bg-black/30 px-3 py-1 rounded-lg">22<span className="block text-[9px] uppercase text-gray-300 font-normal">{isAmh ? "ደቂቃዎች" : "Mins"}</span></div>
                   </div>
                 </div>
                 <Link
                   href="/join-apply"
-                  className="w-full py-2.5 px-6 rounded-full bg-secondary hover:bg-secondary-container text-on-secondary hover:text-on-secondary-container font-bold text-xs transition-all shadow-md"
+                  className="w-full py-2.5 px-6 rounded-full bg-primary hover:bg-primary/90 text-on-primary font-bold text-xs transition-all shadow-md"
                 >
-                  Reserve Your Spot ($45 Early Bird)
+                  {isAmh
+                    ? `ቦታዎን ይያዙ (${eventsContent.featuredPrice})`
+                    : `Reserve Your Spot (${eventsContent.featuredPrice})`}
                 </Link>
               </div>
             </div>
@@ -481,9 +376,26 @@ export default function EventsPage() {
                   </p>
 
                   <form
-                    onSubmit={(e) => {
+                    onSubmit={async (e) => {
                       e.preventDefault();
-                      setRsvpSubmitted(true);
+                      if (!rsvpName.trim() || !rsvpContact.trim()) return;
+                      setIsSubmittingRsvp(true);
+                      try {
+                        await submitEventRSVP({
+                          eventId: rsvpEvent.id,
+                          eventTitle: rsvpEvent.title,
+                          fullName: rsvpName.trim(),
+                          phone: rsvpContact.trim(),
+                          email: rsvpContact.includes("@") ? rsvpContact.trim() : "",
+                          campus: rsvpEvent.campus || "main",
+                        });
+                        setRsvpSubmitted(true);
+                      } catch (err) {
+                        console.error("RSVP error:", err);
+                        alert("Could not submit RSVP. Please try again.");
+                      } finally {
+                        setIsSubmittingRsvp(false);
+                      }
                     }}
                     className="space-y-3 pt-2"
                   >
@@ -492,8 +404,10 @@ export default function EventsPage() {
                       <input
                         type="text"
                         required
+                        value={rsvpName}
+                        onChange={(e) => setRsvpName(e.target.value)}
                         placeholder="e.g. Maya Tesfaye"
-                        className="w-full h-10 px-3 rounded-xl bg-surface-container-low text-xs border border-surface-container-high focus:outline-none focus:ring-1 focus:ring-primary"
+                        className="w-full h-10 px-3 rounded-xl bg-surface-container-low text-xs border border-surface-container-high focus:outline-none focus:ring-1 focus:ring-primary text-on-surface"
                       />
                     </div>
                     <div>
@@ -501,23 +415,31 @@ export default function EventsPage() {
                       <input
                         type="text"
                         required
+                        value={rsvpContact}
+                        onChange={(e) => setRsvpContact(e.target.value)}
                         placeholder="@username or +251 9..."
-                        className="w-full h-10 px-3 rounded-xl bg-surface-container-low text-xs border border-surface-container-high focus:outline-none focus:ring-1 focus:ring-primary"
+                        className="w-full h-10 px-3 rounded-xl bg-surface-container-low text-xs border border-surface-container-high focus:outline-none focus:ring-1 focus:ring-primary text-on-surface"
                       />
                     </div>
                     <div className="flex items-center justify-end gap-2 pt-2">
                       <button
                         type="button"
-                        onClick={() => setRsvpEvent(null)}
+                        onClick={() => {
+                          setRsvpEvent(null);
+                          setRsvpName("");
+                          setRsvpContact("");
+                          setRsvpSubmitted(false);
+                        }}
                         className="px-4 py-2 rounded-xl text-xs font-semibold text-on-surface-variant hover:bg-surface-container"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
-                        className="px-5 py-2 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container shadow-xs"
+                        disabled={isSubmittingRsvp}
+                        className="px-5 py-2 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container shadow-xs disabled:opacity-50"
                       >
-                        Confirm Attendance
+                        {isSubmittingRsvp ? "Submitting..." : "Confirm Attendance"}
                       </button>
                     </div>
                   </form>

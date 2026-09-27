@@ -1,0 +1,164 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ==========================================
+    // RBAC HELPER FUNCTIONS
+    // ==========================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getAdminDoc() {
+      return get(/databases/$(database)/documents/admins/$(request.auth.uid)).data;
+    }
+
+    function isActiveAdmin() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        getAdminDoc().status == "active";
+    }
+
+    function isSuperAdmin() {
+      return isActiveAdmin() && getAdminDoc().role == "superadmin";
+    }
+
+    function hasModuleAction(module, action) {
+      return isSuperAdmin() || (
+        isActiveAdmin() &&
+        getAdminDoc().permissions[module] != null &&
+        getAdminDoc().permissions[module][action] == true
+      );
+    }
+
+    // ==========================================
+    // 1. ADMINISTRATORS & PROFILES
+    // ==========================================
+    match /admins/{uid} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isAuthenticated();
+    }
+
+    // ==========================================
+    // 2. DEPARTMENTS & GOVERNANCE
+    // ==========================================
+    match /departments/{departmentId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+
+    // ==========================================
+    // 3. AUDIT LOGS (SECURITY LEDGER)
+    // ==========================================
+    match /auditLogs/{logId} {
+      allow read: if isAuthenticated();
+      allow create: if true;
+      allow update, delete: if false;
+    }
+
+    match /audit_logs/{logId} {
+      allow read: if isAuthenticated();
+      allow create: if true;
+      allow update, delete: if false;
+    }
+
+    // ==========================================
+    // 4. INTAKE APPLICATIONS (STUDENTS)
+    // ==========================================
+    match /applications/{applicationId} {
+      allow create: if true; // Public applicant submission
+      allow read, update, delete: if isAuthenticated();
+    }
+
+    // ==========================================
+    // 5. MEMBERS DIRECTORY
+    // ==========================================
+    match /members/{memberId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // ==========================================
+    // 6. EVENTS & RSVPS
+    // ==========================================
+    match /events/{eventId} {
+      allow read: if true; // Public event listing
+      allow create, update, delete: if isAuthenticated();
+    }
+
+    match /event_rsvps/{rsvpId} {
+      allow create: if true; // Public event RSVPs
+      allow read, update, delete: if isAuthenticated();
+    }
+
+    // ==========================================
+    // 7. ANNOUNCEMENTS
+    // ==========================================
+    match /announcements/{announcementId} {
+      allow read: if true; // Public announcements
+      allow create, update, delete: if isAuthenticated();
+    }
+
+    // ==========================================
+    // 8. GALLERY & MEDIA ARCHIVES
+    // ==========================================
+    match /gallery/{photoId} {
+      allow read: if true; // Public photo gallery
+      allow create, update, delete: if isAuthenticated();
+    }
+
+    // ==========================================
+    // 9. BIBLE & PRAYER RESOURCES
+    // ==========================================
+    match /scriptures/{scriptureId} {
+      allow read: if true; // Public daily scripture
+      allow write: if isAuthenticated();
+    }
+
+    match /bible_resources/{resourceId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+
+    match /prayer_requests/{requestId} {
+      allow create: if true; // Public prayer request submission
+      allow read, update, delete: if isAuthenticated();
+    }
+
+    match /prayerRequests/{requestId} {
+      allow create: if true;
+      allow read, update, delete: if isAuthenticated();
+    }
+
+    // ==========================================
+    // 10. CONTACT MESSAGES
+    // ==========================================
+    match /contact_messages/{messageId} {
+      allow create: if true; // Public contact form
+      allow read, update, delete: if isAuthenticated();
+    }
+
+    match /contactMessages/{messageId} {
+      allow create: if true;
+      allow read, update, delete: if isAuthenticated();
+    }
+
+    // ==========================================
+    // 11. DYNAMIC CMS WEBSITE CONTENT & SETTINGS
+    // ==========================================
+    match /cms/{sectionId} {
+      allow read: if true; // Public website dynamic content
+      allow write: if isAuthenticated();
+    }
+
+    match /cms_sections/{sectionId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+  }
+}

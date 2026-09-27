@@ -1,4 +1,6 @@
-import React from "react";
+"use client";
+
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import PublicLayout from "@/components/PublicLayout";
 import {
@@ -19,8 +21,13 @@ import {
   MdHandshake,
   MdMilitaryTech,
   MdSend,
+  MdCampaign,
 } from "react-icons/md";
 import type { IconType } from "react-icons";
+import { useLanguage } from "@/lib/context/LanguageContext";
+import { useCMS } from "@/lib/context/CMSContext";
+import { subscribeEvents, EventItem } from "@/lib/events";
+import { subscribeAnnouncements, AnnouncementItem } from "@/lib/announcements";
 
 interface Pillar {
   title: string;
@@ -28,40 +35,77 @@ interface Pillar {
   desc: string;
 }
 
-const pillars: Pillar[] = [
-  {
-    title: "Bible Study",
-    icon: MdMenuBook,
-    desc: "Practical Scripture examination relevant to tough college questions, ethics, vocational calling, and personal growth.",
-  },
-  {
-    title: "Prayer",
-    icon: MdFrontHand,
-    desc: "Weekly campus prayer walks, intercession circles, and quiet contemplative mornings lifting our schools and world.",
-  },
-  {
-    title: "Worship",
-    icon: MdMusicNote,
-    desc: "Student-led praise with acoustic guitars, vocal harmonies, and contemplative music that centers our attention on the Lord.",
-  },
-  {
-    title: "Student Fellowship",
-    icon: MdCelebration,
-    desc: "Shared potlucks, game nights, campus lawn spikeball, and late-night diner runs where true lifelong friends are formed.",
-  },
-  {
-    title: "Outreach",
-    icon: MdHandshake,
-    desc: "Putting love into action by blessing campus service workers, assisting local shelters, and blessing city communities.",
-  },
-  {
-    title: "Christian Leadership",
-    icon: MdMilitaryTech,
-    desc: "Hands-on discipleship, ministry internships, and vocational seminars training moral courage for the marketplace.",
-  },
-];
-
 export default function HomePage() {
+  const { t, language } = useLanguage();
+  const isAmh = language === "am";
+  const { getSectionData } = useCMS();
+
+  const hero = getSectionData("home_hero");
+  const about = getSectionData("home_about");
+  const gatherings = getSectionData("home_gatherings");
+  const verse = getSectionData("home_verse");
+  const cta = getSectionData("home_cta");
+
+  const [liveEvents, setLiveEvents] = useState<EventItem[]>([]);
+  const [liveAnnouncements, setLiveAnnouncements] = useState<AnnouncementItem[]>([]);
+
+  useEffect(() => {
+    const unsubEvents = subscribeEvents((items) => {
+      setLiveEvents(items.filter((e) => e.published !== false));
+    });
+    const unsubAnns = subscribeAnnouncements((items) => {
+      setLiveAnnouncements(items);
+    });
+    return () => {
+      unsubEvents();
+      unsubAnns();
+    };
+  }, []);
+
+  const pillars: Pillar[] = [
+    {
+      title: isAmh ? "የመጽሐፍ ቅዱስ ጥናት" : "Bible Study",
+      icon: MdMenuBook,
+      desc: isAmh
+        ? "ለተማሪዎች ሕይወት፣ ለሙያ ጥሪና ለመንፈሳዊ እድገት ጠቃሚ የሆነ የቃሉ ጥናት።"
+        : "Practical Scripture examination relevant to tough college questions, ethics, vocational calling, and personal growth.",
+    },
+    {
+      title: isAmh ? "የጸሎት ህብረት" : "Prayer",
+      icon: MdFrontHand,
+      desc: isAmh
+        ? "ሳምንታዊ የግቢ ጸሎት፣ የጠዋት ምልጃና ለዩኒቨርሲቲው የሚደረግ ምልጃ።"
+        : "Weekly campus prayer walks, intercession circles, and quiet contemplative mornings lifting our schools and world.",
+    },
+    {
+      title: isAmh ? "የአምልኮ ጊዜ" : "Worship",
+      icon: MdMusicNote,
+      desc: isAmh
+        ? "በተማሪዎች የሚመራ ህያውና ልብን ወደ እግዚአብሔር የሚያቀርብ አምልኮ።"
+        : "Student-led praise with acoustic guitars, vocal harmonies, and contemplative music that centers our attention on the Lord.",
+    },
+    {
+      title: isAmh ? "የተማሪዎች ወዳጅነት" : "Student Fellowship",
+      icon: MdCelebration,
+      desc: isAmh
+        ? "እውነተኛ የዕድሜ ልክ ወዳጅነት የሚፈጠርበት የጋራ ምሳ፣ የጨዋታና የደስታ ጊዜ።"
+        : "Shared potlucks, game nights, campus lawn spikeball, and late-night diner runs where true lifelong friends are formed.",
+    },
+    {
+      title: isAmh ? "ማህበራዊ አገልግሎት" : "Outreach",
+      icon: MdHandshake,
+      desc: isAmh
+        ? "በግቢ ውስጥ ላሉ ሰራተኞችና ለአካባቢው ማህበረሰብ ፍቅርን በተግባር ማሳየት።"
+        : "Putting love into action by blessing campus service workers, assisting local shelters, and blessing city communities.",
+    },
+    {
+      title: isAmh ? "ክርስቲያናዊ አመራር" : "Christian Leadership",
+      icon: MdMilitaryTech,
+      desc: isAmh
+        ? "ቀጣዩን ትውልድ በሥነ-ምግባርና በእምነት የሚያዘጋጅ የአመራር ስልጠና።"
+        : "Hands-on discipleship, ministry internships, and vocational seminars training moral courage for the marketplace.",
+    },
+  ];
   return (
     <PublicLayout>
       <div className="flex flex-col w-full">
@@ -72,51 +116,49 @@ export default function HomePage() {
               {/* Left Text / CTA */}
               <div className="lg:col-span-7 flex flex-col items-start gap-5 z-10">
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-highest text-secondary text-xs uppercase tracking-wider font-bold">
-                  <span className="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
-                  Collegiate Ministry Across ACT Campuses
+                  <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                  {isAmh ? hero.badgeAm : hero.badgeEn}
                 </div>
                 <h1 className="font-extrabold tracking-tight text-on-surface text-3xl sm:text-4xl lg:text-5xl lg:leading-tight">
-                  Faith, Community &amp; Purpose on Campus
+                  {isAmh ? hero.headlineAm : hero.headlineEn}
                 </h1>
                 <p className="text-base sm:text-lg text-on-surface-variant max-w-xl leading-relaxed">
-                  ACT Christian Fellowship connects college students across ACT-affiliated
-                  universities through transformative Christian community, vibrant worship,
-                  and lifelong discipleship.
+                  {isAmh ? hero.subtitleAm : hero.subtitleEn}
                 </p>
                 <div className="flex flex-wrap items-center gap-3 pt-2">
                   <Link
-                    href="/join-apply"
+                    href={hero.primaryCtaLink || "/join-apply"}
                     className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-primary text-on-primary text-sm font-bold tracking-wide hover:bg-primary-container transition-all shadow-md hover:shadow-lg"
                   >
-                    Join the Fellowship
+                    {isAmh ? hero.primaryCtaTextAm : hero.primaryCtaTextEn}
                     <MdArrowForward className="text-[18px]" />
                   </Link>
                   <Link
-                    href="/events"
+                    href={hero.secondaryCtaLink || "/events"}
                     className="inline-flex items-center justify-center px-5 py-3 rounded-full bg-surface-container text-on-surface text-sm font-semibold hover:bg-surface-container-high transition-all"
                   >
-                    View Events
+                    {isAmh ? hero.secondaryCtaTextAm : hero.secondaryCtaTextEn}
                   </Link>
                 </div>
 
                 {/* Quick Stats Pills */}
                 <div className="flex flex-wrap items-center gap-2.5 pt-4">
                   <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-lowest shadow-xs border border-surface-container-high/50">
-                    <MdSchool className="text-secondary text-[20px]" />
+                    <MdSchool className="text-primary text-[20px]" />
                     <span className="text-xs sm:text-sm font-bold text-on-surface">
-                      8 Campus Chapters
+                      {hero.stat1Num} {isAmh ? hero.stat1LabelAm : hero.stat1LabelEn}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-lowest shadow-xs border border-surface-container-high/50">
                     <MdGroups className="text-on-tertiary-container text-[20px]" />
                     <span className="text-xs sm:text-sm font-bold text-on-surface">
-                      500+ Active Students
+                      {hero.stat2Num} {isAmh ? hero.stat2LabelAm : hero.stat2LabelEn}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-lowest shadow-xs border border-surface-container-high/50">
                     <MdEventRepeat className="text-secondary text-[20px]" />
                     <span className="text-xs sm:text-sm font-bold text-on-surface">
-                      Weekly Gatherings
+                      {hero.stat3Num} {isAmh ? hero.stat3LabelAm : hero.stat3LabelEn}
                     </span>
                   </div>
                 </div>
@@ -128,14 +170,14 @@ export default function HomePage() {
                   <img
                     alt="College students in genuine Christian community gathering outside"
                     className="w-full h-[380px] sm:h-[440px] object-cover group-hover:scale-105 transition-transform duration-700"
-                    src="/images/students_gathered.png"
+                    src={hero.heroImage || "/images/students_gathered.png"}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/20 to-transparent flex flex-col justify-end p-6">
+                  <div className="absolute inset-0 bg-gradient-to-t from-primary-container/80 via-primary-container/20 to-transparent flex flex-col justify-end p-6">
                     <span className="text-xs text-white/80 uppercase font-semibold tracking-wider">
-                      Campus Gathering
+                      {isAmh ? "የካምፓስ ህብረት" : "Campus Gathering"}
                     </span>
                     <p className="text-xl font-bold text-white">
-                      Midweek Quad Fellowship
+                      {isAmh ? "የተማሪዎች ሳምንታዊ ህብረት" : "Collegiate Fellowship"}
                     </p>
                   </div>
                 </div>
@@ -167,18 +209,18 @@ export default function HomePage() {
               <div className="lg:col-span-6 relative order-2 lg:order-1">
                 <div className="rounded-3xl overflow-hidden shadow-md bg-surface-container-low group border border-surface-container-high/60">
                   <img
-                    alt="Acoustic worship night with students singing praises by candlelight"
+                    alt="Students in fellowship"
                     className="w-full h-[340px] sm:h-[400px] object-cover group-hover:scale-102 transition-transform duration-500"
-                    src="/images/students_worship.png"
+                    src={about.image || "/images/students_worship.png"}
                   />
                 </div>
                 {/* Accent Quote Overlay */}
                 <div className="absolute bottom-4 right-4 bg-surface-container-lowest/95 backdrop-blur-md p-4 rounded-2xl shadow-md max-w-xs hidden sm:block border border-surface-container-high/50">
                   <p className="font-editorial-quote text-sm sm:text-base italic text-on-surface">
-                    &ldquo;Here, nobody walks through university alone.&rdquo;
+                    &ldquo;{isAmh ? about.quoteAm : about.quoteEn}&rdquo;
                   </p>
                   <p className="text-xs text-secondary font-semibold mt-1">
-                    — Maya T., Biology &apos;26
+                    — {isAmh ? about.quoteAuthorAm : about.quoteAuthorEn}
                   </p>
                 </div>
               </div>
@@ -186,29 +228,23 @@ export default function HomePage() {
               {/* Welcome Text */}
               <div className="lg:col-span-6 flex flex-col items-start gap-4 order-1 lg:order-2">
                 <span className="text-xs font-bold uppercase tracking-widest text-secondary">
-                  Who We Are
+                  {isAmh ? about.tagAm : about.tagEn}
                 </span>
                 <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-on-surface tracking-tight">
-                  A Home Away From Home
+                  {isAmh ? about.titleAm : about.titleEn}
                 </h2>
                 <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed">
-                  University life can be thrilling yet disorienting. ACT Christian Fellowship
-                  is a living room for your soul in the center of campus. We welcome students
-                  from all walks of life, denominations, and academic disciplines to uncover
-                  deep purpose, ask tough theological questions, and establish authentic,
-                  lifelong friendships.
+                  {isAmh ? about.paragraph1Am : about.paragraph1En}
                 </p>
                 <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed">
-                  Whether you grew up in Sunday school or are simply curious about Jesus, you
-                  will find open doors, honest conversations, and genuine hospitality every day
-                  of the week.
+                  {isAmh ? about.paragraph2Am : about.paragraph2En}
                 </p>
                 <div className="pt-2">
                   <Link
                     href="/about"
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-surface-container text-on-surface text-sm font-semibold hover:bg-surface-container-high transition-colors"
                   >
-                    Learn More About Us
+                    {isAmh ? "ስለ እኛ የበለጠ ይወቁ" : "Learn More About Us"}
                     <MdChevronRight className="text-[18px]" />
                   </Link>
                 </div>
@@ -223,26 +259,35 @@ export default function HomePage() {
             <div className="relative bg-surface-container-lowest rounded-3xl p-6 sm:p-10 shadow-sm border border-surface-container-high/60 flex flex-col items-center gap-4">
               <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-secondary-container/20 text-on-secondary-container text-xs font-bold">
                 <MdMenuBook className="text-[16px]" />
-                Verse of the Week • Walking in Purpose
+                {isAmh ? verse.tagAm : verse.tagEn} • {isAmh ? verse.themeAm : verse.themeEn}
               </div>
               <div className="relative max-w-2xl mx-auto">
                 <MdFormatQuote className="text-secondary/30 text-[42px] select-none block mb-1 mx-auto" />
                 <p className="font-editorial-quote text-lg sm:text-2xl text-on-surface italic leading-relaxed">
-                  &ldquo;Don&apos;t let anyone look down on you because you are young,
-                  but set an example for the believers in speech, in conduct, in love, in
-                  faith and in purity.&rdquo;
+                  {isAmh ? verse.verseAm : verse.verseEn}
                 </p>
                 <p className="text-xs sm:text-sm font-bold uppercase tracking-wider text-secondary mt-3">
-                  — 1 Timothy 4:12 (NIV)
+                  — {isAmh ? verse.referenceAm : verse.referenceEn}
                 </p>
               </div>
+
+              {/* Devotional Reflection */}
+              {(verse.reflectionEn || verse.reflectionAm) && (
+                <div className="max-w-xl mx-auto p-4 rounded-2xl bg-surface-container-low border border-surface-container-high/60 text-xs text-on-surface-variant leading-relaxed text-left">
+                  <span className="font-bold text-on-surface block mb-1">
+                    {isAmh ? verse.reflectionTitleAm : verse.reflectionTitleEn}
+                  </span>
+                  <p>{isAmh ? verse.reflectionAm : verse.reflectionEn}</p>
+                </div>
+              )}
+
               <div className="flex flex-wrap items-center justify-center gap-4 pt-2 text-xs font-semibold">
                 <Link
                   href="/bible-prayer"
                   className="inline-flex items-center gap-1.5 text-on-surface hover:text-secondary transition-colors"
                 >
                   <MdMenuBook className="text-[16px]" />
-                  Explore Study Notes
+                  {isAmh ? "የመጽሐፍ ቅዱስ ጥናቶችን ይመልከቱ" : "Explore Study Notes"}
                 </Link>
                 <span className="text-outline-variant">•</span>
                 <Link
@@ -250,181 +295,167 @@ export default function HomePage() {
                   className="inline-flex items-center gap-1.5 text-on-surface hover:text-secondary transition-colors"
                 >
                   <MdFavorite className="text-[16px]" />
-                  Submit Prayer Request
+                  {isAmh ? "የጸሎት ጥያቄ ያስገቡ" : "Submit Prayer Request"}
                 </Link>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 4. UPCOMING EVENTS */}
+        {/* 4. WEEKLY GATHERINGS & EVENTS */}
         <section className="w-full py-14 sm:py-20 bg-surface">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 gap-3">
               <div>
                 <span className="text-xs font-bold uppercase tracking-widest text-secondary">
-                  Gatherings
+                  {isAmh ? gatherings.tagAm : gatherings.tagEn}
                 </span>
                 <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-on-surface tracking-tight">
-                  Upcoming Events
+                  {isAmh ? gatherings.titleAm : gatherings.titleEn}
                 </h2>
+                <p className="text-sm text-on-surface-variant mt-1">
+                  {isAmh ? gatherings.subtitleAm : gatherings.subtitleEn}
+                </p>
               </div>
               <Link
                 href="/events"
                 className="inline-flex items-center gap-1.5 text-sm font-bold text-secondary hover:underline"
               >
-                Full Calendar
+                {isAmh ? "ሙሉ ካሌንደር" : "Full Calendar"}
                 <MdArrowForward className="text-[18px]" />
               </Link>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {/* Event 1 */}
-              <div className="flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-shadow border border-surface-container-high/60 group">
-                <div className="relative h-48 bg-surface-container overflow-hidden">
-                  <img
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    alt="Campus worship night"
-                    src="https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=800&q=80"
-                  />
-                  <div className="absolute top-3 left-3 bg-primary text-on-primary px-3 py-1.5 rounded-xl text-center shadow-md">
-                    <span className="block uppercase font-bold text-[10px] text-secondary-fixed">
-                      OCT
-                    </span>
-                    <span className="block text-lg font-black leading-none">
-                      17
-                    </span>
-                  </div>
-                </div>
-                <div className="p-5 flex flex-col flex-1 justify-between gap-4">
-                  <div className="flex flex-col gap-1.5">
-                    <span className="text-xs font-semibold text-secondary">
-                      Worship &amp; Praise
-                    </span>
-                    <h3 className="text-lg font-bold text-on-surface">
-                      Campus Worship Night &amp; Testimonies
-                    </h3>
-                    <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-                      Join us for an uplifting evening of student-led acoustic worship, open mic
-                      faith stories, and quiet prayer ministry.
-                    </p>
-                    <div className="flex flex-col gap-1 pt-2 text-xs text-on-surface-variant">
-                      <span className="flex items-center gap-1.5">
-                        <MdSchedule className="text-[16px] text-secondary" />
-                        Friday, Oct 17 • 7:00 PM
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <MdLocationOn className="text-[16px] text-secondary" />
-                        ACT Central Chapel
-                      </span>
-                    </div>
-                  </div>
-                  <Link
-                    href="/events"
-                    className="w-full py-2 rounded-xl bg-surface-container text-center text-xs font-semibold text-on-surface hover:bg-surface-container-high transition-colors"
-                  >
-                    View Event Details
-                  </Link>
-                </div>
-              </div>
+              {gatherings.gatherings && gatherings.gatherings.length > 0 ? (
+                gatherings.gatherings.map((g, idx) => {
+                  const sampleImages = [
+                    "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80",
+                  ];
+                  const img = sampleImages[idx % sampleImages.length];
 
-              {/* Event 2 */}
-              <div className="flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-shadow border border-surface-container-high/60 group">
-                <div className="relative h-48 bg-surface-container overflow-hidden">
-                  <img
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    alt="Study retreat"
-                    src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80"
-                  />
-                  <div className="absolute top-3 left-3 bg-primary text-on-primary px-3 py-1.5 rounded-xl text-center shadow-md">
-                    <span className="block uppercase font-bold text-[10px] text-secondary-fixed">
-                      OCT
-                    </span>
-                    <span className="block text-lg font-black leading-none">
-                      21
-                    </span>
-                  </div>
-                </div>
-                <div className="p-5 flex flex-col flex-1 justify-between gap-4">
-                  <div className="flex flex-col gap-1.5">
-                    <span className="text-xs font-semibold text-secondary">
-                      Study &amp; Community
-                    </span>
-                    <h3 className="text-lg font-bold text-on-surface">
-                      Midterm Coffee &amp; Quiet Study Retreat
-                    </h3>
-                    <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-                      De-stress during exams with complimentary artisan coffee, snacks, silent
-                      study spaces, and periodic ten-minute prayer pauses.
-                    </p>
-                    <div className="flex flex-col gap-1 pt-2 text-xs text-on-surface-variant">
-                      <span className="flex items-center gap-1.5">
-                        <MdSchedule className="text-[16px] text-secondary" />
-                        Tuesday, Oct 21 • 2:00 PM
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <MdLocationOn className="text-[16px] text-secondary" />
-                        Student Commons Hall B
-                      </span>
+                  return (
+                    <div
+                      key={g.id || idx}
+                      className="flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-shadow border border-surface-container-high/60 group"
+                    >
+                      <div className="relative h-48 bg-surface-container overflow-hidden">
+                        <img
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          alt={isAmh ? g.titleAm : g.titleEn}
+                          src={img}
+                        />
+                      </div>
+                      <div className="p-5 flex flex-col flex-1 justify-between gap-4">
+                        <div className="flex flex-col gap-1.5">
+                          <span className="text-xs font-semibold text-secondary">
+                            {isAmh ? "የህብረት ፕሮግራም" : "Weekly Gathering"}
+                          </span>
+                          <h3 className="text-lg font-bold text-on-surface">
+                            {isAmh ? g.titleAm : g.titleEn}
+                          </h3>
+                          <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+                            {isAmh ? g.descAm : g.descEn}
+                          </p>
+                          <div className="flex flex-col gap-1 pt-2 text-xs text-on-surface-variant">
+                            <span className="flex items-center gap-1.5">
+                              <MdSchedule className="text-[16px] text-secondary" />
+                              {isAmh ? g.dayTimeAm : g.dayTimeEn}
+                            </span>
+                            <span className="flex items-center gap-1.5">
+                              <MdLocationOn className="text-[16px] text-secondary" />
+                              {isAmh ? g.locationAm : g.locationEn}
+                            </span>
+                          </div>
+                        </div>
+                        <Link
+                          href="/events"
+                          className="w-full py-2 rounded-xl bg-surface-container text-center text-xs font-semibold text-on-surface hover:bg-surface-container-high transition-colors"
+                        >
+                          {isAmh ? "ተጨማሪ ይመልከቱ" : "View Event Details"}
+                        </Link>
+                      </div>
                     </div>
-                  </div>
-                  <Link
-                    href="/events"
-                    className="w-full py-2 rounded-xl bg-surface-container text-center text-xs font-semibold text-on-surface hover:bg-surface-container-high transition-colors"
-                  >
-                    View Event Details
-                  </Link>
-                </div>
-              </div>
+                  );
+                })
+              ) : liveEvents.length > 0 ? (
+                liveEvents.slice(0, 3).map((event, idx) => {
+                  const sampleImages = [
+                    "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80",
+                  ];
+                  const img = event.image || sampleImages[idx % sampleImages.length];
 
-              {/* Event 3 */}
-              <div className="flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-shadow border border-surface-container-high/60 group">
-                <div className="relative h-48 bg-surface-container overflow-hidden">
-                  <img
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    alt="Welcome dinner"
-                    src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80"
-                  />
-                  <div className="absolute top-3 left-3 bg-primary text-on-primary px-3 py-1.5 rounded-xl text-center shadow-md">
-                    <span className="block uppercase font-bold text-[10px] text-secondary-fixed">
-                      OCT
-                    </span>
-                    <span className="block text-lg font-black leading-none">
-                      25
-                    </span>
-                  </div>
-                </div>
-                <div className="p-5 flex flex-col flex-1 justify-between gap-4">
-                  <div className="flex flex-col gap-1.5">
-                    <span className="text-xs font-semibold text-secondary">
-                      Social &amp; Hospitality
-                    </span>
-                    <h3 className="text-lg font-bold text-on-surface">
-                      Freshman &amp; Sophomore Welcome Dinner
-                    </h3>
-                    <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-                      Free catered dinner for all first- and second-year students. Meet chapter
-                      leaders, find a small group, and win door prizes.
-                    </p>
-                    <div className="flex flex-col gap-1 pt-2 text-xs text-on-surface-variant">
-                      <span className="flex items-center gap-1.5">
-                        <MdSchedule className="text-[16px] text-secondary" />
-                        Saturday, Oct 25 • 6:00 PM
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <MdLocationOn className="text-[16px] text-secondary" />
-                        Fellowship Dining Lounge
-                      </span>
+                  return (
+                    <div
+                      key={event.id}
+                      className="flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-shadow border border-surface-container-high/60 group"
+                    >
+                      <div className="relative h-48 bg-surface-container overflow-hidden">
+                        <img
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          alt={isAmh ? event.titleAm || event.title : event.title}
+                          src={img}
+                        />
+                        <div className="absolute top-3 left-3 bg-primary text-on-primary px-3 py-1.5 rounded-xl text-center shadow-md">
+                          <span className="block uppercase font-bold text-[10px] text-secondary-fixed">
+                            {event.category || "EVENT"}
+                          </span>
+                          <span className="block text-sm font-black leading-none">
+                            {event.dateStr || event.date || "Upcoming"}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="p-5 flex flex-col flex-1 justify-between gap-4">
+                        <div className="flex flex-col gap-1.5">
+                          <span className="text-xs font-semibold text-secondary">
+                            {event.category || (isAmh ? "የህብረት ፕሮግራም" : "Weekly Gathering")}
+                          </span>
+                          <h3 className="text-lg font-bold text-on-surface">
+                            {isAmh ? event.titleAm || event.title : event.title}
+                          </h3>
+                          <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed line-clamp-3">
+                            {isAmh ? event.descriptionAm || event.description : event.description}
+                          </p>
+                          <div className="flex flex-col gap-1 pt-2 text-xs text-on-surface-variant">
+                            {event.time && (
+                              <span className="flex items-center gap-1.5">
+                                <MdSchedule className="text-[16px] text-secondary" />
+                                {event.time}
+                              </span>
+                            )}
+                            <span className="flex items-center gap-1.5">
+                              <MdLocationOn className="text-[16px] text-secondary" />
+                              {event.location || (isAmh ? "የአክሽን ማዕከላዊ አዳራሽ" : "Main Campus")}
+                            </span>
+                          </div>
+                        </div>
+                        <Link
+                          href="/events"
+                          className="w-full py-2 rounded-xl bg-surface-container text-center text-xs font-semibold text-on-surface hover:bg-surface-container-high transition-colors"
+                        >
+                          {isAmh ? "ተጨማሪ ይመልከቱ" : "View Event Details"}
+                        </Link>
+                      </div>
                     </div>
-                  </div>
+                  );
+                })
+              ) : (
+                <div className="col-span-full p-8 rounded-3xl bg-surface-container-lowest border border-surface-container-high/60 text-center">
+                  <p className="text-xs text-on-surface-variant">
+                    {isAmh ? "በቅርቡ የሚካሄዱ ፕሮግራሞች ይለጠፋሉ።" : "New fellowship gatherings and events will be posted soon."}
+                  </p>
                   <Link
                     href="/events"
-                    className="w-full py-2 rounded-xl bg-surface-container text-center text-xs font-semibold text-on-surface hover:bg-surface-container-high transition-colors"
+                    className="inline-block mt-3 px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold hover:bg-primary-container"
                   >
-                    View Event Details
+                    {isAmh ? "ሁሉንም መርሐግብራት ይመልከቱ" : "Check Event Calendar"}
                   </Link>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </section>
@@ -435,89 +466,66 @@ export default function HomePage() {
             <div className="flex items-center justify-between mb-8">
               <div>
                 <span className="text-xs font-bold uppercase tracking-widest text-secondary">
-                  News &amp; Updates
+                  {isAmh ? "ዜና እና ማስታወቂያዎች" : "News & Updates"}
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-bold text-on-surface">
-                  Latest Announcements
+                  {isAmh ? "የቅርብ ጊዜ ማስታወቂያዎች" : "Latest Announcements"}
                 </h2>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-surface-container-lowest p-6 rounded-2xl shadow-xs border border-surface-container-high/50 flex flex-col justify-between">
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between text-xs text-on-surface-variant">
-                    <span className="px-2.5 py-0.5 rounded-full bg-surface-container font-medium">
-                      Retreats
-                    </span>
-                    <span>Oct 10, 2025</span>
+              {liveAnnouncements.length > 0 ? (
+                liveAnnouncements.slice(0, 3).map((ann) => (
+                  <div
+                    key={ann.id}
+                    className="bg-surface-container-lowest p-6 rounded-2xl shadow-xs border border-surface-container-high/50 flex flex-col justify-between"
+                  >
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center justify-between text-xs text-on-surface-variant">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full font-medium ${
+                            ann.priority === "high"
+                              ? "bg-rose-500/10 text-rose-600"
+                              : "bg-surface-container text-on-surface"
+                          }`}
+                        >
+                          {ann.priority === "high"
+                            ? isAmh
+                              ? "አስቸኳይ"
+                              : "Priority"
+                            : isAmh
+                            ? "ማስታወቂያ"
+                            : "Bulletin"}
+                        </span>
+                        <span>{ann.date || "Recent"}</span>
+                      </div>
+                      <h3 className="text-base font-bold text-on-surface mt-1">
+                        {isAmh ? ann.titleAm || ann.titleEn : ann.titleEn}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed line-clamp-4">
+                        {isAmh ? ann.bodyAm || ann.bodyEn : ann.bodyEn}
+                      </p>
+                    </div>
+                    <Link
+                      href="/events"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-secondary hover:underline pt-4"
+                    >
+                      {isAmh ? "ተጨማሪ አንብብ" : "Read More"}
+                      <MdArrowForward className="text-[16px]" />
+                    </Link>
                   </div>
-                  <h3 className="text-base font-bold text-on-surface mt-1">
-                    Fall Retreat 2025 Registration Now Open
-                  </h3>
-                  <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-                    Escape campus noise for a mountain retreat packed with fireside devotionals,
-                    lake hikes, and unforgettable memories. Early bird rates available!
+                ))
+              ) : (
+                <div className="col-span-full p-8 rounded-2xl bg-surface-container-lowest border border-surface-container-high/50 text-center">
+                  <MdCampaign className="text-[32px] text-secondary mx-auto mb-2 opacity-60" />
+                  <p className="text-xs text-on-surface-variant">
+                    {isAmh
+                      ? "በአሁኑ ሰዓት ንቁ ማስታወቂያ የለም። አዳዲስ ዜናዎች ሲኖሩ እዚህ ይለጠፋሉ።"
+                      : "No active announcements right now. Check back soon for fellowship updates!"}
                   </p>
                 </div>
-                <Link
-                  href="/events"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-secondary hover:underline pt-4"
-                >
-                  Read More
-                  <MdArrowForward className="text-[16px]" />
-                </Link>
-              </div>
-
-              <div className="bg-surface-container-lowest p-6 rounded-2xl shadow-xs border border-surface-container-high/50 flex flex-col justify-between">
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between text-xs text-on-surface-variant">
-                    <span className="px-2.5 py-0.5 rounded-full bg-surface-container font-medium">
-                      Leadership
-                    </span>
-                    <span>Oct 6, 2025</span>
-                  </div>
-                  <h3 className="text-base font-bold text-on-surface mt-1">
-                    Volunteer Mentors Needed for First-Year Discipleship
-                  </h3>
-                  <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-                    Upperclassmen interested in walking alongside new students in weekly
-                    one-on-one mentorship are invited to apply for the mentorship cohort.
-                  </p>
-                </div>
-                <Link
-                  href="/join-apply"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-secondary hover:underline pt-4"
-                >
-                  Read More
-                  <MdArrowForward className="text-[16px]" />
-                </Link>
-              </div>
-
-              <div className="bg-surface-container-lowest p-6 rounded-2xl shadow-xs border border-surface-container-high/50 flex flex-col justify-between">
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between text-xs text-on-surface-variant">
-                    <span className="px-2.5 py-0.5 rounded-full bg-surface-container font-medium">
-                      Small Groups
-                    </span>
-                    <span>Oct 1, 2025</span>
-                  </div>
-                  <h3 className="text-base font-bold text-on-surface mt-1">
-                    New Semester Weekly Bible Study Groups Announced
-                  </h3>
-                  <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-                    Over 24 small groups are meeting across dorm lounges, campus dining halls,
-                    and nearby student housing. Find your weekly circle today.
-                  </p>
-                </div>
-                <Link
-                  href="/bible-prayer"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-secondary hover:underline pt-4"
-                >
-                  Read More
-                  <MdArrowForward className="text-[16px]" />
-                </Link>
-              </div>
+              )}
             </div>
           </div>
         </section>
@@ -617,33 +625,32 @@ export default function HomePage() {
         </section>
 
         {/* 8. JOIN CTA BANNER */}
-        <section className="w-full py-16 bg-[#0F172A] text-white">
+        <section className="w-full py-16 bg-[#121a2d] text-white">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-secondary-container/20 border border-secondary/30 flex items-center justify-center text-secondary-fixed">
+            <div className="w-14 h-14 rounded-2xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
               <MdFavorite className="text-[30px]" />
             </div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white max-w-2xl">
-              Be Part of the Fellowship. Find genuine community this semester.
+              {isAmh ? cta.headlineAm : cta.headlineEn}
             </h2>
             <p className="text-sm sm:text-base text-gray-300 max-w-xl leading-relaxed">
-              Whether you want to join a weekly bible study, become a prayer partner,
-              or help lead campus outreach, there is a place reserved just for you.
+              {isAmh ? cta.descriptionAm : cta.descriptionEn}
             </p>
             <div className="pt-2 flex flex-wrap justify-center gap-3">
               <Link
                 href="/join-apply"
-                className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-secondary text-on-secondary text-sm font-bold hover:bg-secondary-container hover:text-on-secondary-container transition-all shadow-md"
+                className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-primary text-on-primary text-sm font-bold hover:bg-primary/90 transition-all shadow-md"
               >
-                Apply Now
+                {isAmh ? cta.applyButtonTextAm : cta.applyButtonTextEn}
               </Link>
               <a
-                href="https://t.me/ACT_FELLOW"
+                href={cta.telegramUrl || "https://t.me/ACT_FELLOW"}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition-all border border-white/20"
               >
                 <MdSend className="text-[18px]" />
-                Telegram Group
+                {isAmh ? cta.telegramButtonTextAm : cta.telegramButtonTextEn}
               </a>
             </div>
           </div>

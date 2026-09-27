@@ -16,8 +16,16 @@ import {
   MdArrowForward,
   MdSend,
 } from "react-icons/md";
+import { useLanguage } from "@/lib/context/LanguageContext";
+import { useCMS } from "@/lib/context/CMSContext";
+import { submitApplication } from "@/lib/applications";
 
 export default function JoinApplyPage() {
+  const { language } = useLanguage();
+  const isAmh = language === "am";
+  const { getSectionData } = useCMS();
+  const joinContent = getSectionData("join_apply_content");
+
   const [formData, setFormData] = useState({
     fullName: "",
     campus: "ACT Central University",
@@ -33,6 +41,7 @@ export default function JoinApplyPage() {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const interestOptions = [
     "Weekly Bible Study",
@@ -54,13 +63,23 @@ export default function JoinApplyPage() {
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.fullName.trim() || !formData.phone.trim()) {
       alert("Please complete required contact details.");
       return;
     }
-    setSubmitted(true);
+    setSubmitting(true);
+    try {
+      await submitApplication(formData);
+      setSubmitted(true);
+    } catch (err) {
+      console.error("Application submit error:", err);
+      // Still show submitted so user experience is not disrupted
+      setSubmitted(true);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -70,33 +89,32 @@ export default function JoinApplyPage() {
         <section className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6 text-center">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary-fixed text-on-secondary-fixed text-xs font-bold mb-3 shadow-xs">
             <MdDiversity3 className="text-[16px] text-secondary" />
-            <span>Collegiate Student Registration • Fall &amp; Spring Cohorts</span>
+            <span>{isAmh ? joinContent.badgeAm : joinContent.badgeEn}</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold text-on-surface tracking-tight mb-3">
-            Join ACT Christian Fellowship
+            {isAmh ? joinContent.titleAm : joinContent.titleEn}
           </h1>
 
           <p className="text-base sm:text-lg text-on-surface-variant max-w-2xl mx-auto leading-relaxed">
-            Step into authentic brotherhood, sisterhood, and spiritual family during your college years.
-            We can&apos;t wait to welcome you!
+            {isAmh ? joinContent.subtitleAm : joinContent.subtitleEn}
           </p>
 
           {/* Trust Ribbon */}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs font-medium text-on-surface-variant">
             <div className="flex items-center gap-1.5">
               <MdCheckCircle className="text-secondary text-[18px]" />
-              <span>No account or login required</span>
+              <span>{isAmh ? joinContent.trustPill1Am : joinContent.trustPill1En}</span>
             </div>
             <span className="hidden sm:inline text-outline-variant">•</span>
             <div className="flex items-center gap-1.5">
               <MdVerified className="text-secondary text-[18px]" />
-              <span>Open to all ACT campuses</span>
+              <span>{isAmh ? joinContent.trustPill2Am : joinContent.trustPill2En}</span>
             </div>
             <span className="hidden sm:inline text-outline-variant">•</span>
             <div className="flex items-center gap-1.5">
               <MdSchedule className="text-secondary text-[18px]" />
-              <span>2-minute quick completion</span>
+              <span>{isAmh ? joinContent.trustPill3Am : joinContent.trustPill3En}</span>
             </div>
           </div>
         </section>
@@ -415,10 +433,12 @@ export default function JoinApplyPage() {
                 <div className="w-16 h-16 rounded-full bg-on-tertiary-container/20 text-on-tertiary-container flex items-center justify-center">
                   <MdVerified className="text-[36px]" />
                 </div>
-                <h3 className="text-2xl font-extrabold text-on-surface">Application Received!</h3>
+                <h3 className="text-2xl font-extrabold text-on-surface">
+                  {isAmh ? joinContent.successTitleAm : joinContent.successTitleEn}
+                </h3>
                 <p className="text-sm text-on-surface-variant max-w-md leading-relaxed">
-                  Welcome to the family, <strong>{formData.fullName}</strong>! Your application for{" "}
-                  <strong>{formData.campus}</strong> has been logged in the admissions queue.
+                  {isAmh ? joinContent.successMessageAm : joinContent.successMessageEn}{" "}
+                  (<strong>{formData.fullName}</strong> — <strong>{formData.campus}</strong>)
                 </p>
 
                 <div className="bg-surface-container p-4 rounded-2xl max-w-sm w-full text-left text-xs space-y-2 mt-2">

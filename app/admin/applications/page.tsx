@@ -10,118 +10,41 @@ import {
   MdCheck,
   MdClose,
 } from "react-icons/md";
-
-interface Application {
-  id: string;
-  name: string;
-  campus: string;
-  department: string;
-  year: string;
-  phone: string;
-  telegram: string;
-  gender: string;
-  appliedDate: string;
-  status: "pending" | "approved" | "rejected";
-  spiritualJourney: string;
-  interests: string[];
-  notes: string;
-}
-
-const mockApplications: Application[] = [
-  {
-    id: "APP-1029",
-    name: "Maya Tesfaye",
-    campus: "North Campus",
-    department: "Computer Science",
-    year: "Year 1",
-    phone: "+251 91 123 4567",
-    telegram: "@maya_t",
-    gender: "Female",
-    appliedDate: "Today, 10:14 AM",
-    status: "pending",
-    spiritualJourney: "Committed believer eager to find a supportive Christian community in tech.",
-    interests: ["Weekly Bible Study", "Campus Praise Nights", "Upperclassmen Mentorship"],
-    notes: "Would love to lead acoustic guitar for dorm worship nights.",
-  },
-  {
-    id: "APP-1028",
-    name: "Yared Bekele",
-    campus: "Downtown Campus",
-    department: "Business & Econ",
-    year: "Year 2",
-    phone: "+251 92 234 5678",
-    telegram: "@yared_b",
-    gender: "Male",
-    appliedDate: "Today, 08:30 AM",
-    status: "pending",
-    spiritualJourney: "Looking for ethical business mentorship and campus prayer circles.",
-    interests: ["Weekly Bible Study", "Community Outreach & Volunteering"],
-    notes: "Can help coordinate finance for campus outreach food drives.",
-  },
-  {
-    id: "APP-1027",
-    name: "Selamawit Girma",
-    campus: "West Science Center",
-    department: "Medicine & Health",
-    year: "Year 1",
-    phone: "+251 93 345 6789",
-    telegram: "@selam_g",
-    gender: "Female",
-    appliedDate: "Yesterday, 04:15 PM",
-    status: "pending",
-    spiritualJourney: "Seeking balance between rigorous pre-med courses and quiet devotional prayer.",
-    interests: ["Prayer Walks & Intercession", "Weekly Bible Study"],
-    notes: "Prefer study circles on Friday evenings.",
-  },
-  {
-    id: "APP-1026",
-    name: "Dawit Alemu",
-    campus: "North Campus",
-    department: "Civil Engineering",
-    year: "Year 3",
-    phone: "+251 94 456 7890",
-    telegram: "@dawit_eng",
-    gender: "Male",
-    appliedDate: "Oct 12, 2025",
-    status: "approved",
-    spiritualJourney: "Active in high school youth fellowship, now stepping into college cell group leading.",
-    interests: ["Campus Praise Nights", "Upperclassmen Mentorship"],
-    notes: "Has 2 years previous small group facilitation experience.",
-  },
-  {
-    id: "APP-1025",
-    name: "Bethlehem Tadesse",
-    campus: "Downtown Campus",
-    department: "Computer Science",
-    year: "Year 2",
-    phone: "+251 95 567 8901",
-    telegram: "@beth_tad",
-    gender: "Female",
-    appliedDate: "Oct 11, 2025",
-    status: "approved",
-    spiritualJourney: "Loves serving in audio/tech and graphic design for collegiate broadcasts.",
-    interests: ["Creative Arts & Tech Media", "Weekly Bible Study"],
-    notes: "Available for live stream management during Friday nights.",
-  },
-  {
-    id: "APP-1024",
-    name: "Daniel Kassa",
-    campus: "West Science Center",
-    department: "Engineering",
-    year: "Year 4",
-    phone: "+251 96 678 9012",
-    telegram: "@daniel_k",
-    gender: "Male",
-    appliedDate: "Oct 10, 2025",
-    status: "rejected",
-    spiritualJourney: "Graduate applicant seeking non-collegiate program affiliation.",
-    interests: ["Community Outreach"],
-    notes: "Advised to connect with post-grad city fellowship instead.",
-  },
-];
+import { useLanguage } from "@/lib/context/LanguageContext";
+import { useAuth } from "@/lib/context/AuthContext";
+import { canAccessModule, hasPermission } from "@/lib/permissions";
+import AccessDenied from "@/components/admin/AccessDenied";
+import {
+  subscribeApplications,
+  updateApplicationStatus,
+  type Application,
+} from "@/lib/applications";
+import { createMember } from "@/lib/members";
+import { logAuditEvent } from "@/lib/audit";
 
 export default function ApplicationsPage() {
-  const [applications, setApplications] = useState<Application[]>(mockApplications);
+  const { adminUser } = useAuth();
+  const { t, language } = useLanguage();
+  const isAmh = language === "am";
+
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  React.useEffect(() => {
+    const unsub = subscribeApplications((apps) => {
+      setApplications(apps);
+      setLoading(false);
+    });
+    return () => unsub();
+  }, []);
+
+  if (!canAccessModule(adminUser, "applications")) {
+    return <AccessDenied module="applications" />;
+  }
+
+  const canApprove = hasPermission(adminUser, "applications", "approve");
+  const canReject = hasPermission(adminUser, "applications", "reject");
+  const canExport = hasPermission(adminUser, "applications", "export");
   const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [deptFilter, setDeptFilter] = useState("");
@@ -139,7 +62,7 @@ export default function ApplicationsPage() {
         const q = searchQuery.toLowerCase();
         const matchesName = app.name.toLowerCase().includes(q);
         const matchesPhone = app.phone.includes(q);
-        const matchesTelegram = app.telegram.toLowerCase().includes(q);
+        const matchesTelegram = (app.telegram || "").toLowerCase().includes(q);
         const matchesDept = app.department.toLowerCase().includes(q);
         if (!matchesName && !matchesPhone && !matchesTelegram && !matchesDept) return false;
       }
@@ -156,12 +79,41 @@ export default function ApplicationsPage() {
     };
   }, [applications]);
 
-  const updateStatus = (id: string, status: "approved" | "rejected") => {
-    setApplications((prev) =>
-      prev.map((app) => (app.id === id ? { ...app, status } : app))
-    );
-    if (selectedApp?.id === id) {
-      setSelectedApp((prev) => (prev ? { ...prev, status } : null));
+  const updateStatus = async (id: string, status: "approved" | "rejected") => {
+    if (!adminUser) return;
+    const target = applications.find((a) => a.id === id);
+    if (!target) return;
+
+    try {
+      await updateApplicationStatus(id, status, adminUser.email);
+      if (status === "approved") {
+        await createMember({
+          name: target.fullName || target.name,
+          email: target.email,
+          phone: target.phone,
+          department: target.department,
+          year: target.year,
+          ministryTeam: "General",
+          joinedDate: new Date().toLocaleDateString(),
+          status: "active",
+        });
+      }
+      if (selectedApp?.id === id) {
+        setSelectedApp((prev) => (prev ? { ...prev, status } : null));
+      }
+      await logAuditEvent({
+        actorUid: adminUser.uid,
+        actorEmail: adminUser.email,
+        actorName: adminUser.displayName,
+        actorRole: adminUser.role,
+        action: status === "approved" ? "APPROVE_APPLICATION" : "REJECT_APPLICATION",
+        module: "applications",
+        targetId: id,
+        details: `${status === "approved" ? "Approved" : "Rejected"} fellowship application for ${target.name} (${target.department}).`,
+      });
+    } catch (err) {
+      console.error("Error updating application:", err);
+      alert("Failed to update application status.");
     }
   };
 
@@ -192,14 +144,15 @@ export default function ApplicationsPage() {
         <div>
           <div className="flex items-center gap-1.5 text-secondary text-xs uppercase tracking-wider font-bold mb-1">
             <MdVerifiedUser className="text-[16px]" />
-            <span>Admissions &amp; Registry Portal</span>
+            <span>{isAmh ? "የመግቢያና የምዝገባ ፖርታል" : "Admissions & Registry Portal"}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
-            Application Management
+            {t("admin_applications")}
           </h1>
           <p className="text-xs sm:text-sm text-on-surface-variant max-w-2xl mt-1 leading-relaxed">
-            Review student membership applications from ACT-affiliated universities, verify fellowship eligibility,
-            and manage onboarding dispatches.
+            {isAmh
+              ? "የዩኒቨርሲቲ ተማሪዎችን አባልነት ማመልከቻ ይገምግሙ፣ የህብረት ብቃትን ያረጋግጡ እና አቀባበል ያድርጉ።"
+              : "Review student membership applications from ACT-affiliated universities, verify fellowship eligibility, and manage onboarding dispatches."}
           </p>
         </div>
 
@@ -210,14 +163,14 @@ export default function ApplicationsPage() {
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 shadow-xs hover:shadow text-on-surface text-xs font-semibold transition-all"
           >
             <MdFileDownload className="text-[18px] text-secondary" />
-            <span>Export CSV</span>
+            <span>{t("export_csv")}</span>
           </button>
           <button
-            onClick={() => alert("Batch welcome broadcast scheduled for all approved applicants.")}
+            onClick={() => alert(isAmh ? "ለጸደቁ ተማሪዎች የቴሌግራም አቀባበል ተልኳል።" : "Batch welcome broadcast scheduled for all approved applicants.")}
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container shadow-xs transition-all"
           >
             <MdSend className="text-[18px]" />
-            <span>Batch Welcome</span>
+            <span>{t("batch_welcome")}</span>
           </button>
         </div>
       </div>
@@ -226,10 +179,10 @@ export default function ApplicationsPage() {
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-surface-container-lowest p-2 rounded-2xl border border-surface-container-high/60 shadow-xs">
         <div className="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0">
           {[
-            { id: "all", label: "All Applications", count: counts.all, color: "bg-surface-container text-on-surface-variant" },
-            { id: "pending", label: "Pending Review", count: counts.pending, color: "bg-secondary-fixed text-on-secondary-fixed font-bold" },
-            { id: "approved", label: "Approved", count: counts.approved, color: "bg-tertiary-fixed text-on-tertiary-fixed font-bold" },
-            { id: "rejected", label: "Rejected", count: counts.rejected, color: "bg-error-container text-error font-bold" },
+            { id: "all", label: isAmh ? "ሁሉም ማመልከቻዎች" : "All Applications", count: counts.all, color: "bg-surface-container text-on-surface-variant" },
+            { id: "pending", label: isAmh ? "ተጠባባቂ" : "Pending Review", count: counts.pending, color: "bg-secondary-fixed text-on-secondary-fixed font-bold" },
+            { id: "approved", label: isAmh ? "የጸደቀ" : "Approved", count: counts.approved, color: "bg-tertiary-fixed text-on-tertiary-fixed font-bold" },
+            { id: "rejected", label: isAmh ? "ውድቅ የተደረገ" : "Rejected", count: counts.rejected, color: "bg-error-container text-error font-bold" },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -250,7 +203,7 @@ export default function ApplicationsPage() {
 
         <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-container-low text-on-surface-variant text-xs">
           <span className="w-2 h-2 rounded-full bg-on-tertiary-container animate-pulse"></span>
-          <span>Live Admissions Queue Sync</span>
+          <span>{isAmh ? "የማመልከቻዎች የቀጥታ ዝውውር" : "Live Admissions Queue Sync"}</span>
         </div>
       </div>
 
@@ -263,7 +216,7 @@ export default function ApplicationsPage() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by student name, phone, telegram, or department..."
+            placeholder={isAmh ? "በተማሪ ስም፣ ስልክ፣ ቴሌግራም ወይም ዲፓርትመንት ፈልግ..." : "Search by student name, phone, telegram, or department..."}
             className="w-full h-10 pl-9 pr-4 rounded-xl bg-surface-container-low text-xs text-on-surface placeholder:text-on-surface-variant/70 border border-surface-container-high/50 focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
@@ -275,7 +228,7 @@ export default function ApplicationsPage() {
             onChange={(e) => setDeptFilter(e.target.value)}
             className="flex-1 sm:w-44 h-10 px-3 rounded-xl bg-surface-container-low text-xs border border-surface-container-high/50 focus:outline-none cursor-pointer"
           >
-            <option value="">Department: All</option>
+            <option value="">{isAmh ? "ዲፓርትመንት፡ ሁሉም" : "Department: All"}</option>
             <option value="Computer Science">Computer Science</option>
             <option value="Business">Business</option>
             <option value="Engineering">Engineering</option>
@@ -287,7 +240,7 @@ export default function ApplicationsPage() {
             onChange={(e) => setYearFilter(e.target.value)}
             className="flex-1 sm:w-36 h-10 px-3 rounded-xl bg-surface-container-low text-xs border border-surface-container-high/50 focus:outline-none cursor-pointer"
           >
-            <option value="">Year: All</option>
+            <option value="">{isAmh ? "ዓመት፡ ሁሉም" : "Year: All"}</option>
             <option value="Year 1">Year 1</option>
             <option value="Year 2">Year 2</option>
             <option value="Year 3">Year 3</option>
@@ -299,9 +252,9 @@ export default function ApplicationsPage() {
             onChange={(e) => setGenderFilter(e.target.value)}
             className="flex-1 sm:w-32 h-10 px-3 rounded-xl bg-surface-container-low text-xs border border-surface-container-high/50 focus:outline-none cursor-pointer"
           >
-            <option value="">Gender: All</option>
-            <option value="Female">Female</option>
-            <option value="Male">Male</option>
+            <option value="">{isAmh ? "ጾታ፡ ሁሉም" : "Gender: All"}</option>
+            <option value="Female">{isAmh ? "ሴት" : "Female"}</option>
+            <option value="Male">{isAmh ? "ወንድ" : "Male"}</option>
           </select>
 
           <button
@@ -312,7 +265,7 @@ export default function ApplicationsPage() {
               setGenderFilter("");
               setStatusFilter("all");
             }}
-            title="Reset Filters"
+            title={isAmh ? "ማጣሪያዎችን አጽዳ" : "Reset Filters"}
             className="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors"
           >
             <MdRestartAlt className="text-[18px]" />
@@ -326,17 +279,30 @@ export default function ApplicationsPage() {
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-surface-container-high bg-surface-container-low/40 text-on-surface-variant uppercase tracking-wider font-semibold">
-                <th className="py-3.5 px-4">Applicant ID &amp; Name</th>
-                <th className="py-3.5 px-4">Campus Chapter</th>
-                <th className="py-3.5 px-4">Department &amp; Year</th>
-                <th className="py-3.5 px-4">Contact (Phone/Telegram)</th>
-                <th className="py-3.5 px-4">Date Applied</th>
-                <th className="py-3.5 px-4">Status</th>
-                <th className="py-3.5 px-4 text-right">Actions</th>
+                <th className="py-3.5 px-4">{isAmh ? "መለያ ቁጥርና ስም" : "Applicant ID & Name"}</th>
+                <th className="py-3.5 px-4">{isAmh ? "የግቢ ክፍል" : "Campus Chapter"}</th>
+                <th className="py-3.5 px-4">{isAmh ? "ፋካልቲና ዓመት" : "Department & Year"}</th>
+                <th className="py-3.5 px-4">{isAmh ? "ግንኙነት" : "Contact (Phone/Telegram)"}</th>
+                <th className="py-3.5 px-4">{isAmh ? "የቀረበበት ቀን" : "Date Applied"}</th>
+                <th className="py-3.5 px-4">{t("status")}</th>
+                <th className="py-3.5 px-4 text-right">{t("actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-surface-container-high/40">
-              {filteredApps.map((app) => (
+              {loading ? (
+                <tr>
+                  <td colSpan={7} className="py-12 text-center text-xs text-on-surface-variant animate-pulse">
+                    Loading student intake applications from Firestore...
+                  </td>
+                </tr>
+              ) : filteredApps.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-12 text-center text-xs text-on-surface-variant">
+                    No applications found matching your criteria.
+                  </td>
+                </tr>
+              ) : (
+                filteredApps.map((app) => (
                 <tr key={app.id} className="hover:bg-surface-container-low/50 transition-colors">
                   <td className="py-3.5 px-4">
                     <button
@@ -367,7 +333,11 @@ export default function ApplicationsPage() {
                           : "bg-error-container text-error"
                       }`}
                     >
-                      {app.status}
+                      {app.status === "pending"
+                        ? t("pending")
+                        : app.status === "approved"
+                        ? t("approved")
+                        : t("rejected")}
                     </span>
                   </td>
                   <td className="py-3.5 px-4 text-right">
@@ -376,20 +346,20 @@ export default function ApplicationsPage() {
                         onClick={() => setSelectedApp(app)}
                         className="px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface text-[11px] font-semibold transition-colors"
                       >
-                        Review
+                        {t("review")}
                       </button>
                       {app.status === "pending" && (
                         <>
                           <button
                             onClick={() => updateStatus(app.id, "approved")}
-                            title="Approve"
+                            title={t("approve")}
                             className="p-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed hover:opacity-90"
                           >
                             <MdCheck className="text-[16px]" />
                           </button>
                           <button
                             onClick={() => updateStatus(app.id, "rejected")}
-                            title="Decline"
+                            title={t("decline")}
                             className="p-1 rounded-lg bg-surface-container hover:bg-error-container text-on-surface-variant hover:text-error"
                           >
                             <MdClose className="text-[16px]" />
@@ -399,7 +369,7 @@ export default function ApplicationsPage() {
                     </div>
                   </td>
                 </tr>
-              ))}
+              )))}
             </tbody>
           </table>
         </div>
@@ -444,7 +414,7 @@ export default function ApplicationsPage() {
 
               <div className="grid grid-cols-2 gap-3 p-3 rounded-2xl bg-surface-container-low text-xs">
                 <div>
-                  <span className="text-on-surface-variant block text-[11px]">Phone:</span>
+                  <span className="text-on-surface-variant block text-[11px]">{isAmh ? "ስልክ:" : "Phone:"}</span>
                   <span className="font-semibold text-on-surface">{selectedApp.phone}</span>
                 </div>
                 <div>
@@ -452,44 +422,48 @@ export default function ApplicationsPage() {
                   <span className="font-semibold text-secondary">{selectedApp.telegram}</span>
                 </div>
                 <div>
-                  <span className="text-on-surface-variant block text-[11px]">Gender:</span>
+                  <span className="text-on-surface-variant block text-[11px]">{isAmh ? "ጾታ:" : "Gender:"}</span>
                   <span className="font-semibold text-on-surface">{selectedApp.gender}</span>
                 </div>
                 <div>
-                  <span className="text-on-surface-variant block text-[11px]">Submission Date:</span>
+                  <span className="text-on-surface-variant block text-[11px]">{isAmh ? "የቀረበበት ቀን:" : "Submission Date:"}</span>
                   <span className="font-semibold text-on-surface">{selectedApp.appliedDate}</span>
                 </div>
               </div>
 
               <div>
                 <h4 className="text-xs font-bold text-on-surface uppercase tracking-wider mb-1">
-                  Spiritual Journey &amp; Testimony
+                  {isAmh ? "መንፈሳዊ ጉዞ እና ምስክርነት" : "Spiritual Journey & Testimony"}
                 </h4>
                 <p className="text-xs sm:text-sm text-on-surface-variant bg-surface-container-low p-3.5 rounded-xl leading-relaxed">
-                  &ldquo;{selectedApp.spiritualJourney}&rdquo;
+                  &ldquo;{selectedApp.faithJourney || selectedApp.testimony || "No testimony submitted."}&rdquo;
                 </p>
               </div>
 
               <div>
                 <h4 className="text-xs font-bold text-on-surface uppercase tracking-wider mb-1">
-                  Areas of Interest
+                  {isAmh ? "የአገልግሎት ፍላጎት መስኮች" : "Areas of Interest"}
                 </h4>
                 <div className="flex flex-wrap gap-1.5">
-                  {selectedApp.interests.map((interest) => (
-                    <span
-                      key={interest}
-                      className="px-3 py-1 rounded-full bg-surface-container text-on-surface text-xs font-medium"
-                    >
-                      {interest}
-                    </span>
-                  ))}
+                  {(selectedApp.interests && selectedApp.interests.length > 0) ? (
+                    selectedApp.interests.map((interest) => (
+                      <span
+                        key={interest}
+                        className="px-3 py-1 rounded-full bg-surface-container text-on-surface text-xs font-medium"
+                      >
+                        {interest}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="text-xs text-on-surface-variant italic">General Fellowship</span>
+                  )}
                 </div>
               </div>
 
               {selectedApp.notes && (
                 <div>
                   <h4 className="text-xs font-bold text-on-surface uppercase tracking-wider mb-1">
-                    Student Notes &amp; Requests
+                    {isAmh ? "የተማሪው ተጨማሪ ማስታወሻዎች" : "Student Notes & Requests"}
                   </h4>
                   <p className="text-xs text-on-surface-variant italic">
                     {selectedApp.notes}
@@ -504,7 +478,7 @@ export default function ApplicationsPage() {
                   onClick={() => setSelectedApp(null)}
                   className="px-4 py-2 rounded-xl bg-surface-container text-xs font-semibold text-on-surface hover:bg-surface-container-high"
                 >
-                  Close
+                  {t("close")}
                 </button>
 
                 <div className="flex items-center gap-2">
@@ -515,7 +489,7 @@ export default function ApplicationsPage() {
                     }}
                     className="px-4 py-2 rounded-xl bg-surface-container hover:bg-error-container hover:text-error text-xs font-semibold transition-colors"
                   >
-                    Decline Application
+                    {isAmh ? "ማመልከቻውን ውድቅ አድርግ" : "Decline Application"}
                   </button>
                   <button
                     onClick={() => {
@@ -524,7 +498,7 @@ export default function ApplicationsPage() {
                     }}
                     className="px-5 py-2 rounded-xl bg-secondary text-on-secondary hover:bg-secondary-container hover:text-on-secondary-container text-xs font-bold shadow-xs transition-all"
                   >
-                    Approve &amp; Send Telegram Invite
+                    {isAmh ? "አጽድቅና የቴሌግራም ግብዣ ላክ" : "Approve & Send Telegram Invite"}
                   </button>
                 </div>
               </div>
