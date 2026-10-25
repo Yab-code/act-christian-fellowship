@@ -1,15 +1,4 @@
-import {
-  collection,
-  doc,
-  getDocs,
-  setDoc,
-  updateDoc,
-  deleteDoc,
-  query,
-  orderBy,
-  onSnapshot,
-} from "firebase/firestore";
-import { db } from "./firebase";
+import { supabase } from "./supabase";
 
 export interface MessageItem {
   id: string;
@@ -24,24 +13,26 @@ export interface MessageItem {
   createdAt: string;
 }
 
-const MESSAGES_COLLECTION = "contact_messages";
+const MESSAGES_TABLE = "contact_messages";
 
 /**
- * Fetch all contact messages from Firestore
+ * Fetch all contact messages from Supabase
  */
 export async function fetchContactMessages(): Promise<MessageItem[]> {
   try {
-    const q = query(
-      collection(db, MESSAGES_COLLECTION),
-      orderBy("createdAt", "desc")
-    );
-    const snap = await getDocs(q);
-    return snap.docs.map((docSnap) => ({
-      id: docSnap.id,
-      ...docSnap.data(),
-    })) as MessageItem[];
+    const { data, error } = await supabase
+      .from(MESSAGES_TABLE)
+      .select("*")
+      .order("createdAt", { ascending: false });
+
+    if (error) {
+      console.warn("Supabase fetchContactMessages error:", error.message);
+      return [];
+    }
+
+    return (data || []) as MessageItem[];
   } catch (err) {
-    console.error("Error fetching contact messages from Firestore:", err);
+    console.error("Error fetching contact messages from Supabase:", err);
     return [];
   }
 }
@@ -52,30 +43,29 @@ export async function fetchContactMessages(): Promise<MessageItem[]> {
 export function subscribeContactMessages(
   callback: (messages: MessageItem[]) => void
 ): () => void {
-  const q = query(
-    collection(db, MESSAGES_COLLECTION),
-    orderBy("createdAt", "desc")
-  );
-  return onSnapshot(
-    q,
-    (snap) => {
-      const msgs = snap.docs.map((docSnap) => ({
-        id: docSnap.id,
-        ...docSnap.data(),
-      })) as MessageItem[];
-      callback(msgs);
-    },
-    (err) => {
-      console.error("Firestore contact messages subscription error:", err);
-      callback([]);
-    }
-  );
+  fetchContactMessages().then((items) => callback(items));
+
+  const channel = supabase
+    .channel("realtime-messages")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: MESSAGES_TABLE },
+      async () => {
+        const refreshed = await fetchContactMessages();
+        callback(refreshed);
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
 }
 
 /**
- * Send a contact message (from public contact form) to Firestore
+ * Submit a contact message
  */
-export async function sendContactMessage(
+export async function submitContactMessage(
   data: Partial<MessageItem>
 ): Promise<string> {
   const id = `msg-${Date.now().toString(36)}`;
@@ -83,36 +73,59 @@ export async function sendContactMessage(
 
   const msgDoc: MessageItem = {
     id,
-    sender: data.sender || "Anonymous",
+    sender: data.sender || "Campus Student",
     email: data.email || "",
     phone: data.phone || "",
     subject: data.subject || "General Inquiry",
     message: data.message || "",
-    date: "Just now",
+    date: new Date().toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }),
     status: "unread",
     createdAt: now,
   };
 
-  await setDoc(doc(db, MESSAGES_COLLECTION, id), msgDoc);
+  const { error } = await supabase.from(MESSAGES_TABLE).insert(msgDoc);
+  if (error) {
+    console.warn("Supabase submitContactMessage error:", error.message);
+  }
   return id;
 }
 
-/**
- * Reply to a contact message in Firestore
- */
-export async function replyToContactMessage(
-  id: string,
-  replyText: string
-): Promise<void> {
-  await updateDoc(doc(db, MESSAGES_COLLECTION, id), {
-    status: "replied",
-    replyText,
-  });
-}
+export const sendContactMessage = submitContactMessage;
 
 /**
- * Delete a contact message from Firestore
+ * Mark message as replied
+ */
+export async function markMessageReplied(
+  id: string,
+  replyText?: string
+): Promise<void> {
+  const updates: Record<string, unknown> = {
+    status: "replied",
+    replyText: replyText || "Replied by Admin",
+  };
+
+  const { error } = await supabase
+    .from(MESSAGES_TABLE)
+    .update(updates)
+    .eq("id", id);
+
+  if (error) {
+    console.warn("Supabase markMessageReplied error:", error.message);
+  }
+}
+
+export const replyToContactMessage = markMessageReplied;
+
+/**
+ * Delete a message
  */
 export async function deleteContactMessage(id: string): Promise<void> {
-  await deleteDoc(doc(db, MESSAGES_COLLECTION, id));
+  const { error } = await supabase.from(MESSAGES_TABLE).delete().eq("id", id);
+  if (error) {
+    console.warn("Supabase deleteContactMessage error:", error.message);
+  }
 }

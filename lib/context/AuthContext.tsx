@@ -7,20 +7,14 @@ import React, {
   useState,
   useCallback,
 } from "react";
-import {
-  User as FirebaseUser,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  signOut as firebaseSignOut,
-} from "firebase/auth";
-import { auth, db } from "../firebase";
-import { doc, getDoc } from "firebase/firestore";
-import { AdminUser, UserRole } from "@/types/admin";
+import { User as SupabaseUser } from "@supabase/supabase-js";
+import { supabase } from "../supabase";
+import { AdminUser } from "@/types/admin";
 import { fetchAdminById, fetchAdmins, INITIAL_ADMINS } from "../admin";
 import { logAuditEvent } from "../audit";
 
 interface AuthContextType {
-  user: FirebaseUser | null;
+  user: SupabaseUser | null;
   adminUser: AdminUser | null;
   loading: boolean;
   error: string | null;
@@ -34,7 +28,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const CURRENT_ADMIN_STORAGE_KEY = "act_current_active_admin";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<FirebaseUser | null>(null);
+  const [user, setUser] = useState<SupabaseUser | null>(null);
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -56,32 +50,60 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Listen to Firebase Auth state
+  // Listen to Supabase Auth state
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
-      setUser(fbUser);
-      if (fbUser) {
+    // 1. Check active session immediately
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      const initialUser = session?.user || null;
+      setUser(initialUser);
+      if (!initialUser) {
+        const stored = localStorage.getItem(CURRENT_ADMIN_STORAGE_KEY);
+        if (!stored) {
+          setAdminUser(null);
+        }
+        setLoading(false);
+      }
+    }).catch(() => {
+      setLoading(false);
+    });
+
+    // 2. Subscribe to auth changes
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (event, session) => {
+      const supaUser = session?.user || null;
+      setUser(supaUser);
+
+      if (supaUser) {
         try {
-          // Look up in Firestore or local admin database
+          // Look up in Supabase admins table or local registered admins
           let adminDoc: AdminUser | null = null;
-          if (db) {
-            const snap = await getDoc(doc(db, "admins", fbUser.uid));
-            if (snap.exists()) {
-              adminDoc = snap.data() as AdminUser;
+          try {
+            const { data, error: fetchErr } = await supabase
+              .from("admins")
+              .select("*")
+              .eq("uid", supaUser.id)
+              .maybeSingle();
+
+            if (!fetchErr && data) {
+              adminDoc = data as AdminUser;
             }
+          } catch {
+            // fallback to fetchAdmins
           }
 
           if (!adminDoc) {
             // Check by email in registered admins
             const allAdmins = await fetchAdmins();
-            adminDoc = allAdmins.find(
-              (a) => a.email.toLowerCase() === fbUser.email?.toLowerCase()
-            ) || null;
+            adminDoc =
+              allAdmins.find(
+                (a) => a.email.toLowerCase() === supaUser.email?.toLowerCase()
+              ) || null;
           }
 
           if (!adminDoc) {
             // Reject unauthorized student or non-admin account
-            await firebaseSignOut(auth);
+            await supabase.auth.signOut();
             setUser(null);
             setAdminUser(null);
             localStorage.removeItem(CURRENT_ADMIN_STORAGE_KEY);
@@ -90,7 +112,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             );
           } else if (adminDoc.status === "inactive") {
             // Block inactive account
-            await firebaseSignOut(auth);
+            await supabase.auth.signOut();
             setUser(null);
             setAdminUser(null);
             localStorage.removeItem(CURRENT_ADMIN_STORAGE_KEY);
@@ -106,8 +128,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           console.error("Auth state lookup error:", err);
         }
       } else {
-        // If no firebase user and no manual demo session, clear
-        // but if demo admin session was set, keep it active
+        // If no auth session and no manual demo session, clear
         const stored = localStorage.getItem(CURRENT_ADMIN_STORAGE_KEY);
         if (!stored) {
           setAdminUser(null);
@@ -116,7 +137,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setLoading(false);
     });
 
-    return () => unsubscribe();
+    return () => {
+      subscription.unsubscribe();
+    };
   }, []);
 
   const refreshAdminProfile = useCallback(async () => {
@@ -138,13 +161,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setLoading(true);
 
     try {
-      // 1. Try Firebase Auth
-      let fbUser: FirebaseUser | null = null;
+      // 1. Try Supabase Auth
+      let supaUser: SupabaseUser | null = null;
       try {
-        const credential = await signInWithEmailAndPassword(auth, email.trim(), pass);
-        fbUser = credential.user;
+        const { data, error: authErr } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password: pass,
+        });
+        if (!authErr && data?.user) {
+          supaUser = data.user;
+          setUser(supaUser);
+        } else if (authErr) {
+          console.warn("Supabase Auth notice:", authErr.message);
+        }
       } catch (authErr: unknown) {
-        console.warn("Firebase Auth attempt notice:", (authErr as Error).message);
+        console.warn("Supabase Auth attempt notice:", (authErr as Error).message);
       }
 
       // 2. Fetch admin profile
@@ -155,7 +186,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       // If not in admins table -> Reject (No student accounts allowed)
       if (!targetAdmin) {
-        if (fbUser) await firebaseSignOut(auth);
+        if (supaUser) await supabase.auth.signOut();
         const errMsg =
           "Access Denied: This account is not registered as an ACT Fellowship Administrator. Student accounts are not permitted in the management portal.";
         setError(errMsg);
@@ -165,7 +196,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       // Check active status
       if (targetAdmin.status === "inactive") {
-        if (fbUser) await firebaseSignOut(auth);
+        if (supaUser) await supabase.auth.signOut();
         const errMsg =
           "Account Inactive: Your administrator access has been suspended. Please contact the Super Administrator.";
         setError(errMsg);
@@ -268,7 +299,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           details: `${adminUser.displayName} logged out.`,
         });
       }
-      await firebaseSignOut(auth);
+      await supabase.auth.signOut();
     } catch (err) {
       console.warn("SignOut error:", err);
     } finally {

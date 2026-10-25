@@ -1,15 +1,4 @@
-import {
-  collection,
-  doc,
-  getDocs,
-  setDoc,
-  updateDoc,
-  deleteDoc,
-  query,
-  orderBy,
-  onSnapshot,
-} from "firebase/firestore";
-import { db } from "./firebase";
+import { supabase } from "./supabase";
 
 export interface Application {
   id: string;
@@ -34,23 +23,27 @@ export interface Application {
   reviewedAt?: string;
 }
 
-const APPLICATIONS_COLLECTION = "applications";
+const APPLICATIONS_TABLE = "applications";
 
 /**
- * Fetch all applications from Firestore
+ * Fetch all applications from Supabase
  */
 export async function fetchApplications(): Promise<Application[]> {
   try {
-    const q = query(
-      collection(db, APPLICATIONS_COLLECTION),
-      orderBy("createdAt", "desc")
-    );
-    const snap = await getDocs(q);
-    return snap.docs.map((docSnap) => {
-      const data = docSnap.data();
+    const { data, error } = await supabase
+      .from(APPLICATIONS_TABLE)
+      .select("*")
+      .order("createdAt", { ascending: false });
+
+    if (error) {
+      console.warn("Supabase fetchApplications error:", error.message);
+      return [];
+    }
+
+    return (data || []).map((data: any) => {
       const fullName = data.fullName || data.name || "Anonymous";
       return {
-        id: docSnap.id,
+        id: data.id,
         ...data,
         name: fullName,
         fullName,
@@ -59,99 +52,108 @@ export async function fetchApplications(): Promise<Application[]> {
       } as Application;
     });
   } catch (err) {
-    console.error("Error fetching applications from Firestore:", err);
+    console.error("Error fetching applications from Supabase:", err);
     return [];
   }
 }
 
 /**
- * Real-time listener for applications
+ * Subscribe to applications in real-time
  */
 export function subscribeApplications(
-  callback: (apps: Application[]) => void
+  callback: (applications: Application[]) => void
 ): () => void {
-  const q = query(
-    collection(db, APPLICATIONS_COLLECTION),
-    orderBy("createdAt", "desc")
-  );
-  return onSnapshot(
-    q,
-    (snap) => {
-      const apps = snap.docs.map((docSnap) => {
-        const data = docSnap.data();
-        const fullName = data.fullName || data.name || "Anonymous";
-        return {
-          id: docSnap.id,
-          ...data,
-          name: fullName,
-          fullName,
-          year: data.year || data.yearOfStudy || "Year 1",
-          yearOfStudy: data.yearOfStudy || data.year || "Year 1",
-        } as Application;
-      });
-      callback(apps);
-    },
-    (err) => {
-      console.error("Firestore applications subscription error:", err);
-      callback([]);
-    }
-  );
+  fetchApplications().then((items) => callback(items));
+
+  const channel = supabase
+    .channel("realtime-applications")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: APPLICATIONS_TABLE },
+      async () => {
+        const refreshed = await fetchApplications();
+        callback(refreshed);
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
 }
 
 /**
- * Submit a new student application to Firestore
+ * Submit an intake application
  */
 export async function submitApplication(
   data: Partial<Application>
 ): Promise<string> {
-  const id = `APP-${Date.now().toString(36).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`;
+  const id = `app-${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 6)}`;
   const now = new Date().toISOString();
-  const fullName = data.fullName || data.name || "";
+  const fullName = (data.fullName || data.name || "").trim();
 
-  const applicationDoc: Application = {
+  const newApp: Application = {
     id,
-    fullName,
     name: fullName,
-    email: data.email || "",
-    phone: data.phone || "",
-    telegram: data.telegram || "",
-    campus: data.campus || "ACT Central University",
+    fullName,
+    email: (data.email || "").trim().toLowerCase(),
+    phone: (data.phone || "").trim(),
+    telegram: data.telegram?.trim() || "",
+    campus: data.campus || "ACT Central Campus",
     department: data.department || "General",
     year: data.year || data.yearOfStudy || "Year 1",
     yearOfStudy: data.yearOfStudy || data.year || "Year 1",
-    gender: data.gender || "Not Specified",
-    faithJourney: data.faithJourney || "",
-    interests: data.interests || [],
-    notes: data.notes || data.testimony || "",
-    testimony: data.testimony || data.notes || "",
-    appliedDate: "Just now",
+    gender: data.gender || "Unspecified",
+    faithJourney: data.faithJourney || "Seeking Fellowship",
+    interests: data.interests || ["Worship & Prayer"],
+    testimony: data.testimony || "",
+    notes: data.notes || "",
+    appliedDate: new Date().toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }),
     status: "pending",
     createdAt: now,
   };
 
-  await setDoc(doc(db, APPLICATIONS_COLLECTION, id), applicationDoc);
+  const { error } = await supabase.from(APPLICATIONS_TABLE).insert(newApp);
+  if (error) {
+    console.warn("Supabase submitApplication error:", error.message);
+  }
   return id;
 }
 
 /**
- * Update application status (approve or reject) in Firestore
+ * Update application status (approve / reject)
  */
 export async function updateApplicationStatus(
   id: string,
-  status: "approved" | "rejected",
-  reviewerEmail: string
+  status: "approved" | "rejected" | "pending",
+  reviewerName?: string
 ): Promise<void> {
-  const now = new Date().toISOString();
-  await updateDoc(doc(db, APPLICATIONS_COLLECTION, id), {
+  const updates: Record<string, unknown> = {
     status,
-    reviewedBy: reviewerEmail,
-    reviewedAt: now,
-  });
+    reviewedBy: reviewerName || "Super Administrator",
+    reviewedAt: new Date().toISOString(),
+  };
+
+  const { error } = await supabase
+    .from(APPLICATIONS_TABLE)
+    .update(updates)
+    .eq("id", id);
+
+  if (error) {
+    console.warn("Supabase updateApplicationStatus error:", error.message);
+  }
 }
 
 /**
- * Delete an application from Firestore
+ * Delete an application
  */
 export async function deleteApplication(id: string): Promise<void> {
-  await deleteDoc(doc(db, APPLICATIONS_COLLECTION, id));
+  const { error } = await supabase.from(APPLICATIONS_TABLE).delete().eq("id", id);
+  if (error) {
+    console.warn("Supabase deleteApplication error:", error.message);
+  }
 }

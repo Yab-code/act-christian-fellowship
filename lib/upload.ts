@@ -1,5 +1,4 @@
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { storage } from "./firebase";
+import { supabase } from "./supabase";
 
 /**
  * Converts a local File to a base64 Data URL
@@ -15,7 +14,7 @@ export function fileToBase64(file: File): Promise<string> {
 
 /**
  * Compresses and resizes an image client-side to be lightweight (~40-80KB)
- * so it works 100% free with Firestore without requiring a paid Firebase Storage plan.
+ * so it works reliably even if storage bucket is offline or unconfigured.
  */
 export async function compressImage(
   file: File,
@@ -66,27 +65,36 @@ export async function compressImage(
 
 /**
  * Uploads a local file:
- * - If Firebase Storage is available, uploads to storage bucket.
- * - If on Free Tier (No Storage Bucket), automatically compresses the image client-side to Base64 data URL so it stores directly in Firestore for 100% free.
+ * - Tries Supabase Storage bucket ('uploads').
+ * - If storage bucket is not available or errors, smoothly falls back to high-efficiency client-side compressed Data URL.
  */
 export async function uploadLocalPhoto(file: File, folder = "gallery"): Promise<string> {
-  // Try Firebase Storage if initialized
   try {
-    if (typeof window !== "undefined" && storage) {
+    if (typeof window !== "undefined" && supabase) {
       const sanitizedName = file.name.replace(/[^a-zA-Z0-9.-]/g, "_");
-      const storagePath = `uploads/${folder}/${Date.now()}_${sanitizedName}`;
-      const storageRef = ref(storage, storagePath);
-      
-      const snapshot = await uploadBytes(storageRef, file, {
-        contentType: file.type,
-      });
-      const downloadUrl = await getDownloadURL(snapshot.ref);
-      return downloadUrl;
+      const storagePath = `${folder}/${Date.now()}_${sanitizedName}`;
+
+      const { data, error } = await supabase.storage
+        .from("uploads")
+        .upload(storagePath, file, {
+          contentType: file.type,
+          upsert: true,
+        });
+
+      if (!error && data) {
+        const { data: publicUrlData } = supabase.storage
+          .from("uploads")
+          .getPublicUrl(storagePath);
+
+        if (publicUrlData?.publicUrl) {
+          return publicUrlData.publicUrl;
+        }
+      }
     }
-  } catch {
-    // Silently fall through to Free Tier local image compression
+  } catch (storageErr) {
+    console.warn("Supabase Storage upload fallback to compressed photo:", storageErr);
   }
 
-  // Free Tier fallback: High-efficiency client-side compressed Data URL
+  // Fallback: High-efficiency client-side compressed Data URL
   return await compressImage(file, 1200, 900, 0.75);
 }

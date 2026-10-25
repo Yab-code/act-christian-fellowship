@@ -1,15 +1,4 @@
-import {
-  collection,
-  doc,
-  getDocs,
-  setDoc,
-  updateDoc,
-  deleteDoc,
-  query,
-  orderBy,
-  onSnapshot,
-} from "firebase/firestore";
-import { db } from "./firebase";
+import { supabase } from "./supabase";
 
 export interface Member {
   id: string;
@@ -29,24 +18,26 @@ export interface Member {
   createdAt: string;
 }
 
-const MEMBERS_COLLECTION = "members";
+const MEMBERS_TABLE = "members";
 
 /**
- * Fetch all members from Firestore
+ * Fetch all members from Supabase
  */
 export async function fetchMembers(): Promise<Member[]> {
   try {
-    const q = query(
-      collection(db, MEMBERS_COLLECTION),
-      orderBy("createdAt", "desc")
-    );
-    const snap = await getDocs(q);
-    return snap.docs.map((docSnap) => ({
-      id: docSnap.id,
-      ...docSnap.data(),
-    })) as Member[];
+    const { data, error } = await supabase
+      .from(MEMBERS_TABLE)
+      .select("*")
+      .order("createdAt", { ascending: false });
+
+    if (error) {
+      console.warn("Supabase fetchMembers error:", error.message);
+      return [];
+    }
+
+    return (data || []) as Member[];
   } catch (err) {
-    console.error("Error fetching members from Firestore:", err);
+    console.error("Error fetching members from Supabase:", err);
     return [];
   }
 }
@@ -57,70 +48,80 @@ export async function fetchMembers(): Promise<Member[]> {
 export function subscribeMembers(
   callback: (members: Member[]) => void
 ): () => void {
-  const q = query(
-    collection(db, MEMBERS_COLLECTION),
-    orderBy("createdAt", "desc")
-  );
-  return onSnapshot(
-    q,
-    (snap) => {
-      const members = snap.docs.map((docSnap) => ({
-        id: docSnap.id,
-        ...docSnap.data(),
-      })) as Member[];
-      callback(members);
-    },
-    (err) => {
-      console.error("Firestore members subscription error:", err);
-      callback([]);
-    }
-  );
+  fetchMembers().then((items) => callback(items));
+
+  const channel = supabase
+    .channel("realtime-members")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: MEMBERS_TABLE },
+      async () => {
+        const refreshed = await fetchMembers();
+        callback(refreshed);
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
 }
 
 /**
- * Create a new member in Firestore
+ * Create a new member in Supabase
  */
-export async function createMember(
-  data: Partial<Member>
-): Promise<string> {
-  const id = data.id || `MEM-${Date.now().toString(36).toUpperCase()}`;
+export async function createMember(data: Partial<Member>): Promise<string> {
+  const id = data.id || `mem-${Date.now().toString(36)}`;
   const now = new Date().toISOString();
 
   const memberDoc: Member = {
     id,
-    name: data.name || "",
+    name: data.name || "New Member",
     email: data.email || "",
     phone: data.phone || "",
     telegram: data.telegram || "",
-    campus: data.campus || "ACT Central University",
+    campus: data.campus || "ACT Central Campus",
     department: data.department || "General",
     year: data.year || "Year 1",
-    ministryTeam: data.ministryTeam || "General Fellowship",
-    cellGroup: data.cellGroup || "Campus Fellowship",
+    ministryTeam: data.ministryTeam || "General Assembly",
+    cellGroup: data.cellGroup || "Dorm Cell 1",
     role: data.role || "Member",
-    joinedDate: data.joinedDate || new Date().toLocaleDateString("en-US", { month: "short", year: "numeric" }),
+    joinedDate: data.joinedDate || new Date().toISOString().split("T")[0],
     status: data.status || "active",
     attendancePct: data.attendancePct ?? 100,
     createdAt: now,
   };
 
-  await setDoc(doc(db, MEMBERS_COLLECTION, id), memberDoc);
+  const { error } = await supabase.from(MEMBERS_TABLE).upsert(memberDoc);
+  if (error) {
+    console.warn("Supabase createMember error:", error.message);
+  }
   return id;
 }
 
 /**
- * Update member details in Firestore
+ * Update member details in Supabase
  */
 export async function updateMember(
   id: string,
   updates: Partial<Member>
 ): Promise<void> {
-  await updateDoc(doc(db, MEMBERS_COLLECTION, id), updates as Record<string, unknown>);
+  const { error } = await supabase
+    .from(MEMBERS_TABLE)
+    .update(updates)
+    .eq("id", id);
+
+  if (error) {
+    console.warn("Supabase updateMember error:", error.message);
+  }
 }
 
 /**
- * Delete a member from Firestore
+ * Delete a member from Supabase
  */
 export async function deleteMember(id: string): Promise<void> {
-  await deleteDoc(doc(db, MEMBERS_COLLECTION, id));
+  const { error } = await supabase.from(MEMBERS_TABLE).delete().eq("id", id);
+  if (error) {
+    console.warn("Supabase deleteMember error:", error.message);
+  }
 }

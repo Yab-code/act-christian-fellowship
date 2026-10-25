@@ -1,16 +1,4 @@
-import {
-  collection,
-  doc,
-  getDocs,
-  setDoc,
-  updateDoc,
-  deleteDoc,
-  query,
-  orderBy,
-  increment,
-  onSnapshot,
-} from "firebase/firestore";
-import { db } from "./firebase";
+import { supabase } from "./supabase";
 
 export interface PrayerRequest {
   id: string;
@@ -46,22 +34,24 @@ export interface ScriptureItem {
   createdAt: string;
 }
 
-const PRAYERS_COLLECTION = "prayer_requests";
-const RESOURCES_COLLECTION = "bible_resources";
-const SCRIPTURES_COLLECTION = "scriptures";
+const PRAYERS_TABLE = "prayer_requests";
+const RESOURCES_TABLE = "bible_resources";
+const SCRIPTURES_TABLE = "scriptures";
 
 // PRAYER REQUESTS
 export async function fetchPrayerRequests(): Promise<PrayerRequest[]> {
   try {
-    const q = query(
-      collection(db, PRAYERS_COLLECTION),
-      orderBy("createdAt", "desc")
-    );
-    const snap = await getDocs(q);
-    return snap.docs.map((docSnap) => ({
-      id: docSnap.id,
-      ...docSnap.data(),
-    })) as PrayerRequest[];
+    const { data, error } = await supabase
+      .from(PRAYERS_TABLE)
+      .select("*")
+      .order("createdAt", { ascending: false });
+
+    if (error) {
+      console.warn("Supabase fetchPrayerRequests error:", error.message);
+      return [];
+    }
+
+    return (data || []) as PrayerRequest[];
   } catch (err) {
     console.error("Error fetching prayer requests:", err);
     return [];
@@ -71,24 +61,23 @@ export async function fetchPrayerRequests(): Promise<PrayerRequest[]> {
 export function subscribePrayerRequests(
   callback: (prayers: PrayerRequest[]) => void
 ): () => void {
-  const q = query(
-    collection(db, PRAYERS_COLLECTION),
-    orderBy("createdAt", "desc")
-  );
-  return onSnapshot(
-    q,
-    (snap) => {
-      const prayers = snap.docs.map((docSnap) => ({
-        id: docSnap.id,
-        ...docSnap.data(),
-      })) as PrayerRequest[];
-      callback(prayers);
-    },
-    (err) => {
-      console.error("Firestore prayer subscription error:", err);
-      callback([]);
-    }
-  );
+  fetchPrayerRequests().then((items) => callback(items));
+
+  const channel = supabase
+    .channel("realtime-prayers")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: PRAYERS_TABLE },
+      async () => {
+        const refreshed = await fetchPrayerRequests();
+        callback(refreshed);
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
 }
 
 export async function submitPrayerRequest(
@@ -99,41 +88,57 @@ export async function submitPrayerRequest(
 
   const prayerDoc: PrayerRequest = {
     id,
-    name: data.name || "Anonymous Student",
-    campus: data.campus || "North Campus",
-    topic: data.topic || "Prayer Request",
+    name: data.name || "Anonymous",
+    campus: data.campus || "ACT Main Campus",
+    topic: data.topic || "Spiritual Growth",
     request: data.request || "",
-    date: "Just now",
+    date: data.date || "Today",
     prayedCount: 1,
     createdAt: now,
   };
 
-  await setDoc(doc(db, PRAYERS_COLLECTION, id), prayerDoc);
+  const { error } = await supabase.from(PRAYERS_TABLE).insert(prayerDoc);
+  if (error) {
+    console.warn("Supabase submitPrayerRequest error:", error.message);
+  }
   return id;
 }
 
-export async function incrementPrayerCount(id: string): Promise<void> {
-  await updateDoc(doc(db, PRAYERS_COLLECTION, id), {
-    prayedCount: increment(1),
-  });
+export async function incrementPrayerCount(
+  id: string,
+  currentCount: number = 0
+): Promise<void> {
+  try {
+    await supabase
+      .from(PRAYERS_TABLE)
+      .update({ prayedCount: currentCount + 1 })
+      .eq("id", id);
+  } catch (err) {
+    console.warn("incrementPrayerCount error:", err);
+  }
 }
 
 export async function deletePrayerRequest(id: string): Promise<void> {
-  await deleteDoc(doc(db, PRAYERS_COLLECTION, id));
+  const { error } = await supabase.from(PRAYERS_TABLE).delete().eq("id", id);
+  if (error) {
+    console.warn("Supabase deletePrayerRequest error:", error.message);
+  }
 }
 
-// BIBLE RESOURCES
+// BIBLE STUDY RESOURCES
 export async function fetchBibleResources(): Promise<BibleResource[]> {
   try {
-    const q = query(
-      collection(db, RESOURCES_COLLECTION),
-      orderBy("createdAt", "desc")
-    );
-    const snap = await getDocs(q);
-    return snap.docs.map((docSnap) => ({
-      id: docSnap.id,
-      ...docSnap.data(),
-    })) as BibleResource[];
+    const { data, error } = await supabase
+      .from(RESOURCES_TABLE)
+      .select("*")
+      .order("createdAt", { ascending: false });
+
+    if (error) {
+      console.warn("Supabase fetchBibleResources error:", error.message);
+      return [];
+    }
+
+    return (data || []) as BibleResource[];
   } catch (err) {
     console.error("Error fetching bible resources:", err);
     return [];
@@ -143,65 +148,72 @@ export async function fetchBibleResources(): Promise<BibleResource[]> {
 export function subscribeBibleResources(
   callback: (resources: BibleResource[]) => void
 ): () => void {
-  const q = query(
-    collection(db, RESOURCES_COLLECTION),
-    orderBy("createdAt", "desc")
-  );
-  return onSnapshot(
-    q,
-    (snap) => {
-      const resources = snap.docs.map((docSnap) => ({
-        id: docSnap.id,
-        ...docSnap.data(),
-      })) as BibleResource[];
-      callback(resources);
-    },
-    (err) => {
-      console.error("Firestore resources subscription error:", err);
-      callback([]);
-    }
-  );
+  fetchBibleResources().then((items) => callback(items));
+
+  const channel = supabase
+    .channel("realtime-resources")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: RESOURCES_TABLE },
+      async () => {
+        const refreshed = await fetchBibleResources();
+        callback(refreshed);
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
 }
 
 export async function createBibleResource(
   data: Partial<BibleResource>
 ): Promise<string> {
-  const id = data.id || `res-${Date.now().toString(36)}`;
+  const id = data.id || `resource-${Date.now().toString(36)}`;
   const now = new Date().toISOString();
 
-  const resDoc: BibleResource = {
+  const resourceDoc: BibleResource = {
     id,
-    title: data.title || "Study Guide",
-    category: data.category || "Bible Study Guides",
-    badge: data.badge || "Featured Study",
-    pages: data.pages || "10 Pages",
-    image: data.image || "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80",
+    title: data.title || "",
+    category: data.category || "General Study",
+    badge: data.badge || "PDF Guide",
+    pages: data.pages || "12 pages",
+    image: data.image || "/images/students_worship.png",
     desc: data.desc || "",
-    author: data.author || "ACT Pastoral Ministry",
+    author: data.author || "ACT Pastoral Team",
     downloadUrl: data.downloadUrl || "#",
     createdAt: now,
   };
 
-  await setDoc(doc(db, RESOURCES_COLLECTION, id), resDoc);
+  const { error } = await supabase.from(RESOURCES_TABLE).upsert(resourceDoc);
+  if (error) {
+    console.warn("Supabase createBibleResource error:", error.message);
+  }
   return id;
 }
 
 export async function deleteBibleResource(id: string): Promise<void> {
-  await deleteDoc(doc(db, RESOURCES_COLLECTION, id));
+  const { error } = await supabase.from(RESOURCES_TABLE).delete().eq("id", id);
+  if (error) {
+    console.warn("Supabase deleteBibleResource error:", error.message);
+  }
 }
 
-// SCRIPTURES
+// SCRIPTURE DEVOTIONALS
 export async function fetchScriptures(): Promise<ScriptureItem[]> {
   try {
-    const q = query(
-      collection(db, SCRIPTURES_COLLECTION),
-      orderBy("createdAt", "desc")
-    );
-    const snap = await getDocs(q);
-    return snap.docs.map((docSnap) => ({
-      id: docSnap.id,
-      ...docSnap.data(),
-    })) as ScriptureItem[];
+    const { data, error } = await supabase
+      .from(SCRIPTURES_TABLE)
+      .select("*")
+      .order("createdAt", { ascending: false });
+
+    if (error) {
+      console.warn("Supabase fetchScriptures error:", error.message);
+      return [];
+    }
+
+    return (data || []) as ScriptureItem[];
   } catch (err) {
     console.error("Error fetching scriptures:", err);
     return [];
@@ -209,47 +221,52 @@ export async function fetchScriptures(): Promise<ScriptureItem[]> {
 }
 
 export function subscribeScriptures(
-  callback: (items: ScriptureItem[]) => void
+  callback: (scriptures: ScriptureItem[]) => void
 ): () => void {
-  const q = query(
-    collection(db, SCRIPTURES_COLLECTION),
-    orderBy("createdAt", "desc")
-  );
-  return onSnapshot(
-    q,
-    (snap) => {
-      const items = snap.docs.map((docSnap) => ({
-        id: docSnap.id,
-        ...docSnap.data(),
-      })) as ScriptureItem[];
-      callback(items);
-    },
-    (err) => {
-      console.error("Firestore scriptures subscription error:", err);
-      callback([]);
-    }
-  );
+  fetchScriptures().then((items) => callback(items));
+
+  const channel = supabase
+    .channel("realtime-scriptures")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: SCRIPTURES_TABLE },
+      async () => {
+        const refreshed = await fetchScriptures();
+        callback(refreshed);
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
 }
 
 export async function createScripture(
   data: Partial<ScriptureItem>
 ): Promise<string> {
-  const id = data.id || `sc-${Date.now().toString(36)}`;
+  const id = data.id || `scripture-${Date.now().toString(36)}`;
   const now = new Date().toISOString();
 
-  const scDoc: ScriptureItem = {
+  const scriptureDoc: ScriptureItem = {
     id,
-    reference: data.reference || "",
+    reference: data.reference || "Psalm 23:1",
     verseEn: data.verseEn || "",
     verseAm: data.verseAm || data.verseEn || "",
-    theme: data.theme || "Faith & Fellowship",
+    theme: data.theme || "Faith",
     createdAt: now,
   };
 
-  await setDoc(doc(db, SCRIPTURES_COLLECTION, id), scDoc);
+  const { error } = await supabase.from(SCRIPTURES_TABLE).upsert(scriptureDoc);
+  if (error) {
+    console.warn("Supabase createScripture error:", error.message);
+  }
   return id;
 }
 
 export async function deleteScripture(id: string): Promise<void> {
-  await deleteDoc(doc(db, SCRIPTURES_COLLECTION, id));
+  const { error } = await supabase.from(SCRIPTURES_TABLE).delete().eq("id", id);
+  if (error) {
+    console.warn("Supabase deleteScripture error:", error.message);
+  }
 }

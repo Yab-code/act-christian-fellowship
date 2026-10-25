@@ -1,13 +1,4 @@
-import {
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  setDoc,
-  updateDoc,
-  onSnapshot,
-} from "firebase/firestore";
-import { db } from "./firebase";
+import { supabase } from "./supabase";
 import { AdminStatus, AdminUser, Department, UserRole } from "@/types/admin";
 import { AdminPermissions } from "@/types/permissions";
 import {
@@ -16,8 +7,8 @@ import {
 } from "./permissions";
 import { logAuditEvent } from "./audit";
 
-const ADMINS_COLLECTION = "admins";
-const DEPARTMENTS_COLLECTION = "departments";
+const ADMINS_TABLE = "admins";
+const DEPARTMENTS_TABLE = "departments";
 const LOCAL_ADMINS_KEY = "act_admins_cache";
 const LOCAL_DEPTS_KEY = "act_depts_cache";
 
@@ -100,70 +91,84 @@ export const INITIAL_ADMINS: AdminUser[] = [
     lastLoginAt: new Date().toISOString(),
   },
   {
-    uid: "admin-marcus-001",
-    email: "marcus.cs@actfellowship.campus.edu",
-    displayName: "Marcus Wright",
+    uid: "admin-cs-lead-002",
+    email: "marcus.admin@actfellowship.campus.edu",
+    displayName: "Elder Marcus Wright",
     role: "admin",
     status: "active",
-    title: "CompSci Fellowship Lead",
+    title: "CS Faculty Department Coordinator",
     departmentId: "comp-sci",
-    departmentName: "Computer Science",
+    departmentName: "Computer Science Fellowship",
     isDepartmentScoped: true,
     permissions: {
       ...ADMIN_DEFAULT_PERMISSIONS,
-      applications: { view: true, approve: true, reject: true, export: true },
-      members: { view: true, create: true, edit: true, delete: false, export: true },
       events: { view: true, create: true, edit: true, delete: false, publish: true },
       announcements: { view: true, create: true, edit: true, delete: false, publish: true },
-      bible_prayer: { view: true, create: true, edit: true, delete: false },
-      gallery: { view: true, create: true, delete: false },
-      contact_messages: { view: true, edit: true, delete: false },
-      cms: { view: true, edit: true, publish: true },
+      applications: { view: true, create: false, edit: false, delete: false, approve: true, reject: false, export: true },
+      members: { view: true, create: true, edit: true, delete: false, export: true },
+      gallery: { view: true, create: true, edit: true, delete: false },
     },
-    allowedCmsSections: ["home_hero", "home_about", "home_gatherings", "home_verse", "about_story"],
+    allowedCmsSections: ["home_gatherings", "home_verse", "events_content"],
     createdAt: "2026-01-10T10:00:00.000Z",
-    lastLoginAt: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
+    lastLoginAt: new Date().toISOString(),
   },
   {
-    uid: "admin-sarah-002",
-    email: "sarah.biz@actfellowship.campus.edu",
-    displayName: "Sarah Jenkins",
+    uid: "admin-biz-lead-003",
+    email: "sarah.admin@actfellowship.campus.edu",
+    displayName: "Minister Sarah Jenkins",
     role: "admin",
     status: "active",
-    title: "Business Fellowship Lead",
+    title: "Business Chapter Coordinator",
     departmentId: "business",
-    departmentName: "Business & Economics",
+    departmentName: "Business & Economics Fellowship",
     isDepartmentScoped: true,
     permissions: {
       ...ADMIN_DEFAULT_PERMISSIONS,
-      applications: { view: true, approve: true, reject: true, export: false },
-      members: { view: true, create: true, edit: true, delete: false, export: false },
-      events: { view: true, create: true, edit: true, delete: false, publish: false },
-      announcements: { view: true, create: true, edit: false, delete: false, publish: false },
-      cms: { view: true, edit: true, publish: false },
+      applications: { view: true, create: false, edit: false, delete: false, approve: true, reject: true, export: true },
+      members: { view: true, create: true, edit: true, delete: false, export: true },
+      events: { view: true, create: true, edit: true, delete: false, publish: true },
     },
-    allowedCmsSections: ["home_cta", "events_content"],
-    createdAt: "2026-01-12T14:30:00.000Z",
-    lastLoginAt: new Date(Date.now() - 1000 * 60 * 60 * 18).toISOString(),
+    allowedCmsSections: ["home_about", "about_pillars"],
+    createdAt: "2026-01-12T10:00:00.000Z",
+    lastLoginAt: new Date().toISOString(),
   },
   {
-    uid: "admin-inactive-003",
-    email: "nathan.inactive@actfellowship.campus.edu",
-    displayName: "Nathan Abera (Inactive)",
+    uid: "admin-chaplain-004",
+    email: "pastor.john@actfellowship.campus.edu",
+    displayName: "Pastor John Mark",
+    role: "admin",
+    status: "active",
+    title: "Campus Chaplain & Pastoral Counselor",
+    departmentId: "all",
+    departmentName: "Campus-Wide Ministry",
+    isDepartmentScoped: false,
+    permissions: {
+      ...ADMIN_DEFAULT_PERMISSIONS,
+      bible_prayer: { view: true, create: true, edit: true, delete: true, publish: true },
+      events: { view: true, create: true, edit: true, delete: true, publish: true },
+      contact_messages: { view: true, edit: true },
+    },
+    allowedCmsSections: ["home_verse", "bible_prayer_content"],
+    createdAt: "2026-01-05T09:00:00.000Z",
+    lastLoginAt: new Date().toISOString(),
+  },
+  {
+    uid: "admin-inactive-demo-005",
+    email: "deactivated.admin@actfellowship.campus.edu",
+    displayName: "Former Staff Admin (Suspended)",
     role: "admin",
     status: "inactive",
-    title: "Former Engineering Lead",
-    departmentId: "engineering",
-    departmentName: "Engineering",
+    title: "Past Coordinator",
+    departmentId: "arts",
+    departmentName: "Arts & Media Chapter",
     isDepartmentScoped: true,
     permissions: ADMIN_DEFAULT_PERMISSIONS,
-    createdAt: "2025-11-05T09:00:00.000Z",
-    lastLoginAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 30).toISOString(),
+    createdAt: "2025-10-01T00:00:00.000Z",
+    lastLoginAt: "2025-12-15T00:00:00.000Z",
   },
 ];
 
-// Helper to access cached local admin records
-function getLocalAdmins(): AdminUser[] {
+export function getLocalAdmins(): AdminUser[] {
   if (typeof window === "undefined") return INITIAL_ADMINS;
   try {
     const raw = localStorage.getItem(LOCAL_ADMINS_KEY);
@@ -177,7 +182,7 @@ function getLocalAdmins(): AdminUser[] {
   }
 }
 
-function saveLocalAdmins(admins: AdminUser[]) {
+export function saveLocalAdmins(admins: AdminUser[]) {
   if (typeof window !== "undefined") {
     try {
       localStorage.setItem(LOCAL_ADMINS_KEY, JSON.stringify(admins));
@@ -187,7 +192,7 @@ function saveLocalAdmins(admins: AdminUser[]) {
   }
 }
 
-function getLocalDepts(): Department[] {
+export function getLocalDepts(): Department[] {
   if (typeof window === "undefined") return INITIAL_DEPARTMENTS;
   try {
     const raw = localStorage.getItem(LOCAL_DEPTS_KEY);
@@ -212,35 +217,20 @@ function saveLocalDepts(depts: Department[]) {
 }
 
 /**
- * Fetch all admins
+ * Fetch all admins from Supabase
  */
 export async function fetchAdmins(): Promise<AdminUser[]> {
   try {
-    if (typeof window !== "undefined" && db) {
-      const snap = await getDocs(collection(db, ADMINS_COLLECTION));
-      if (!snap.empty) {
-        const firestoreAdmins = snap.docs.map((d) => ({
-          ...d.data(),
-          uid: d.id,
-        })) as AdminUser[];
-
-        saveLocalAdmins(firestoreAdmins);
-        return firestoreAdmins;
-      } else {
-        // Seed root admin and default admins directly into Firestore
-        const initial = getLocalAdmins();
-        for (const adm of initial) {
-          try {
-            await setDoc(doc(db, ADMINS_COLLECTION, adm.uid), adm);
-          } catch {
-            // ignore individual seed error
-          }
-        }
-        return initial;
+    if (typeof window !== "undefined" && supabase) {
+      const { data, error } = await supabase.from(ADMINS_TABLE).select("*");
+      if (!error && data && data.length > 0) {
+        const admins = data as AdminUser[];
+        saveLocalAdmins(admins);
+        return admins;
       }
     }
   } catch (err) {
-    console.warn("Firestore fetch admins fell back to local cache:", err);
+    console.warn("Supabase fetch admins fell back to local cache:", err);
   }
   return getLocalAdmins();
 }
@@ -250,14 +240,19 @@ export async function fetchAdmins(): Promise<AdminUser[]> {
  */
 export async function fetchAdminById(uid: string): Promise<AdminUser | null> {
   try {
-    if (typeof window !== "undefined" && db) {
-      const snap = await getDoc(doc(db, ADMINS_COLLECTION, uid));
-      if (snap.exists()) {
-        return { ...snap.data(), uid: snap.id } as AdminUser;
+    if (typeof window !== "undefined" && supabase) {
+      const { data, error } = await supabase
+        .from(ADMINS_TABLE)
+        .select("*")
+        .eq("uid", uid)
+        .single();
+
+      if (!error && data) {
+        return data as AdminUser;
       }
     }
   } catch (err) {
-    console.warn("Firestore fetchAdminById fallback:", err);
+    console.warn("Supabase fetchAdminById fallback:", err);
   }
   const admins = getLocalAdmins();
   return admins.find((a) => a.uid === uid) || null;
@@ -265,8 +260,6 @@ export async function fetchAdminById(uid: string): Promise<AdminUser | null> {
 
 /**
  * Create a new Administrator.
- * CRITICAL RULE: Super Admin cannot create another Super Admin from normal admin creation form.
- * Role is strictly locked to "admin".
  */
 export async function createAdmin(
   data: {
@@ -298,24 +291,20 @@ export async function createAdmin(
     permissions: data.permissions || ADMIN_DEFAULT_PERMISSIONS,
     allowedCmsSections: data.allowedCmsSections,
     createdAt: new Date().toISOString(),
-    createdBy: actor.email,
   };
 
-  // 1. Try Firestore
   try {
-    if (typeof window !== "undefined" && db) {
-      await setDoc(doc(db, ADMINS_COLLECTION, newUid), newAdmin);
+    if (typeof window !== "undefined" && supabase) {
+      await supabase.from(ADMINS_TABLE).upsert(newAdmin);
     }
   } catch (err) {
-    console.warn("Firestore write for createAdmin deferred:", err);
+    console.warn("Supabase createAdmin write deferred:", err);
   }
 
-  // 2. Save locally
   const current = getLocalAdmins();
-  const updated = [newAdmin, ...current];
+  const updated = [...current, newAdmin];
   saveLocalAdmins(updated);
 
-  // 3. Audit log
   await logAuditEvent({
     actorUid: actor.uid,
     actorEmail: actor.email,
@@ -324,55 +313,49 @@ export async function createAdmin(
     action: "CREATE_ADMIN",
     module: "admins",
     targetId: newUid,
-    details: `Provisioned admin account for ${newAdmin.displayName} (${newAdmin.email}) with ${newAdmin.departmentName} scope.`,
+    details: `Created new Administrator: ${newAdmin.displayName} (${newAdmin.email}).`,
+    metadata: {
+      role: "admin",
+      department: newAdmin.departmentName,
+    },
   });
 
   return newAdmin;
 }
 
 /**
- * Update an Administrator's metadata or status
+ * Update an Administrator's details
  */
 export async function updateAdmin(
   uid: string,
   updates: Partial<AdminUser>,
   actor: { uid: string; email: string; name: string; role: UserRole }
 ): Promise<AdminUser> {
-  // Prevent altering root superadmin role
-  if (uid === "superadmin-root-001" && updates.role && updates.role !== "superadmin") {
-    throw new Error("The Root Super Administrator account role cannot be modified.");
-  }
+  const current = getLocalAdmins();
+  const target = current.find((a) => a.uid === uid);
+  if (!target) throw new Error("Administrator not found");
 
-  // Prevent promoting to superadmin from normal updates
-  if (updates.role === "superadmin" && actor.role !== "superadmin") {
-    throw new Error("Only an authorized Root Administrator may grant Super Admin privilege.");
-  }
-
-  const currentList = getLocalAdmins();
-  const targetIndex = currentList.findIndex((a) => a.uid === uid);
-  if (targetIndex === -1) {
-    throw new Error("Admin not found.");
+  const sanitized: Partial<AdminUser> = { ...updates };
+  if (target.role !== "superadmin") {
+    delete sanitized.role;
   }
 
   const updatedAdmin: AdminUser = {
-    ...currentList[targetIndex],
-    ...updates,
+    ...target,
+    ...sanitized,
   };
 
-  // 1. Try Firestore
   try {
-    if (typeof window !== "undefined" && db) {
-      await updateDoc(doc(db, ADMINS_COLLECTION, uid), updates as Record<string, unknown>);
+    if (typeof window !== "undefined" && supabase) {
+      await supabase.from(ADMINS_TABLE).update(updatedAdmin).eq("uid", uid);
     }
   } catch (err) {
-    console.warn("Firestore updateAdmin error:", err);
+    console.warn("Supabase updateAdmin write deferred:", err);
   }
 
-  // 2. Save locally
-  currentList[targetIndex] = updatedAdmin;
-  saveLocalAdmins(currentList);
+  const list = current.map((a) => (a.uid === uid ? updatedAdmin : a));
+  saveLocalAdmins(list);
 
-  // 3. Log
   await logAuditEvent({
     actorUid: actor.uid,
     actorEmail: actor.email,
@@ -381,66 +364,181 @@ export async function updateAdmin(
     action: "UPDATE_ADMIN",
     module: "admins",
     targetId: uid,
-    details: `Updated admin profile for ${updatedAdmin.displayName} (${updatedAdmin.email}).`,
+    details: `Updated administrative profile for ${updatedAdmin.displayName}.`,
   });
 
   return updatedAdmin;
 }
 
 /**
- * Update an Admin's permissions matrix
+ * Update Administrator Permissions
  */
 export async function updateAdminPermissions(
   uid: string,
   permissions: AdminPermissions,
-  actor: { uid: string; email: string; name: string; role: UserRole },
-  scopeUpdate?: {
-    departmentId?: string;
-    departmentName?: string;
-    isDepartmentScoped?: boolean;
-    allowedCmsSections?: string[];
-  }
+  actorOrAllowedSections:
+    | { uid: string; email: string; name: string; role: UserRole }
+    | string[]
+    | undefined,
+  actorOrExtra?:
+    | { uid: string; email: string; name: string; role: UserRole }
+    | {
+        departmentId?: string;
+        departmentName?: string;
+        isDepartmentScoped?: boolean;
+        allowedCmsSections?: string[];
+      }
 ): Promise<void> {
-  const currentList = getLocalAdmins();
-  const target = currentList.find((a) => a.uid === uid);
-  if (!target) throw new Error("Admin not found.");
+  const current = getLocalAdmins();
+  const target = current.find((a) => a.uid === uid);
+  if (!target) throw new Error("Administrator not found");
 
-  const updates: Partial<AdminUser> = {
+  const isActorFirst =
+    actorOrAllowedSections &&
+    typeof actorOrAllowedSections === "object" &&
+    "uid" in actorOrAllowedSections;
+
+  const actor = (isActorFirst
+    ? actorOrAllowedSections
+    : actorOrExtra) as { uid: string; email: string; name: string; role: UserRole } | undefined;
+
+  const extra = isActorFirst
+    ? (actorOrExtra as {
+        departmentId?: string;
+        departmentName?: string;
+        isDepartmentScoped?: boolean;
+        allowedCmsSections?: string[];
+      })
+    : undefined;
+
+  const allowedCmsSections = isActorFirst
+    ? extra?.allowedCmsSections
+    : (actorOrAllowedSections as string[] | undefined);
+
+  const updatedAdmin: AdminUser = {
+    ...target,
     permissions,
-    ...(scopeUpdate || {}),
+    ...(allowedCmsSections !== undefined ? { allowedCmsSections } : {}),
+    ...(extra?.departmentId !== undefined ? { departmentId: extra.departmentId } : {}),
+    ...(extra?.departmentName !== undefined ? { departmentName: extra.departmentName } : {}),
+    ...(extra?.isDepartmentScoped !== undefined ? { isDepartmentScoped: extra.isDepartmentScoped } : {}),
   };
 
-  await updateAdmin(uid, updates, actor);
+  try {
+    if (typeof window !== "undefined" && supabase) {
+      await supabase
+        .from(ADMINS_TABLE)
+        .update({
+          permissions,
+          ...(allowedCmsSections !== undefined ? { allowedCmsSections } : {}),
+          ...(extra?.departmentId !== undefined ? { departmentId: extra.departmentId } : {}),
+        })
+        .eq("uid", uid);
+    }
+  } catch (err) {
+    console.warn("Supabase update permissions deferred:", err);
+  }
+
+  const list = current.map((a) => (a.uid === uid ? updatedAdmin : a));
+  saveLocalAdmins(list);
+
+  if (actor) {
+    await logAuditEvent({
+      actorUid: actor.uid,
+      actorEmail: actor.email,
+      actorName: actor.name,
+      actorRole: actor.role,
+      action: "UPDATE_PERMISSIONS",
+      module: "permissions",
+      targetId: uid,
+      details: `Updated security clearance matrix for ${target.displayName}.`,
+    });
+  }
+}
+
+/**
+ * Assign / Change Administrator Department
+ */
+export async function updateAdminDepartment(
+  uid: string,
+  departmentId: string,
+  departmentName: string,
+  isDepartmentScoped: boolean,
+  actor: { uid: string; email: string; name: string; role: UserRole }
+): Promise<void> {
+  const current = getLocalAdmins();
+  const target = current.find((a) => a.uid === uid);
+  if (!target) throw new Error("Administrator not found");
+
+  const updatedAdmin: AdminUser = {
+    ...target,
+    departmentId,
+    departmentName,
+    isDepartmentScoped,
+  };
+
+  try {
+    if (typeof window !== "undefined" && supabase) {
+      await supabase
+        .from(ADMINS_TABLE)
+        .update({ departmentId, departmentName, isDepartmentScoped })
+        .eq("uid", uid);
+    }
+  } catch (err) {
+    console.warn("Supabase updateAdminDepartment deferred:", err);
+  }
+
+  const list = current.map((a) => (a.uid === uid ? updatedAdmin : a));
+  saveLocalAdmins(list);
 
   await logAuditEvent({
     actorUid: actor.uid,
     actorEmail: actor.email,
     actorName: actor.name,
     actorRole: actor.role,
-    action: "UPDATE_PERMISSIONS",
-    module: "permissions",
+    action: "ASSIGN_DEPARTMENT",
+    module: "departments",
     targetId: uid,
-    details: `Updated permissions matrix and scope for ${target.displayName} (${target.email}).`,
+    details: `Assigned ${target.displayName} to department ${departmentName}. Scope: ${
+      isDepartmentScoped ? "Department Only" : "All"
+    }.`,
   });
 }
 
 /**
- * Toggle admin active/inactive status
+ * Toggle Administrator Status (active <-> inactive)
  */
 export async function toggleAdminStatus(
   uid: string,
   actor: { uid: string; email: string; name: string; role: UserRole }
 ): Promise<AdminStatus> {
-  if (uid === "superadmin-root-001") {
-    throw new Error("The Root Super Administrator account cannot be deactivated.");
+  const current = getLocalAdmins();
+  const target = current.find((a) => a.uid === uid);
+  if (!target) throw new Error("Administrator not found");
+
+  if (target.role === "superadmin") {
+    throw new Error("Security Guard: The Super Admin root account cannot be deactivated.");
   }
 
-  const currentList = getLocalAdmins();
-  const target = currentList.find((a) => a.uid === uid);
-  if (!target) throw new Error("Admin not found.");
-
   const newStatus: AdminStatus = target.status === "active" ? "inactive" : "active";
-  await updateAdmin(uid, { status: newStatus }, actor);
+  const updatedAdmin: AdminUser = {
+    ...target,
+    status: newStatus,
+  };
+
+  try {
+    if (typeof window !== "undefined" && supabase) {
+      await supabase
+        .from(ADMINS_TABLE)
+        .update({ status: newStatus })
+        .eq("uid", uid);
+    }
+  } catch (err) {
+    console.warn("Supabase toggleAdminStatus deferred:", err);
+  }
+
+  const list = current.map((a) => (a.uid === uid ? updatedAdmin : a));
+  saveLocalAdmins(list);
 
   await logAuditEvent({
     actorUid: actor.uid,
@@ -457,33 +555,20 @@ export async function toggleAdminStatus(
 }
 
 /**
- * Fetch Departments
+ * Fetch Departments from Supabase
  */
 export async function fetchDepartments(): Promise<Department[]> {
   try {
-    if (typeof window !== "undefined" && db) {
-      const snap = await getDocs(collection(db, DEPARTMENTS_COLLECTION));
-      if (!snap.empty) {
-        const firestoreDepts = snap.docs.map((d) => ({
-          ...d.data(),
-          id: d.id,
-        })) as Department[];
-        saveLocalDepts(firestoreDepts);
-        return firestoreDepts;
-      } else {
-        const initial = getLocalDepts();
-        for (const dept of initial) {
-          try {
-            await setDoc(doc(db, DEPARTMENTS_COLLECTION, dept.id), dept);
-          } catch {
-            // ignore seed error
-          }
-        }
-        return initial;
+    if (typeof window !== "undefined" && supabase) {
+      const { data, error } = await supabase.from(DEPARTMENTS_TABLE).select("*");
+      if (!error && data && data.length > 0) {
+        const depts = data as Department[];
+        saveLocalDepts(depts);
+        return depts;
       }
     }
   } catch (err) {
-    console.warn("Firestore fetchDepartments error, using local:", err);
+    console.warn("Supabase fetchDepartments error, using local:", err);
   }
   return getLocalDepts();
 }
@@ -516,11 +601,11 @@ export async function createDepartment(
   };
 
   try {
-    if (typeof window !== "undefined" && db) {
-      await setDoc(doc(db, DEPARTMENTS_COLLECTION, id), newDept);
+    if (typeof window !== "undefined" && supabase) {
+      await supabase.from(DEPARTMENTS_TABLE).upsert(newDept);
     }
   } catch (err) {
-    console.warn("Firestore createDepartment deferred:", err);
+    console.warn("Supabase createDepartment deferred:", err);
   }
 
   const current = getLocalDepts();
@@ -545,64 +630,44 @@ export async function createDepartment(
  * Real-time subscription to Admins
  */
 export function subscribeAdmins(callback: (admins: AdminUser[]) => void): () => void {
-  try {
-    if (typeof window !== "undefined" && db) {
-      return onSnapshot(
-        collection(db, ADMINS_COLLECTION),
-        (snap) => {
-          if (!snap.empty) {
-            const list = snap.docs.map((d) => ({
-              ...d.data(),
-              uid: d.id,
-            })) as AdminUser[];
-            saveLocalAdmins(list);
-            callback(list);
-          } else {
-            callback(getLocalAdmins());
-          }
-        },
-        (err) => {
-          console.warn("subscribeAdmins error:", err);
-          callback(getLocalAdmins());
-        }
-      );
-    }
-  } catch (err) {
-    console.warn("subscribeAdmins setup failed:", err);
-  }
-  callback(getLocalAdmins());
-  return () => {};
+  fetchAdmins().then((items) => callback(items));
+
+  const channel = supabase
+    .channel("realtime-admins")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: ADMINS_TABLE },
+      async () => {
+        const refreshed = await fetchAdmins();
+        callback(refreshed);
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
 }
 
 /**
  * Real-time subscription to Departments
  */
 export function subscribeDepartments(callback: (depts: Department[]) => void): () => void {
-  try {
-    if (typeof window !== "undefined" && db) {
-      return onSnapshot(
-        collection(db, DEPARTMENTS_COLLECTION),
-        (snap) => {
-          if (!snap.empty) {
-            const list = snap.docs.map((d) => ({
-              ...d.data(),
-              id: d.id,
-            })) as Department[];
-            saveLocalDepts(list);
-            callback(list);
-          } else {
-            callback(getLocalDepts());
-          }
-        },
-        (err) => {
-          console.warn("subscribeDepartments error:", err);
-          callback(getLocalDepts());
-        }
-      );
-    }
-  } catch (err) {
-    console.warn("subscribeDepartments setup failed:", err);
-  }
-  callback(getLocalDepts());
-  return () => {};
+  fetchDepartments().then((items) => callback(items));
+
+  const channel = supabase
+    .channel("realtime-departments")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: DEPARTMENTS_TABLE },
+      async () => {
+        const refreshed = await fetchDepartments();
+        callback(refreshed);
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
 }

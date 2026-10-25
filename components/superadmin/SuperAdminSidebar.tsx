@@ -280,7 +280,7 @@ export default function SuperAdminSidebar({
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 <div className="flex flex-col">
                   <span className="text-[11px] font-semibold text-on-surface">
-                    Firebase & Edge Root
+                    Supabase & Edge Root
                   </span>
                   <span className="text-[10px] text-on-surface-variant">
                     {isAmh ? "ሙሉ ቁጥጥር ንቁ" : "Security v2.4.0 Active"}

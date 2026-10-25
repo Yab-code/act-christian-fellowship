@@ -1,12 +1,4 @@
-import {
-  doc,
-  getDoc,
-  getDocs,
-  setDoc,
-  collection,
-  onSnapshot,
-} from "firebase/firestore";
-import { db } from "./firebase";
+import { supabase } from "./supabase";
 import { AdminUser } from "@/types/admin";
 import {
   CMSSectionId,
@@ -20,7 +12,7 @@ import {
 import { logAuditEvent } from "./audit";
 import { canAccessModule } from "./permissions";
 
-const CMS_COLLECTION = "cms";
+const CMS_TABLE = "cms";
 const LOCAL_CMS_PREFIX = "act_cms_section_";
 
 /**
@@ -93,7 +85,7 @@ function setCachedCMSSection(sectionId: CMSSectionId, record: CMSSectionRecord):
 }
 
 /**
- * Retrieve a single CMS section record (merges Firestore with default)
+ * Retrieve a single CMS section record (merges Supabase with default)
  */
 export async function getCMSSection<T = unknown>(
   sectionId: CMSSectionId
@@ -102,31 +94,31 @@ export async function getCMSSection<T = unknown>(
   const cached = getCachedCMSSection<T>(sectionId);
 
   try {
-    if (db) {
-      const docRef = doc(db, CMS_COLLECTION, sectionId);
-      const snapshot = await getDoc(docRef);
+    const { data: rowData, error } = await supabase
+      .from(CMS_TABLE)
+      .select("*")
+      .eq("id", sectionId)
+      .maybeSingle();
 
-      if (snapshot.exists()) {
-        const firestoreData = snapshot.data();
-        const record: CMSSectionRecord<T> = {
-          id: sectionId,
-          pageGroup: firestoreData.pageGroup || fallback.pageGroup,
-          titleEn: firestoreData.titleEn || fallback.titleEn,
-          titleAm: firestoreData.titleAm || fallback.titleAm,
-          data: {
-            ...(fallback.data as Record<string, unknown>),
-            ...(firestoreData.data as Record<string, unknown>),
-          } as T,
-          updatedAt: firestoreData.updatedAt || fallback.updatedAt,
-          updatedBy: firestoreData.updatedBy || fallback.updatedBy,
-        };
+    if (!error && rowData) {
+      const record: CMSSectionRecord<T> = {
+        id: sectionId,
+        pageGroup: rowData.pageGroup || fallback.pageGroup,
+        titleEn: rowData.titleEn || fallback.titleEn,
+        titleAm: rowData.titleAm || fallback.titleAm,
+        data: {
+          ...(fallback.data as Record<string, unknown>),
+          ...(rowData.data as Record<string, unknown>),
+        } as T,
+        updatedAt: rowData.updatedAt || fallback.updatedAt,
+        updatedBy: rowData.updatedBy || fallback.updatedBy,
+      };
 
-        setCachedCMSSection(sectionId, record);
-        return record;
-      }
+      setCachedCMSSection(sectionId, record);
+      return record;
     }
   } catch (err) {
-    console.warn(`Firestore read for CMS section "${sectionId}" deferred:`, err);
+    console.warn(`Supabase read for CMS section "${sectionId}" deferred:`, err);
   }
 
   if (cached) return cached;
@@ -147,28 +139,26 @@ export async function getAllCMSSections(): Promise<Record<CMSSectionId, CMSSecti
     }
   }
 
-  // Then fetch from Firestore
+  // Then fetch from Supabase
   try {
-    if (db) {
-      const colRef = collection(db, CMS_COLLECTION);
-      const snapshots = await getDocs(colRef);
+    const { data, error } = await supabase.from(CMS_TABLE).select("*");
 
-      snapshots.forEach((docSnap) => {
-        const id = docSnap.id as CMSSectionId;
+    if (!error && data) {
+      data.forEach((row: any) => {
+        const id = row.id as CMSSectionId;
         if (DEFAULT_CMS_RECORDS[id]) {
           const fallback = DEFAULT_CMS_RECORDS[id];
-          const data = docSnap.data();
           const mergedRecord: CMSSectionRecord = {
             id,
-            pageGroup: data.pageGroup || fallback.pageGroup,
-            titleEn: data.titleEn || fallback.titleEn,
-            titleAm: data.titleAm || fallback.titleAm,
+            pageGroup: row.pageGroup || fallback.pageGroup,
+            titleEn: row.titleEn || fallback.titleEn,
+            titleAm: row.titleAm || fallback.titleAm,
             data: {
               ...(fallback.data as Record<string, unknown>),
-              ...(data.data as Record<string, unknown>),
+              ...(row.data as Record<string, unknown>),
             },
-            updatedAt: data.updatedAt || fallback.updatedAt,
-            updatedBy: data.updatedBy || fallback.updatedBy,
+            updatedAt: row.updatedAt || fallback.updatedAt,
+            updatedBy: row.updatedBy || fallback.updatedBy,
           };
           results[id] = mergedRecord;
           setCachedCMSSection(id, mergedRecord);
@@ -176,7 +166,7 @@ export async function getAllCMSSections(): Promise<Record<CMSSectionId, CMSSecti
       });
     }
   } catch (err) {
-    console.warn("Firestore fetch for all CMS sections deferred:", err);
+    console.warn("Supabase fetch for all CMS sections deferred:", err);
   }
 
   return results as Record<CMSSectionId, CMSSectionRecord>;
@@ -234,18 +224,27 @@ export async function saveCMSSection<T = unknown>(
     },
   };
 
-  // 1. Try Firestore write
+  // 1. Try Supabase write
   try {
-    if (db) {
-      const docRef = doc(db, CMS_COLLECTION, sectionId);
-      await setDoc(docRef, updatedRecord);
+    const { error } = await supabase.from(CMS_TABLE).upsert({
+      id: sectionId,
+      pageGroup: updatedRecord.pageGroup,
+      titleEn: updatedRecord.titleEn,
+      titleAm: updatedRecord.titleAm,
+      data: updatedRecord.data,
+      updatedAt: updatedRecord.updatedAt,
+      updatedBy: updatedRecord.updatedBy,
+    }, { onConflict: "id" });
+
+    if (error) {
+      throw error;
     }
   } catch (err: unknown) {
-    console.warn(`Firestore save for CMS section "${sectionId}" deferred:`, err);
+    console.warn(`Supabase save for CMS section "${sectionId}" deferred:`, err);
     setCachedCMSSection(sectionId, updatedRecord as CMSSectionRecord);
     throw new Error(
-      `Saved to local browser, but could not sync to Cloud Firestore (${(err as Error).message || "Permission Denied"}). ` +
-      `To make photos visible on your live deployed website, please publish your Firestore Rules in the Firebase Console.`
+      `Saved to local browser, but could not sync to Supabase (${(err as Error).message || "Permission Denied"}). ` +
+      `Please ensure your Supabase database tables and RLS policies are applied.`
     );
   }
 
@@ -280,45 +279,47 @@ export function subscribeToCMSSection<T = unknown>(
 ): () => void {
   const fallback = DEFAULT_CMS_RECORDS[sectionId] as CMSSectionRecord<T>;
 
-  if (!db) {
-    callback(fallback);
-    return () => {};
-  }
+  // Initial load
+  getCMSSection<T>(sectionId).then(callback);
 
   try {
-    const docRef = doc(db, CMS_COLLECTION, sectionId);
-    const unsubscribe = onSnapshot(
-      docRef,
-      (snapshot) => {
-        if (snapshot.exists()) {
-          const firestoreData = snapshot.data();
-          const record: CMSSectionRecord<T> = {
-            id: sectionId,
-            pageGroup: firestoreData.pageGroup || fallback.pageGroup,
-            titleEn: firestoreData.titleEn || fallback.titleEn,
-            titleAm: firestoreData.titleAm || fallback.titleAm,
-            data: {
-              ...(fallback.data as Record<string, unknown>),
-              ...(firestoreData.data as Record<string, unknown>),
-            } as T,
-            updatedAt: firestoreData.updatedAt || fallback.updatedAt,
-            updatedBy: firestoreData.updatedBy || fallback.updatedBy,
-          };
-          setCachedCMSSection(sectionId, record);
-          callback(record);
-        } else {
-          callback(fallback);
+    const channel = supabase
+      .channel(`realtime-cms-${sectionId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: CMS_TABLE,
+          filter: `id=eq.${sectionId}`,
+        },
+        (payload) => {
+          if (payload.new) {
+            const rowData: any = payload.new;
+            const record: CMSSectionRecord<T> = {
+              id: sectionId,
+              pageGroup: rowData.pageGroup || fallback.pageGroup,
+              titleEn: rowData.titleEn || fallback.titleEn,
+              titleAm: rowData.titleAm || fallback.titleAm,
+              data: {
+                ...(fallback.data as Record<string, unknown>),
+                ...(rowData.data as Record<string, unknown>),
+              } as T,
+              updatedAt: rowData.updatedAt || fallback.updatedAt,
+              updatedBy: rowData.updatedBy || fallback.updatedBy,
+            };
+            setCachedCMSSection(sectionId, record);
+            callback(record);
+          }
         }
-      },
-      (error) => {
-        console.warn(`Realtime CMS listener for ${sectionId} encountered error:`, error);
-        callback(getCachedCMSSection<T>(sectionId) || fallback);
-      }
-    );
+      )
+      .subscribe();
 
-    return unsubscribe;
+    return () => {
+      supabase.removeChannel(channel);
+    };
   } catch (err) {
-    console.warn(`Failed to initialize CMS subscription for ${sectionId}:`, err);
+    console.warn(`Failed to initialize Supabase CMS subscription for ${sectionId}:`, err);
     callback(getCachedCMSSection<T>(sectionId) || fallback);
     return () => {};
   }

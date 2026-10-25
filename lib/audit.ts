@@ -1,18 +1,8 @@
-import {
-  collection,
-  addDoc,
-  getDocs,
-  query,
-  orderBy,
-  limit,
-  serverTimestamp,
-  onSnapshot,
-} from "firebase/firestore";
-import { db } from "./firebase";
+import { supabase } from "./supabase";
 import { AuditLog, UserRole } from "@/types/admin";
 import { PermissionModule } from "@/types/permissions";
 
-const AUDIT_LOGS_COLLECTION = "auditLogs";
+const AUDIT_LOGS_TABLE = "audit_logs";
 const LOCAL_STORAGE_KEY = "act_audit_logs_cache";
 
 export const INITIAL_AUDIT_LOGS: AuditLog[] = [];
@@ -42,16 +32,16 @@ export async function logAuditEvent(params: {
     timestamp: new Date().toISOString(),
   };
 
-  // 1. Try to record in Firestore
+  // 1. Try to record in Supabase
   try {
-    if (typeof window !== "undefined" && db) {
-      await addDoc(collection(db, AUDIT_LOGS_COLLECTION), {
+    if (typeof window !== "undefined" && supabase) {
+      await supabase.from(AUDIT_LOGS_TABLE).insert({
         ...newLog,
-        createdAt: serverTimestamp(),
+        createdAt: new Date().toISOString(),
       });
     }
   } catch (err) {
-    console.warn("Firestore audit log write deferred or offline, saving locally:", err);
+    console.warn("Supabase audit log write deferred or offline, saving locally:", err);
   }
 
   // 2. Cache in localStorage for client responsiveness
@@ -82,84 +72,62 @@ function getLocalLogs(): AuditLog[] {
   }
 }
 
-export async function fetchAuditLogs(limitCount = 50): Promise<AuditLog[]> {
+/**
+ * Fetch all audit logs
+ */
+export async function fetchAuditLogs(limitCount = 100): Promise<AuditLog[]> {
   try {
-    if (typeof window !== "undefined" && db) {
-      const q = query(
-        collection(db, AUDIT_LOGS_COLLECTION),
-        orderBy("createdAt", "desc"),
-        limit(limitCount)
-      );
-      const snapshot = await getDocs(q);
-      if (!snapshot.empty) {
-        return snapshot.docs.map((docSnap) => {
-          const data = docSnap.data();
-          return {
-            id: docSnap.id,
-            actorUid: data.actorUid || "system",
-            actorEmail: data.actorEmail || "unknown",
-            actorName: data.actorName || "Unknown",
-            actorRole: data.actorRole || "admin",
-            action: data.action || "ACTION",
-            module: data.module || "system",
-            targetId: data.targetId,
-            details: data.details || "",
-            timestamp: data.createdAt?.toDate?.()?.toISOString() || data.timestamp || new Date().toISOString(),
-          } as AuditLog;
-        });
+    if (typeof window !== "undefined" && supabase) {
+      const { data, error } = await supabase
+        .from(AUDIT_LOGS_TABLE)
+        .select("*")
+        .order("createdAt", { ascending: false })
+        .limit(limitCount);
+
+      if (!error && data && data.length > 0) {
+        const logs = data as AuditLog[];
+        if (typeof window !== "undefined") {
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(logs));
+        }
+        return logs;
       }
-      return [];
     }
   } catch (err) {
-    console.warn("Could not fetch audit logs from Firestore:", err);
+    console.warn("Supabase fetchAuditLogs fell back to local cache:", err);
   }
 
-  return [];
+  return getLocalLogs();
 }
 
 /**
- * Real-time subscription to audit logs in Firestore
+ * Real-time subscription to Audit Logs
  */
 export function subscribeAuditLogs(
-  limitCount = 50,
-  callback: (logs: AuditLog[]) => void
+  limitCountOrCallback: number | ((logs: AuditLog[]) => void),
+  maybeCallback?: (logs: AuditLog[]) => void
 ): () => void {
-  try {
-    if (typeof window !== "undefined" && db) {
-      const q = query(
-        collection(db, AUDIT_LOGS_COLLECTION),
-        orderBy("createdAt", "desc"),
-        limit(limitCount)
-      );
-      return onSnapshot(
-        q,
-        (snapshot) => {
-          const logs = snapshot.docs.map((docSnap) => {
-            const data = docSnap.data();
-            return {
-              id: docSnap.id,
-              actorUid: data.actorUid || "system",
-              actorEmail: data.actorEmail || "unknown",
-              actorName: data.actorName || "Unknown",
-              actorRole: data.actorRole || "admin",
-              action: data.action || "ACTION",
-              module: data.module || "system",
-              targetId: data.targetId,
-              details: data.details || "",
-              timestamp: data.createdAt?.toDate?.()?.toISOString() || data.timestamp || new Date().toISOString(),
-            } as AuditLog;
-          });
-          callback(logs);
-        },
-        (err) => {
-          console.warn("Audit logs subscription error:", err);
-          callback([]);
-        }
-      );
-    }
-  } catch (err) {
-    console.warn("Could not setup subscribeAuditLogs:", err);
-  }
-  callback([]);
-  return () => {};
+  const limitCount =
+    typeof limitCountOrCallback === "number" ? limitCountOrCallback : 100;
+  const callback =
+    typeof limitCountOrCallback === "function"
+      ? limitCountOrCallback
+      : maybeCallback || (() => {});
+
+  fetchAuditLogs(limitCount).then((items) => callback(items));
+
+  const channel = supabase
+    .channel("realtime-audit-logs")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: AUDIT_LOGS_TABLE },
+      async () => {
+        const refreshed = await fetchAuditLogs(limitCount);
+        callback(refreshed);
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
 }

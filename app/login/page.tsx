@@ -248,12 +248,12 @@ function LoginContent() {
         </div>
 
         <div className="text-center mt-6 text-xs text-on-surface-variant">
-          ACT Christian Fellowship • Powered by Firebase & Vercel Edge
+          ACT Christian Fellowship • Powered by Supabase & Vercel Edge
         </div>
       </div>
 
       <div className="max-w-6xl mx-auto w-full text-center text-[11px] text-on-surface-variant/70">
-        All access events are cryptographically audited and logged in the Firestore security ledger.
+        All access events are cryptographically audited and logged in the Supabase security ledger.
       </div>
     </div>
   );

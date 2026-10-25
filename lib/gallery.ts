@@ -1,14 +1,4 @@
-import {
-  collection,
-  doc,
-  getDocs,
-  setDoc,
-  deleteDoc,
-  query,
-  orderBy,
-  onSnapshot,
-} from "firebase/firestore";
-import { db } from "./firebase";
+import { supabase } from "./supabase";
 
 export interface GalleryItem {
   id: string;
@@ -21,27 +11,29 @@ export interface GalleryItem {
   createdAt: string;
 }
 
-const GALLERY_COLLECTION = "gallery";
+const GALLERY_TABLE = "gallery";
 
 /**
- * Fetch all gallery items from Firestore
+ * Fetch all gallery items from Supabase
  */
 export async function fetchGalleryItems(): Promise<GalleryItem[]> {
   try {
-    const q = query(
-      collection(db, GALLERY_COLLECTION),
-      orderBy("createdAt", "desc")
-    );
-    const snap = await getDocs(q);
-    return snap.docs.map((docSnap) => {
-      const d = docSnap.data();
-      return {
-        id: docSnap.id,
-        ...d,
-        title: d.title || d.caption || "Campus Moment",
-        caption: d.caption || d.title || "Campus Moment",
-      } as GalleryItem;
-    });
+    const { data, error } = await supabase
+      .from(GALLERY_TABLE)
+      .select("*")
+      .order("createdAt", { ascending: false });
+
+    if (error) {
+      console.warn("Supabase fetchGalleryItems error:", error.message);
+      return [];
+    }
+
+    return (data || []).map((d: any) => ({
+      id: d.id,
+      ...d,
+      title: d.title || d.caption || "Campus Moment",
+      caption: d.caption || d.title || "Campus Moment",
+    })) as GalleryItem[];
   } catch (err) {
     console.error("Error fetching gallery items:", err);
     return [];
@@ -54,33 +46,28 @@ export async function fetchGalleryItems(): Promise<GalleryItem[]> {
 export function subscribeGalleryItems(
   callback: (items: GalleryItem[]) => void
 ): () => void {
-  const q = query(
-    collection(db, GALLERY_COLLECTION),
-    orderBy("createdAt", "desc")
-  );
-  return onSnapshot(
-    q,
-    (snap) => {
-      const items = snap.docs.map((docSnap) => {
-        const d = docSnap.data();
-        return {
-          id: docSnap.id,
-          ...d,
-          title: d.title || d.caption || "Campus Moment",
-          caption: d.caption || d.title || "Campus Moment",
-        } as GalleryItem;
-      });
-      callback(items);
-    },
-    (err) => {
-      console.error("Firestore gallery subscription error:", err);
-      callback([]);
-    }
-  );
+  // Initial load
+  fetchGalleryItems().then((items) => callback(items));
+
+  const channel = supabase
+    .channel("realtime-gallery")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: GALLERY_TABLE },
+      async () => {
+        const refreshed = await fetchGalleryItems();
+        callback(refreshed);
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
 }
 
 /**
- * Create a gallery photo item in Firestore
+ * Create a gallery photo item in Supabase
  */
 export async function createGalleryItem(
   data: Partial<GalleryItem>
@@ -99,13 +86,19 @@ export async function createGalleryItem(
     createdAt: now,
   };
 
-  await setDoc(doc(db, GALLERY_COLLECTION, id), itemDoc);
+  const { error } = await supabase.from(GALLERY_TABLE).upsert(itemDoc);
+  if (error) {
+    console.warn("Supabase createGalleryItem error:", error.message);
+  }
   return id;
 }
 
 /**
- * Delete a gallery photo item from Firestore
+ * Delete a gallery photo item from Supabase
  */
 export async function deleteGalleryItem(id: string): Promise<void> {
-  await deleteDoc(doc(db, GALLERY_COLLECTION, id));
+  const { error } = await supabase.from(GALLERY_TABLE).delete().eq("id", id);
+  if (error) {
+    console.warn("Supabase deleteGalleryItem error:", error.message);
+  }
 }

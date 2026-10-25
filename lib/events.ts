@@ -1,15 +1,4 @@
-import {
-  collection,
-  doc,
-  getDocs,
-  setDoc,
-  updateDoc,
-  deleteDoc,
-  query,
-  orderBy,
-  onSnapshot,
-} from "firebase/firestore";
-import { db } from "./firebase";
+import { supabase } from "./supabase";
 
 export interface EventItem {
   id: string;
@@ -46,30 +35,32 @@ export interface EventRSVP {
   createdAt: string;
 }
 
-const EVENTS_COLLECTION = "events";
-const RSVPS_COLLECTION = "event_rsvps";
+const EVENTS_TABLE = "events";
+const RSVPS_TABLE = "event_rsvps";
 
 /**
- * Fetch all events from Firestore
+ * Fetch all events from Supabase
  */
 export async function fetchEvents(): Promise<EventItem[]> {
   try {
-    const q = query(
-      collection(db, EVENTS_COLLECTION),
-      orderBy("createdAt", "desc")
-    );
-    const snap = await getDocs(q);
-    return snap.docs.map((docSnap) => {
-      const d = docSnap.data();
-      return {
-        id: docSnap.id,
-        ...d,
-        dateStr: d.dateStr || d.date || "Upcoming",
-        date: d.date || d.dateStr || "Upcoming",
-      } as EventItem;
-    });
+    const { data, error } = await supabase
+      .from(EVENTS_TABLE)
+      .select("*")
+      .order("createdAt", { ascending: false });
+
+    if (error) {
+      console.warn("Supabase fetchEvents error:", error.message);
+      return [];
+    }
+
+    return (data || []).map((d: any) => ({
+      id: d.id,
+      ...d,
+      dateStr: d.dateStr || d.date || "Upcoming",
+      date: d.date || d.dateStr || "Upcoming",
+    })) as EventItem[];
   } catch (err) {
-    console.error("Error fetching events from Firestore:", err);
+    console.error("Error fetching events from Supabase:", err);
     return [];
   }
 }
@@ -80,33 +71,28 @@ export async function fetchEvents(): Promise<EventItem[]> {
 export function subscribeEvents(
   callback: (events: EventItem[]) => void
 ): () => void {
-  const q = query(
-    collection(db, EVENTS_COLLECTION),
-    orderBy("createdAt", "desc")
-  );
-  return onSnapshot(
-    q,
-    (snap) => {
-      const evts = snap.docs.map((docSnap) => {
-        const d = docSnap.data();
-        return {
-          id: docSnap.id,
-          ...d,
-          dateStr: d.dateStr || d.date || "Upcoming",
-          date: d.date || d.dateStr || "Upcoming",
-        } as EventItem;
-      });
-      callback(evts);
-    },
-    (err) => {
-      console.error("Firestore events subscription error:", err);
-      callback([]);
-    }
-  );
+  // Initial load
+  fetchEvents().then((items) => callback(items));
+
+  const channel = supabase
+    .channel("realtime-events")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: EVENTS_TABLE },
+      async () => {
+        const refreshed = await fetchEvents();
+        callback(refreshed);
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
 }
 
 /**
- * Create an event in Firestore
+ * Create an event in Supabase
  */
 export async function createEvent(
   data: Partial<EventItem>
@@ -137,25 +123,38 @@ export async function createEvent(
     createdAt: now,
   };
 
-  await setDoc(doc(db, EVENTS_COLLECTION, id), eventDoc);
+  const { error } = await supabase.from(EVENTS_TABLE).upsert(eventDoc);
+  if (error) {
+    console.warn("Supabase createEvent error:", error.message);
+  }
   return id;
 }
 
 /**
- * Update event details in Firestore
+ * Update event details in Supabase
  */
 export async function updateEvent(
   id: string,
   updates: Partial<EventItem>
 ): Promise<void> {
-  await updateDoc(doc(db, EVENTS_COLLECTION, id), updates as Record<string, unknown>);
+  const { error } = await supabase
+    .from(EVENTS_TABLE)
+    .update(updates as Record<string, unknown>)
+    .eq("id", id);
+
+  if (error) {
+    console.warn("Supabase updateEvent error:", error.message);
+  }
 }
 
 /**
- * Delete an event from Firestore
+ * Delete an event from Supabase
  */
 export async function deleteEvent(id: string): Promise<void> {
-  await deleteDoc(doc(db, EVENTS_COLLECTION, id));
+  const { error } = await supabase.from(EVENTS_TABLE).delete().eq("id", id);
+  if (error) {
+    console.warn("Supabase deleteEvent error:", error.message);
+  }
 }
 
 /**
@@ -179,6 +178,9 @@ export async function submitEventRSVP(
     createdAt: now,
   };
 
-  await setDoc(doc(db, RSVPS_COLLECTION, id), rsvpDoc);
+  const { error } = await supabase.from(RSVPS_TABLE).insert(rsvpDoc);
+  if (error) {
+    console.warn("Supabase submitEventRSVP error:", error.message);
+  }
   return id;
 }
