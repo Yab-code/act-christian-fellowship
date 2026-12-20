@@ -1,19 +1,14 @@
 "use client";
 
-import React from "react";
-import { ThemeProvider } from "@/lib/context/ThemeContext";
-import { LanguageProvider } from "@/lib/context/LanguageContext";
-import { AuthProvider } from "@/lib/context/AuthContext";
-import { CMSProvider } from "@/lib/context/CMSContext";
+import { LanguageProvider } from "@/lib/i18n/client";
+import type { Language } from "@/lib/i18n/dictionary";
 
-export default function Providers({ children }: { children: React.ReactNode }) {
-  return (
-    <ThemeProvider>
-      <LanguageProvider>
-        <AuthProvider>
-          <CMSProvider>{children}</CMSProvider>
-        </AuthProvider>
-      </LanguageProvider>
-    </ThemeProvider>
-  );
+export default function Providers({
+  language,
+  children,
+}: {
+  language: Language;
+  children: React.ReactNode;
+}) {
+  return <LanguageProvider language={language}>{children}</LanguageProvider>;
 }
