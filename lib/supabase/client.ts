@@ -1,11 +1,9 @@
-import { createBrowserClient } from '@supabase/ssr'
+import { createBrowserClient } from "@supabase/ssr";
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/env";
 
+// Browser client, used only for uploading cover images straight to storage
+// (keeps large files out of server actions). Everything else goes through
+// server actions.
 export function createClient() {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://tuplvzcqdcoivljxlpph.supabase.co'
-  const supabaseKey =
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-    'sb_publishable_DepOB0nvwQc5GEqgxC8Iog_qflWKusW'
-
-  return createBrowserClient(supabaseUrl, supabaseKey)
+  return createBrowserClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 }

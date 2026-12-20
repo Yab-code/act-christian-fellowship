@@ -1,51 +1,67 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Merriweather } from "next/font/google";
+import { Archivo, Instrument_Serif, Montserrat } from "next/font/google";
 import "./globals.css";
 import Providers from "@/components/Providers";
+import { getLanguage } from "@/lib/i18n/server";
+import { getContent } from "@/lib/content";
+import { SPLASH_KEY } from "@/components/BrandSplash";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta",
+// Archivo: variable weight and width, stretched wide for poster headlines.
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  axes: ["wdth"],
   display: "swap",
 });
 
-const merriweather = Merriweather({
-  variable: "--font-merriweather",
+// Instrument Serif italic: scripture and small editorial accents.
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-serif",
   subsets: ["latin"],
-  weight: ["300", "400", "700"],
+  weight: "400",
+  style: ["normal", "italic"],
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "ACT Christian Fellowship | Campus Community",
-  description:
-    "Connecting college students across ACT-affiliated universities through transformative Christian community, vibrant worship, and lifelong discipleship.",
-  icons: {
-    icon: [
-      { url: "/favicon.ico" },
-      { url: "/favicon.png", type: "image/png" },
-      { url: "/logo.png", type: "image/png" },
-    ],
-    apple: [
-      { url: "/logo.png" },
-    ],
-  },
-};
+// Montserrat: only for the logo wordmark in the loading animation.
+const montserrat = Montserrat({
+  variable: "--font-montserrat",
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+});
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+// Runs before paint: skips the splash after the first load of a session.
+const EARLY_SCRIPT = `try{var d=document.documentElement;if(sessionStorage.getItem("${SPLASH_KEY}"))d.dataset.splash="seen"}catch(e){}`;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getContent();
+  return {
+    title: { default: c("site.name"), template: `%s | ${c("site.name")}` },
+    description: c("site.tagline"),
+    icons: {
+      icon: [{ url: "/favicon.ico" }, { url: "/favicon.png", type: "image/png" }],
+      apple: [{ url: "/images/logo-bg-07.png" }],
+    },
+  };
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const language = await getLanguage();
+
   return (
     <html
-      lang="en"
+      lang={language}
       suppressHydrationWarning
-      className={`${plusJakartaSans.variable} ${merriweather.variable} scroll-smooth antialiased`}
+      className={`${archivo.variable} ${instrumentSerif.variable} ${montserrat.variable} antialiased`}
     >
-      <body className="min-h-screen flex flex-col bg-surface text-on-surface transition-colors duration-200">
-        <Providers>{children}</Providers>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: EARLY_SCRIPT }} />
+      </head>
+      <body className="min-h-screen flex flex-col">
+        <Providers language={language}>
+          {children}
+        </Providers>
       </body>
     </html>
   );
